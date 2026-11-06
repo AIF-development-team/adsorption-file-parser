@@ -36,7 +36,7 @@ class TestQuantachrome():
 
         # test against aif
         aif_new_path = tmp_path / path.with_suffix('.aif').name
-        afp.write_aif(aif_path, meta, data)
+        afp.write_aif(aif_new_path, meta, data)
         with open(aif_new_path, 'r', encoding='utf8') as written_file:
             written_content = written_file.read()
 

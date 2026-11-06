@@ -15,7 +15,7 @@ class TestSMS_DVS():
     """Test parsing of SMS DVS files"""
 
     @pytest.mark.parametrize('path', DATA_SMS_DVS_XL)
-    def test_read_excel_smsdvs(self, path, tpm_path):
+    def test_read_excel_smsdvs(self, path, tmp_path):
         """Test reading of SMS DVS excel processed files."""
         meta, data = afp.read(path=path, manufacturer='smsdvs', fmt='xlsx')
         result_dict = {'meta': meta, 'data': data}
@@ -36,7 +36,7 @@ class TestSMS_DVS():
 
         # test against aif
         aif_new_path = tmp_path / path.with_suffix('.aif').name
-        afp.write_aif(aif_path, meta, data)
+        afp.write_aif(aif_new_path, meta, data)
         with open(aif_new_path, 'r', encoding='utf8') as written_file:
             written_content = written_file.read()
 
