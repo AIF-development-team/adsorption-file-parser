@@ -3,6 +3,7 @@
 import math
 import os
 import re
+from collections.abc import Mapping
 
 from gemmi import cif
 
@@ -64,6 +65,7 @@ _LEGACY_AIF_TAG_ALIASES = {
     '_exptl_adsorptive': '_adsorptive_name',
     '_units_loading': '_units_sorbed_amount',
 }
+_ADSORPTIVE_COMPONENT_FIELDS = ('name', 'info', 'inchi', 'cas', 'smiles', 'formula')
 
 # Infer the experimental method when the source does not provide one.
 _METHOD_BY_FILETYPE = {
@@ -294,15 +296,113 @@ def _write_data_loop(block, prefix, data):
     ])
 
 
+def _normalize_adsorptive_components(components):
+    """Validate component mappings and normalize their supported fields."""
+    if isinstance(components, (str, bytes, Mapping)):
+        raise ParsingError("'adsorptive_components' must be a sequence of mappings.")
+    try:
+        components = list(components)
+    except TypeError as err:
+        raise ParsingError("'adsorptive_components' must be a sequence of mappings.") from err
+    if not components:
+        raise ParsingError("'adsorptive_components' cannot be empty.")
+
+    normalized = []
+    accepted_keys = {
+        key
+        for field in _ADSORPTIVE_COMPONENT_FIELDS
+        for key in (field, f'_adsorptive_component_{field}')
+    }
+    for index, component in enumerate(components, start=1):
+        if not isinstance(component, Mapping):
+            raise ParsingError(f"Adsorptive component {index} must be a mapping.")
+        unexpected_keys = set(component) - accepted_keys
+        if unexpected_keys:
+            raise ParsingError(
+                f"Unsupported field(s) in adsorptive component {index}: "
+                f"{', '.join(sorted(unexpected_keys))}."
+            )
+        values = {}
+        for field in _ADSORPTIVE_COMPONENT_FIELDS:
+            tag = f'_adsorptive_component_{field}'
+            if field in component and tag in component and component[field] != component[tag]:
+                raise ParsingError(
+                    f"Conflicting values for adsorptive component field '{field}'."
+                )
+            value = component.get(field, component.get(tag))
+            if value is not None:
+                if not isinstance(value, str):
+                    raise ParsingError(
+                        f"Adsorptive component field '{field}' must be a string."
+                    )
+                value = value.strip()
+            values[field] = value or None
+        if not values['name']:
+            raise ParsingError(f"Adsorptive component {index} requires a name.")
+        normalized.append(values)
+    return normalized
+
+
+def _write_adsorptive_components(block, components):
+    """Write a multicomponent adsorptive as an indexed STAR loop."""
+    fields = ['index', 'name']
+    fields.extend(
+        field for field in _ADSORPTIVE_COMPONENT_FIELDS[1:]
+        if any(component[field] is not None for component in components)
+    )
+    loop = block.init_loop('_adsorptive_component_', fields)
+    columns = [[str(index) for index in range(1, len(components) + 1)]]
+    for field in fields[1:]:
+        columns.append([
+            cif.quote(component[field]) if component[field] is not None else '.'
+            for component in components
+        ])
+    loop.set_all_values(columns)
+
+
 def _write_metadata(block, meta):
     """Map parser metadata to AIF 1.0.0 data names."""
     meta = dict(meta)
     filetype = str(meta.pop('filetype', 'afp')).lower()
+    components = meta.pop('adsorptive_components', None)
+    has_mixture = False
 
     # Translate legacy AIF-style names to their current dictionary equivalents.
     for legacy_tag, canonical_tag in _LEGACY_AIF_TAG_ALIASES.items():
         if legacy_tag in meta:
             meta.setdefault(canonical_tag, meta.pop(legacy_tag))
+
+    # Keep one-component inputs on the existing scalar adsorptive representation.
+    if components is not None:
+        components = _normalize_adsorptive_components(components)
+        if len(components) == 1:
+            component = components[0]
+            existing_name = meta.pop('_adsorptive_name', None)
+            if existing_name and meta.get('adsorbate') and existing_name != meta['adsorbate']:
+                raise ParsingError("Conflicting values for the adsorptive name.")
+            if existing_name and not meta.get('adsorbate'):
+                meta['adsorbate'] = existing_name
+            if meta.get('adsorbate') and meta['adsorbate'] != component['name']:
+                raise ParsingError(
+                    "A single adsorptive component conflicts with the supplied adsorbate."
+                )
+            meta.setdefault('adsorbate', component['name'])
+            for field in _ADSORPTIVE_COMPONENT_FIELDS[1:]:
+                tag = f'_adsorptive_{field}'
+                value = component[field]
+                if value is not None:
+                    if tag in meta and meta[tag] != value:
+                        raise ParsingError(
+                            f"Single-component field '{tag}' conflicts with supplied metadata."
+                        )
+                    meta[tag] = value
+        else:
+            if meta.get('adsorbate') or meta.get('_adsorptive_name'):
+                raise ParsingError(
+                    "Specify either 'adsorbate' or 'adsorptive_components', not both."
+                )
+            _write_adsorptive_components(block, components)
+            has_mixture = True
 
     # Use an explicit method when supplied; otherwise infer it from the parser.
     explicit_method = meta.pop('exptl_method', None) or meta.pop('method', None)
@@ -385,7 +485,7 @@ def _write_metadata(block, meta):
     _set_pair(block, '_adsnt_sample_name', sample_name)
 
     # Check dictionary requirements and unit dependencies before serializing.
-    if not meta.get('adsorbate') and not meta.get('_adsorptive_name'):
+    if not has_mixture and not meta.get('adsorbate') and not meta.get('_adsorptive_name'):
         raise ParsingError("AIF 1.0.0 requires an adsorptive name.")
     if not meta.get('temperature') and meta.get('temperature') != 0:
         if not meta.get('_exptl_temperature') and meta.get('_exptl_temperature') != 0:

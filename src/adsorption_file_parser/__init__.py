@@ -111,7 +111,11 @@ def write_aif(path, meta, data):
     path: str
         the location of the file.
     meta : dict
-        the metadata
+        the metadata. For an adsorptive mixture, `adsorptive_components` may
+        contain a list of component dictionaries with `name` and optional
+        `info`, `inchi`, `cas`, `smiles`, and `formula` fields. A single
+        component uses the existing scalar adsorptive tags; two or more
+        components are written as an indexed component loop.
     data : dict
         all available data
 

@@ -1,5 +1,8 @@
 """Tests for AIF 1.0.0 output."""
 
+import json
+from pathlib import Path
+
 import pytest
 from gemmi import cif
 
@@ -99,6 +102,126 @@ def test_make_aif_uses_explicit_method_and_material_name(tmp_path):
     assert cif.as_string(block.find_value('_adsnt_material_name')) == 'zeolite'
     assert cif.as_string(block.find_value('_adsnt_sample_name')) == 'sample-1'
     assert cif.as_string(block.find_value('_exptl_method')) == 'gravimetric'
+
+
+def test_make_aif_writes_mixture_components_as_indexed_loop(tmp_path):
+    """Write mixtures with two or more adsorptives as schema-defined loop rows."""
+    output_path = tmp_path / 'mixture.aif'
+    make_aif(
+        output_path,
+        {
+            'filetype': 'generic',
+            'material': 'sample-1',
+            'adsorptive_components': [
+                {'name': 'nitrogen', 'formula': 'N2'},
+                {'name': 'carbon dioxide', 'formula': 'CO2', 'cas': '124-38-9'},
+            ],
+            'temperature': 77.0,
+            'temperature_unit': 'K',
+            'pressure_unit': 'kPa',
+            'loading_unit': 'mmol/g',
+        },
+        {'pressure': [1.0], 'loading': [2.0]},
+    )
+    block = cif.read(str(output_path)).sole_block()
+
+    assert list(block.find_values('_adsorptive_component_index')) == ['1', '2']
+    assert [
+        cif.as_string(value) for value in block.find_values('_adsorptive_component_name')
+    ] == ['nitrogen', 'carbon dioxide']
+    assert [
+        cif.as_string(value) for value in block.find_values('_adsorptive_component_formula')
+    ] == ['N2', 'CO2']
+    assert list(block.find_values('_adsorptive_component_cas')) == ['.', '124-38-9']
+    assert block.find_value('_adsorptive_name') is None
+
+
+def test_make_aif_keeps_single_component_as_scalar_adsorptive(tmp_path):
+    """Represent one listed component using the existing scalar adsorptive tags."""
+    output_path = tmp_path / 'single-component.aif'
+    make_aif(
+        output_path,
+        {
+            'filetype': 'generic',
+            'material': 'sample-1',
+            'adsorptive_components': [{'name': 'nitrogen', 'formula': 'N2'}],
+            'temperature': 77.0,
+            'temperature_unit': 'K',
+            'pressure_unit': 'kPa',
+            'loading_unit': 'mmol/g',
+        },
+        {'pressure': [1.0], 'loading': [2.0]},
+    )
+    block = cif.read(str(output_path)).sole_block()
+
+    assert cif.as_string(block.find_value('_adsorptive_name')) == 'nitrogen'
+    assert cif.as_string(block.find_value('_adsorptive_formula')) == 'N2'
+    assert block.find_value('_adsorptive_component_index') is None
+
+
+def test_dictionary_declares_mixture_components_as_array_of_rows():
+    """Keep the schema's component cardinality and row requirements aligned."""
+    schema_path = Path(__file__).parents[1] / 'aif_dictionary.json'
+    schema = json.loads(schema_path.read_text(encoding='utf-8'))
+    components = schema['definitions']['adsorptive_component']
+
+    assert components['type'] == 'array'
+    assert components['minItems'] == 2
+    assert components['items']['required'] == [
+        '_adsorptive_component_index',
+        '_adsorptive_component_name',
+    ]
+    assert schema['properties']['adsorptive_component']['$ref'] == (
+        '#/definitions/adsorptive_component'
+    )
+    mixture_condition = next(
+        condition for condition in schema['allOf']
+        if 'anyOf' in condition and any(
+            'properties' in option and 'adsorptive_component' in option['properties']
+            for option in condition['anyOf']
+        )
+    )
+    mixture_option = next(
+        option for option in mixture_condition['anyOf']
+        if 'properties' in option and 'adsorptive_component' in option['properties']
+    )
+    assert mixture_option['properties']['adsorptive_component'] == {
+        'type': 'array',
+        'minItems': 2,
+    }
+
+
+@pytest.mark.parametrize(
+    'components, meta, error',
+    [
+        ([], {}, "'adsorptive_components' cannot be empty"),
+        ([{}], {}, 'requires a name'),
+        (
+            [{'name': 'nitrogen'}, {'name': 'carbon dioxide'}],
+            {'adsorbate': 'nitrogen'},
+            "not both",
+        ),
+    ],
+)
+def test_make_aif_rejects_invalid_mixture_metadata(tmp_path, components, meta, error):
+    """Reject empty, unnamed, or conflicting mixture representations."""
+    metadata = {
+        'filetype': 'generic',
+        'material': 'sample-1',
+        'adsorptive_components': components,
+        'temperature': 77.0,
+        'temperature_unit': 'K',
+        'pressure_unit': 'kPa',
+        'loading_unit': 'mmol/g',
+        **meta,
+    }
+
+    with pytest.raises(ParsingError, match=error):
+        make_aif(
+            tmp_path / 'invalid-mixture.aif',
+            metadata,
+            {'pressure': [1.0], 'loading': [2.0]},
+        )
 
 
 @pytest.mark.parametrize(
