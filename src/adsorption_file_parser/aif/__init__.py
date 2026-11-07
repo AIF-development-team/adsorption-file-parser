@@ -107,11 +107,34 @@ def _set_pair(block, tag, value):
     """Write a scalar using its dictionary-declared CIF value type."""
     if value is None or value == '':
         return
+    tag = _safe_aif_tag(tag)
     if tag in _NUMERIC_AIF_TAGS:
         value = repr(_numeric_value(value, tag))
     else:
-        value = cif.quote(str(value))
+        value = _quote_text(value)
     block.set_pair(tag, value)
+
+
+def _safe_aif_tag(tag):
+    """Encode invalid tag characters as ASCII while keeping the original key reversible."""
+    if re.fullmatch(r'_[A-Za-z0-9][A-Za-z0-9_]*', tag):
+        return tag
+    encoded = ''.join(
+        char if char.isascii() and (char.isalnum() or char == '_')
+        else f'_u{ord(char):04X}_'
+        for char in tag
+    )
+    logger.warning("Encoded non-standard CIF data name %r as %r.", tag, encoded)
+    return encoded
+
+
+def _quote_text(value):
+    """Quote every string value so punctuation cannot create invalid CIF tokens."""
+    value = str(value)
+    if '\n' in value or '\r' in value or ("'" in value and '"' in value):
+        return cif.quote(value)
+    delimiter = "'" if "'" not in value else '"'
+    return f'{delimiter}{value}{delimiter}'
 
 
 def _as_values(data, key):

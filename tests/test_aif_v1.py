@@ -10,6 +10,8 @@ from adsorption_file_parser import ParsingError
 from adsorption_file_parser.aif import AIF_VERSION
 from adsorption_file_parser.aif import make_aif
 
+from .conftest import validate_aif_content
+
 
 @pytest.mark.parametrize(
     'filetype, method',
@@ -98,6 +100,7 @@ def test_make_aif_uses_explicit_method_and_material_name(tmp_path):
         {'pressure': [1.0], 'loading': [2.0]},
     )
     block = cif.read(str(output_path)).sole_block()
+    validate_aif_content(output_path.read_text(encoding='utf-8'))
 
     assert cif.as_string(block.find_value('_adsnt_material_name')) == 'zeolite'
     assert cif.as_string(block.find_value('_adsnt_sample_name')) == 'sample-1'
@@ -124,6 +127,7 @@ def test_make_aif_writes_mixture_components_as_indexed_loop(tmp_path):
         {'pressure': [1.0], 'loading': [2.0]},
     )
     block = cif.read(str(output_path)).sole_block()
+    validate_aif_content(output_path.read_text(encoding='utf-8'))
 
     assert list(block.find_values('_adsorptive_component_index')) == ['1', '2']
     assert [
@@ -153,10 +157,42 @@ def test_make_aif_keeps_single_component_as_scalar_adsorptive(tmp_path):
         {'pressure': [1.0], 'loading': [2.0]},
     )
     block = cif.read(str(output_path)).sole_block()
+    validate_aif_content(output_path.read_text(encoding='utf-8'))
 
     assert cif.as_string(block.find_value('_adsorptive_name')) == 'nitrogen'
     assert cif.as_string(block.find_value('_adsorptive_formula')) == 'N2'
     assert block.find_value('_adsorptive_component_index') is None
+
+
+def test_make_aif_quotes_punctuation_and_encodes_non_ascii_metadata_tags(tmp_path):
+    """Keep arbitrary parser metadata valid under CIF's ASCII data-name grammar."""
+    output_path = tmp_path / 'legacy-metadata.aif'
+    make_aif(
+        output_path,
+        {
+            'filetype': 'bel',
+            'material': 'sample-1',
+            'adsorbate': 'nitrogen',
+            'temperature': 77.0,
+            'temperature_unit': 'K',
+            'pressure_unit': 'kPa',
+            'loading_unit': 'mmol/g',
+            'measurement_duration': '32:21:22',
+            '\u30d5\u3041\u3044\u308b\u540d': '\u8a66\u6599.dat',
+        },
+        {'pressure': [1.0], 'loading': [2.0]},
+    )
+    block = cif.read(str(output_path)).sole_block()
+
+    assert cif.as_string(block.find_value('_bel_measurement_duration')) == '32:21:22'
+    assert cif.as_string(
+        block.find_value('_bel__u30D5__u3041__u3044__u308B__u540D_')
+    ) == '\u8a66\u6599.dat'
+    assert all(
+        tag.isascii() for item in block for tag in (
+            item.pair[0:1] if item.pair else item.loop.tags
+        )
+    )
 
 
 def test_dictionary_declares_mixture_components_as_array_of_rows():
