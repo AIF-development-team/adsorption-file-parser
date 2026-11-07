@@ -16,11 +16,19 @@ _parser_version = "1.0"
 
 _META_DICT = {
     'adsorbate': {
-        'text': ('_exptl_adsorptive', ),
+        'text': ('_adsorptive_name', '_exptl_adsorptive'),
         'type': 'string',
     },
     'material': {
         'text': ('_adsnt_material_id', ),
+        'type': 'string',
+    },
+    'material_name': {
+        'text': ('_adsnt_material_name', ),
+        'type': 'string',
+    },
+    'sample_name': {
+        'text': ('_adsnt_sample_name', ),
         'type': 'string',
     },
     'temperature': {
@@ -52,20 +60,20 @@ _META_DICT = {
         'type': 'string',
     },
     'loading_unit': {
-        'text': ('_units_loading', ),
-        'type': 'datetime',
+        'text': ('_units_sorbed_amount', '_units_loading'),
+        'type': 'string',
     },
     'loading_basis': {
         'text': ('_basis_loading', ),
-        'type': 'datetime',
+        'type': 'string',
     },
     'material_basis': {
         'text': ('_basis_material', ),
-        'type': 'datetime',
+        'type': 'string',
     },
     'pressure_mode': {
         'text': ('_mode_pressure', ),
-        'type': 'datetime',
+        'type': 'string',
     },
 }
 

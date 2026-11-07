@@ -9,6 +9,7 @@ import adsorption_file_parser as afp
 
 from .conftest import DATA_QNT
 from .conftest import RECREATE
+from .conftest import assert_aif_matches_current_reference
 
 
 class TestQuantachrome():
@@ -40,7 +41,4 @@ class TestQuantachrome():
         with open(aif_new_path, 'r', encoding='utf8') as written_file:
             written_content = written_file.read()
 
-        with open(aif_path, 'r', encoding='utf8') as original_file:
-            original_content = original_file.read()
-
-        assert written_content == original_content
+        assert_aif_matches_current_reference(written_content, aif_path)

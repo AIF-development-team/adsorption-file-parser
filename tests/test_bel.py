@@ -11,6 +11,7 @@ from .conftest import DATA_BEL
 from .conftest import DATA_BEL_CSV
 from .conftest import DATA_BEL_XL
 from .conftest import RECREATE
+from .conftest import assert_aif_matches_current_reference
 
 
 class TestBEL():
@@ -45,10 +46,7 @@ class TestBEL():
         with open(aif_new_path, 'r', encoding='utf8') as written_file:
             written_content = written_file.read()
 
-        with open(aif_path, 'r', encoding='utf8') as original_file:
-            original_content = original_file.read()
-
-        assert written_content == original_content
+        assert_aif_matches_current_reference(written_content, aif_path)
 
     @pytest.mark.parametrize('path', DATA_BEL_CSV)
     def test_read_bel_csv(self, path, tmp_path):
@@ -79,10 +77,7 @@ class TestBEL():
         with open(aif_new_path, 'r', encoding='utf8') as written_file:
             written_content = written_file.read()
 
-        with open(aif_path, 'r', encoding='utf8') as original_file:
-            original_content = original_file.read()
-
-        assert written_content == original_content
+        assert_aif_matches_current_reference(written_content, aif_path)
 
     @pytest.mark.parametrize('path', DATA_BEL_XL)
     def test_read_bel_excel(self, path, tmp_path):
@@ -110,7 +105,4 @@ class TestBEL():
         with open(aif_new_path, 'r', encoding='utf8') as written_file:
             written_content = written_file.read()
 
-        with open(aif_path, 'r', encoding='utf8') as original_file:
-            original_content = original_file.read()
-
-        assert written_content == original_content
+        assert_aif_matches_current_reference(written_content, aif_path)

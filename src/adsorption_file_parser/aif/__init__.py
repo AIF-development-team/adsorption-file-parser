@@ -1,184 +1,385 @@
-"""General parser settings."""
+"""AIF 1.0.0 writer."""
 
-# Mapping of AIF file dictionary keys to meta keys
-AIF_VERSION = 'v1.0.0'
+import math
+import os
+import re
+
+from gemmi import cif
+
+from adsorption_file_parser import ParsingError
+
+AIF_VERSION = '1.0.0'
+
+# Mapping of parser metadata keys to AIF 1.0.0 tags
 META_TO_AIF_MAPPING = {
     '_exptl_operator': 'operator',
     '_exptl_date': 'date',
-    '_exptl_adsorptive': 'adsorbate',
-    '_exptl_temperature': 'temperature',
     '_exptl_instrument': 'instrument',
-    #
-    '_adsnt_sample_id': 'material',
+    '_exptl_temperature': 'temperature',
+    '_adsorptive_name': 'adsorbate',
+    '_adsnt_material_name': 'material_name',
+    '_adsnt_sample_name': 'sample_name',
     '_adsnt_sample_mass': 'material_mass',
-    #
+    '_adsnt_degas_time': 'outgas_time',
+    '_adsnt_degas_temperature': 'outgas_temperature',
     '_units_temperature': 'temperature_unit',
     '_units_pressure': 'pressure_unit',
     '_units_mass': 'material_unit',
-    '_units_loading': 'loading_unit'
+    '_units_sorbed_amount': 'loading_unit',
+    '_units_time': 'outgas_time_unit',
+    '_exptl_isotherm_type': 'isotherm_type',
 }
 
-import os
-import numpy as np
-import pandas as pd
-from gemmi import cif
+# Numeric fields must be written as unquoted CIF numbers.
+_NUMERIC_AIF_TAGS = {
+    '_exptl_temperature',
+    '_adsnt_sample_mass',
+    '_adsnt_degas_time',
+    '_adsnt_degas_temperature',
+    '_adsorp_index',
+    '_adsorp_pressure',
+    '_adsorp_p0',
+    '_adsorp_amount',
+    '_desorp_index',
+    '_desorp_pressure',
+    '_desorp_p0',
+    '_desorp_amount',
+}
+
+# Normalize legacy parser representations before writing typed AIF values.
+_MASS_WITH_UNIT = re.compile(
+    r'^\s*([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?)\s*'
+    r'\(\s*([^()]+?)\s*\)\s*$'
+)
+_VALUE_WITH_UNIT = re.compile(
+    r'^\s*([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?)\s+'
+    r'([^\s]+)(?:\s+(.*?))?\s*$'
+)
+
+# Older inputs may already contain AIF-style names from the previous dictionary.
+_LEGACY_AIF_TAG_ALIASES = {
+    '_adsnt_material_id': 'material_name',
+    '_adsnt_sample_id': 'sample_name',
+    '_exptl_adsorptive': '_adsorptive_name',
+    '_units_loading': '_units_sorbed_amount',
+}
+
+# Infer the experimental method when the source does not provide one.
+_METHOD_BY_FILETYPE = {
+    '3p': 'volumetric',
+    'bel': 'volumetric',
+    'generic': 'unspecified',
+    'mic': 'volumetric',
+    'qnt': 'volumetric',
+    'smsdvs': 'gravimetric',
+}
+_METHOD_ALIASES = {
+    'calorimetrie': 'other',
+    'isotherm': 'unspecified',
+}
+
+# Values accepted by the AIF 1.0.0 experimental-method field.
+_VALID_METHODS = {
+    'volumetric',
+    'gravimetric',
+    'chromatographic',
+    'simulation',
+    'other',
+    'unspecified',
+}
 
 
-def aif_data_standardise(meta, data):
-    'Change data dict from parser to match an AIF format.'
+def _numeric_value(value, tag):
+    """Return a finite numeric value or raise an error naming its AIF tag."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as err:
+        raise ParsingError(f"Value for '{tag}' must be numeric, got {value!r}.") from err
+    if not math.isfinite(number):
+        raise ParsingError(f"Value for '{tag}' must be finite, got {value!r}.")
+    return number
 
-    # change pressure modes
-    p_key = 'pressure'
-    if 'pressure' not in data:
-        if 'pressure_relative' in data and 'pressure_saturation' in data:
-            data['pressure'] = [
-                a * b for a, b in zip(data['pressure_relative'], data['pressure_saturation'])
-            ]
-            meta['pressure_mode'] = 'relative'
-            meta['pressure_unit'] = meta['pressure_saturation_unit']
-        else:
-            p_key = 'pressure_relative'
 
-    # Get to original unparsed strings
-    if meta.get('original_pressure_string'):
-        meta['pressure_unit'] = meta.pop('original_pressure_string')
-    if meta.get('original_loading_string'):
-        meta['loading_unit'] = meta.pop('original_loading_string')
-
-    # ensure something is passed
-    if meta['pressure_unit'] is None:
-        meta['pressure_unit'] = 'relative'
-
-    # remove unneeded keys
-    meta.pop("pressure_mode")
-    meta.pop("loading_basis")
-    meta.pop("material_basis")
-
-    # split ads / desorption branches
-    if 'branch' in data:
-        if 1 in data['branch']:
-            turnp = data['branch'].index(1)
-        else:
-            turnp = len(data['branch'])
-        del data['branch']
+def _set_pair(block, tag, value):
+    """Write a scalar using its dictionary-declared CIF value type."""
+    if value is None or value == '':
+        return
+    if tag in _NUMERIC_AIF_TAGS:
+        value = repr(_numeric_value(value, tag))
     else:
-        turnp = np.argmax(data[p_key]) + 1
-
-    data_ads = {}
-    data_des = {}
-
-    for key, val in data.items():
-        data_ads[key] = val[:turnp]
-        data_des[key] = val[turnp:]
-
-    data_ads = pd.DataFrame(data_ads)
-    data_des = pd.DataFrame(data_des)
-
-    return meta, data_ads, data_des
+        value = cif.quote(str(value))
+    block.set_pair(tag, value)
 
 
-# write adsorption file
+def _as_values(data, key):
+    """Return a data column as a list, raising an error for scalar columns."""
+    values = data.get(key)
+    if values is None:
+        return None
+    if isinstance(values, (str, bytes)):
+        raise ParsingError(f"Isotherm column '{key}' must contain a sequence of values.")
+    try:
+        return list(values)
+    except TypeError as err:
+        raise ParsingError(f"Isotherm column '{key}' must contain a sequence of values.") from err
+
+
+def _split_branches(meta, data):
+    """Prepare independent metadata and adsorption/desorption columns."""
+    meta = dict(meta)
+
+    # Use absolute pressure, deriving it from relative pressure when possible.
+    pressure = _as_values(data, 'pressure')
+    relative_pressure = _as_values(data, 'pressure_relative')
+    saturation_pressure = _as_values(data, 'pressure_saturation')
+
+    if pressure is None:
+        if relative_pressure is None:
+            raise ParsingError("Isotherm data must contain 'pressure' or 'pressure_relative'.")
+        if saturation_pressure is not None:
+            if len(relative_pressure) != len(saturation_pressure):
+                raise ParsingError("Relative and saturation pressure columns must have equal lengths.")
+            pressure = [
+                _numeric_value(relative, 'pressure_relative') *
+                _numeric_value(saturation, 'pressure_saturation')
+                for relative, saturation in zip(relative_pressure, saturation_pressure)
+            ]
+            meta['pressure_unit'] = meta.get('pressure_saturation_unit') or meta.get('pressure_unit')
+        else:
+            pressure = relative_pressure
+
+    # Derive saturation pressure when both absolute and relative pressure are supplied.
+    if saturation_pressure is None and relative_pressure is not None and 'pressure' in data:
+        if len(pressure) == len(relative_pressure):
+            saturation_pressure = []
+            for absolute, relative in zip(pressure, relative_pressure):
+                relative_value = _numeric_value(relative, 'pressure_relative')
+                if relative_value == 0:
+                    saturation_pressure = None
+                    break
+                saturation_pressure.append(
+                    _numeric_value(absolute, 'pressure') / relative_value
+                )
+
+    saturation_unit = meta.pop('pressure_saturation_unit', None)
+    if saturation_pressure is not None and len(saturation_pressure) == 1 and len(pressure) > 1:
+        saturation_pressure = saturation_pressure * len(pressure)
+    if saturation_pressure is not None and len(saturation_pressure) != len(pressure):
+        raise ParsingError("Pressure and saturation-pressure columns must have equal lengths.")
+
+    # Validate aligned isotherm columns and find the adsorption/desorption boundary.
+    loading = _as_values(data, 'loading')
+    if loading is None:
+        raise ParsingError("Isotherm data must contain a 'loading' column.")
+    if len(loading) != len(pressure):
+        raise ParsingError("Pressure and loading columns must have equal lengths.")
+
+    branch = _as_values(data, 'branch')
+    if branch is not None:
+        if len(branch) != len(pressure):
+            raise ParsingError("Branch and isotherm columns must have equal lengths.")
+        turnp = branch.index(1) if 1 in branch else len(branch)
+    else:
+        if not pressure:
+            raise ParsingError("Isotherm data must contain at least one pressure point.")
+        turnp = max(
+            range(len(pressure)),
+            key=lambda index: _numeric_value(pressure[index], 'pressure')
+        ) + 1
+
+    # Preserve the source's preferred unit strings and discard parser-only fields.
+    pressure_mode = meta.get('pressure_mode')
+    original_pressure = meta.pop('original_pressure_string', None)
+    original_loading = meta.pop('original_loading_string', None)
+
+    if original_loading:
+        meta['loading_unit'] = original_loading
+    if pressure_mode in ('relative', 'relative%'):
+        if saturation_pressure is not None:
+            meta['pressure_unit'] = saturation_unit or meta.get('pressure_unit')
+        else:
+            meta['pressure_unit'] = original_pressure or pressure_mode
+    elif original_pressure:
+        meta['pressure_unit'] = original_pressure
+    if not meta.get('pressure_unit'):
+        meta['pressure_unit'] = 'unknown'
+
+    if not meta.get('loading_unit') and meta.get('loading_basis') == 'percent':
+        meta['loading_unit'] = 'wt%'
+
+    meta.pop('pressure_mode', None)
+    meta.pop('loading_basis', None)
+    meta.pop('material_basis', None)
+
+    # Split the aligned columns without modifying the caller's data.
+    adsorption = {'pressure': pressure[:turnp], 'loading': loading[:turnp]}
+    desorption = {'pressure': pressure[turnp:], 'loading': loading[turnp:]}
+    if saturation_pressure is not None:
+        adsorption['pressure_saturation'] = saturation_pressure[:turnp]
+        desorption['pressure_saturation'] = saturation_pressure[turnp:]
+
+    return meta, adsorption, desorption
+
+
+def _write_data_loop(block, prefix, data):
+    """Write one adsorption or desorption branch as a typed STAR loop."""
+    if not data['pressure']:
+        return
+
+    # Include a saturation-pressure column only when it is available.
+    column_names = ['index', 'pressure']
+    columns = [list(range(1, len(data['pressure']) + 1)), data['pressure']]
+    if 'pressure_saturation' in data:
+        column_names.append('p0')
+        columns.append(data['pressure_saturation'])
+    column_names.append('amount')
+    columns.append(data['loading'])
+
+    loop = block.init_loop(f'_{prefix}_', column_names)
+    loop.set_all_values([
+        [repr(_numeric_value(value, f'_{prefix}_{name}')) for value in column]
+        for name, column in zip(column_names, columns)
+    ])
+
+
+def _write_metadata(block, meta):
+    """Map parser metadata to AIF 1.0.0 data names."""
+    meta = dict(meta)
+    filetype = str(meta.pop('filetype', 'afp')).lower()
+
+    # Translate legacy AIF-style names to their current dictionary equivalents.
+    for legacy_tag, canonical_tag in _LEGACY_AIF_TAG_ALIASES.items():
+        if legacy_tag in meta:
+            meta.setdefault(canonical_tag, meta.pop(legacy_tag))
+
+    # Use an explicit method when supplied; otherwise infer it from the parser.
+    explicit_method = meta.pop('exptl_method', None) or meta.pop('method', None)
+    if not explicit_method:
+        explicit_method = meta.pop('_exptl_method', None)
+    method = explicit_method or _METHOD_BY_FILETYPE.get(filetype, 'unspecified')
+    if isinstance(method, str):
+        method = method.strip().lower()
+        method = _METHOD_ALIASES.get(method, method)
+    if method not in _VALID_METHODS:
+        raise ParsingError(f"Unsupported AIF experimental method: {method!r}.")
+    _set_pair(block, '_exptl_method', method)
+
+    # Keep sample identity distinct from material identity when both are available.
+    material = meta.pop('material', None)
+    sample_name = (
+        meta.pop('sample_name', None) or meta.pop('_adsnt_sample_name', None) or
+        meta.pop('_adsnt_sample_id', None) or material
+    )
+    material_name = (
+        meta.pop('material_name', None) or meta.pop('_adsnt_material_name', None) or material or
+        'unknown'
+    )
+    # Normalize legacy unit-bearing values while retaining their units and notes.
+    material_mass = meta.get('material_mass')
+    if isinstance(material_mass, str):
+        mass_with_unit = _MASS_WITH_UNIT.fullmatch(material_mass)
+        if mass_with_unit:
+            meta['material_mass'] = mass_with_unit.group(1).replace(',', '.')
+            meta.setdefault('material_unit', mass_with_unit.group(2))
+
+    outgas_time = meta.get('outgas_time')
+    if isinstance(outgas_time, str):
+        time_with_unit = _VALUE_WITH_UNIT.fullmatch(outgas_time)
+        if time_with_unit:
+            meta['outgas_time'] = time_with_unit.group(1).replace(',', '.')
+            meta.setdefault('outgas_time_unit', time_with_unit.group(2))
+            if time_with_unit.group(3):
+                meta['outgas_time_note'] = time_with_unit.group(3)
+
+    outgas_temperature = meta.get('outgas_temperature')
+    if isinstance(outgas_temperature, str):
+        temperature_with_unit = _VALUE_WITH_UNIT.fullmatch(outgas_temperature)
+        if temperature_with_unit:
+            value = _numeric_value(temperature_with_unit.group(1), '_adsnt_degas_temperature')
+            degree_sign = '\N{DEGREE SIGN}'
+            source_unit = temperature_with_unit.group(2).casefold().replace('\ufffd', degree_sign)
+            target_unit = (
+                meta.get('temperature_unit') or meta.get('_units_temperature') or
+                ('K' if source_unit in ('k', 'kelvin') else 'C')
+            )
+            target_unit_normalized = str(target_unit).casefold().replace('\ufffd', degree_sign)
+            if source_unit in ('c', f'{degree_sign}c', 'degc', 'celsius'):
+                if target_unit_normalized in ('k', 'kelvin'):
+                    value += 273.15
+                elif target_unit_normalized not in ('c', f'{degree_sign}c', 'degc', 'celsius'):
+                    raise ParsingError(
+                        f"Cannot convert degassing temperature from {source_unit!r} "
+                        f"to {target_unit!r}."
+                    )
+            elif source_unit in ('k', 'kelvin'):
+                if target_unit_normalized in ('c', f'{degree_sign}c', 'degc', 'celsius'):
+                    value -= 273.15
+                elif target_unit_normalized not in ('k', 'kelvin'):
+                    raise ParsingError(
+                        f"Cannot convert degassing temperature from {source_unit!r} "
+                        f"to {target_unit!r}."
+                    )
+            else:
+                raise ParsingError(
+                    f"Cannot convert degassing temperature from {source_unit!r} "
+                    f"to {target_unit!r}."
+                )
+            meta['outgas_temperature'] = value
+            if temperature_with_unit.group(3):
+                meta['outgas_temperature_note'] = temperature_with_unit.group(3)
+
+    # Write required material and adsorptive metadata using canonical tags.
+    _set_pair(block, '_adsnt_material_name', material_name)
+    _set_pair(block, '_adsnt_sample_name', sample_name)
+
+    # Check dictionary requirements and unit dependencies before serializing.
+    if not meta.get('adsorbate') and not meta.get('_adsorptive_name'):
+        raise ParsingError("AIF 1.0.0 requires an adsorptive name.")
+    if not meta.get('temperature') and meta.get('temperature') != 0:
+        if not meta.get('_exptl_temperature') and meta.get('_exptl_temperature') != 0:
+            raise ParsingError("AIF 1.0.0 requires an experimental temperature.")
+
+    if meta.get('material_mass') is not None and not meta.get('material_unit'):
+        raise ParsingError("A material mass requires a material mass unit.")
+    if meta.get('outgas_time') is not None and not meta.get('outgas_time_unit'):
+        raise ParsingError("A degassing time requires a time unit.")
+    if meta.get('temperature') is not None and not meta.get('temperature_unit'):
+        if not meta.get('_units_temperature'):
+            raise ParsingError("An experimental temperature requires a temperature unit.")
+    if meta.get('loading_unit') is None and meta.get('_units_sorbed_amount') is None:
+        raise ParsingError("An isotherm loading requires a sorbed-amount unit.")
+
+    # Write recognized parser metadata under canonical AIF tags.
+    for tag, key in META_TO_AIF_MAPPING.items():
+        if key in ('material_name', 'sample_name'):
+            continue
+        value = meta.pop(key, None)
+        if value is not None:
+            _set_pair(block, tag, value)
+
+    # Preserve other pre-mapped AIF tags and namespace remaining parser metadata.
+    for key in list(meta):
+        if key.startswith('_') and key != '_audit_aif_version':
+            _set_pair(block, key, meta.pop(key))
+
+    for key, value in meta.items():
+        if key in ('pressure_saturation_unit',):
+            continue
+        _set_pair(block, f'_{filetype}_{key}', value)
+
+
 def make_aif(filename, meta, data):
-    """Compose AIF dictionary and output to file"""
+    """Compose an AIF 1.0.0 file from parser metadata and isotherm data."""
+    meta, data_ads, data_des = _split_branches(meta, data)
 
-    meta, data_ads, data_des = aif_data_standardise(meta, data)
-
-    # initialize aif block
+    # Initialize the AIF data block, then write metadata and branch loops.
     aif = cif.Document()
     aif.add_new_block('afp_aif')
     block = aif.sole_block()
+    _set_pair(block, '_audit_aif_version', AIF_VERSION)
+    _write_metadata(block, meta)
+    _write_data_loop(block, 'adsorp', data_ads)
+    _write_data_loop(block, 'desorp', data_des)
 
-    # write version
-    block.set_pair('_audit_aif_version', AIF_VERSION)
-
-    # write known metadata
-    for key, value in META_TO_AIF_MAPPING.items():
-        if not meta[value] or meta[value] == '':
-            meta.pop(value)
-            block.set_pair(key, r'"unknown"')
-        else:
-            block.set_pair(key, f'"{(meta.pop(value))}"')
-
-    # write all other metadata
-    filetype = meta.pop('filetype', 'afp')
-    for key, value in meta.items():
-        block.set_pair(f'_{filetype}_{key}', f'"{value}"')
-
-    #check if saturation pressure is for every point
-    # warning: what if none of these conditions are correct
-    # i.e. saturation_pressure is not given at all?
-    if 'pressure_saturation' in data_ads:
-        # write adsorption data
-        loop_ads = block.init_loop('_adsorp_', ['pressure', 'p0', 'amount'])
-        loop_ads.set_all_values([
-            list(data_ads['pressure'].astype(str)),
-            list(data_ads['pressure_saturation'].astype(str)),
-            list(data_ads['loading'].astype(str))
-        ])
-
-        # write desorption data
-        if len(data_des > 0):
-            loop_des = block.init_loop('_desorp_', ['pressure', 'p0', 'amount'])
-            loop_des.set_all_values([
-                list(data_des['pressure'].astype(str)),
-                list(data_des['pressure_saturation'].astype(str)),
-                list(data_des['loading'].astype(str))
-            ])
-
-    # warning: this branch can never be reached
-    elif 'pressure_saturation' in data_ads and len(list(meta['pressure_saturation'])) == 1:
-        block.set_pair('_exptl_p0', str(meta['pressure_saturation'][0]))
-        # write adsorption data
-        loop_ads = block.init_loop('_adsorp_', ['pressure', 'amount'])
-        loop_ads.set_all_values([
-            list(data_ads['pressure'].astype(str)),
-            list(data_ads['loading'].astype(str))
-        ])
-
-        # write desorption data
-        if len(data_des > 0):
-            loop_des = block.init_loop('_desorp_', ['pressure', 'amount'])
-            loop_des.set_all_values([
-                list(data_des['pressure'].astype(str)),
-                list(data_des['loading'].astype(str))
-            ])
-
-    elif 'pressure_saturation' not in data_ads and 'pressure_relative' in data_ads:
-        # write adsorption data
-        data_ads['pressure_saturation'] = (1 / data_ads['pressure_relative']) * data_ads['pressure']
-        loop_ads = block.init_loop('_adsorp_', ['pressure', 'p0', 'amount'])
-        loop_ads.set_all_values([
-            list(data_ads['pressure'].astype(str)),
-            list(data_ads['pressure_saturation'].astype(str)),
-            list(data_ads['loading'].astype(str))
-        ])
-
-        # write desorption data
-        if len(data_des > 0):
-            data_des['pressure_saturation'] = (1 /
-                                               data_des['pressure_relative']) * data_des['pressure']
-            loop_des = block.init_loop('_desorp_', ['pressure', 'p0', 'amount'])
-            loop_des.set_all_values([
-                list(data_des['pressure'].astype(str)),
-                list(data_des['pressure_saturation'].astype(str)),
-                list(data_des['loading'].astype(str))
-            ])
-
-    else:
-        # write adsorption data
-        loop_ads = block.init_loop('_adsorp_', ['pressure', 'amount'])
-        loop_ads.set_all_values([
-            list(data_ads['pressure'].astype(str)),
-            list(data_ads['loading'].astype(str))
-        ])
-
-        # write desorption data
-        if len(data_des > 0):
-            loop_des = block.init_loop('_desorp_', ['pressure', 'amount'])
-            loop_des.set_all_values([
-                list(data_des['pressure'].astype(str)),
-                list(data_des['loading'].astype(str))
-            ])
-
-    outputfilename = os.path.splitext(filename)[0] + '.aif'
+    outputfilename = os.path.splitext(os.fspath(filename))[0] + '.aif'
     aif.write_file(outputfilename)
