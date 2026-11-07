@@ -33,7 +33,7 @@ all = ["adsorption-file-parser[dev,test]"]
 dev = [
     "pytest",
     "pytest-cov",
-    "jsonschema",
+    "jsonschema<4.26",
     "yapf",
     "isort",
     "pylint",
