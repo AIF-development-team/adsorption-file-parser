@@ -7,6 +7,7 @@ import re
 from gemmi import cif
 
 from adsorption_file_parser import ParsingError
+from adsorption_file_parser import logger
 
 AIF_VERSION = '1.0.0'
 
@@ -124,6 +125,16 @@ def _as_values(data, key):
         raise ParsingError(f"Isotherm column '{key}' must contain a sequence of values.") from err
 
 
+def _is_missing_numeric(value):
+    """Return whether a numeric isotherm value represents missing data."""
+    if value is None or isinstance(value, str) and not value.strip():
+        return True
+    try:
+        return math.isnan(float(value))
+    except (TypeError, ValueError):
+        return False
+
+
 def _split_branches(meta, data):
     """Prepare independent metadata and adsorption/desorption columns."""
     meta = dict(meta)
@@ -132,56 +143,97 @@ def _split_branches(meta, data):
     pressure = _as_values(data, 'pressure')
     relative_pressure = _as_values(data, 'pressure_relative')
     saturation_pressure = _as_values(data, 'pressure_saturation')
+    loading = _as_values(data, 'loading')
+    branch = _as_values(data, 'branch')
 
+    # Validate aligned columns before removing incomplete measurement rows.
+    if loading is None:
+        raise ParsingError("Isotherm data must contain a 'loading' column.")
     if pressure is None:
         if relative_pressure is None:
             raise ParsingError("Isotherm data must contain 'pressure' or 'pressure_relative'.")
+        point_count = len(relative_pressure)
+    else:
+        point_count = len(pressure)
+    if len(loading) != point_count:
+        raise ParsingError("Pressure and loading columns must have equal lengths.")
+    if branch is not None and len(branch) != point_count:
+        raise ParsingError("Branch and isotherm columns must have equal lengths.")
+
+    saturation_unit = meta.pop('pressure_saturation_unit', None)
+    if saturation_pressure is not None:
+        if pressure is None and len(relative_pressure) != len(saturation_pressure):
+            raise ParsingError("Relative and saturation pressure columns must have equal lengths.")
+        if pressure is not None and len(saturation_pressure) == 1 and point_count > 1:
+            saturation_pressure = saturation_pressure * point_count
+        elif len(saturation_pressure) != point_count:
+            raise ParsingError("Pressure and saturation-pressure columns must have equal lengths.")
+
+    relative_used_for_saturation = (
+        pressure is not None and saturation_pressure is None and
+        relative_pressure is not None and len(relative_pressure) == point_count
+    )
+    complete_points = [
+        index for index in range(point_count)
+        if not any(
+            _is_missing_numeric(values[index])
+            for values in (
+                [pressure] if pressure is not None else [relative_pressure]
+            ) + (
+                [loading] +
+                ([saturation_pressure] if saturation_pressure is not None else []) +
+                ([relative_pressure] if relative_used_for_saturation else [])
+            )
+        )
+    ]
+    omitted_points = point_count - len(complete_points)
+    if omitted_points:
+        logger.warning(
+            "Omitting %d isotherm point(s) with missing numeric values.", omitted_points
+        )
+        if pressure is not None:
+            pressure = [pressure[index] for index in complete_points]
+        if relative_pressure is not None:
+            relative_pressure = [relative_pressure[index] for index in complete_points]
         if saturation_pressure is not None:
-            if len(relative_pressure) != len(saturation_pressure):
-                raise ParsingError("Relative and saturation pressure columns must have equal lengths.")
+            saturation_pressure = [
+                saturation_pressure[index] for index in complete_points
+            ]
+        loading = [loading[index] for index in complete_points]
+        if branch is not None:
+            branch = [branch[index] for index in complete_points]
+
+    if not loading:
+        raise ParsingError("No complete isotherm points remain after omitting missing values.")
+
+    # Use absolute pressure, deriving it from relative pressure when possible.
+    if pressure is None:
+        if saturation_pressure is not None:
             pressure = [
                 _numeric_value(relative, 'pressure_relative') *
                 _numeric_value(saturation, 'pressure_saturation')
                 for relative, saturation in zip(relative_pressure, saturation_pressure)
             ]
-            meta['pressure_unit'] = meta.get('pressure_saturation_unit') or meta.get('pressure_unit')
+            meta['pressure_unit'] = saturation_unit or meta.get('pressure_unit')
         else:
             pressure = relative_pressure
 
     # Derive saturation pressure when both absolute and relative pressure are supplied.
-    if saturation_pressure is None and relative_pressure is not None and 'pressure' in data:
-        if len(pressure) == len(relative_pressure):
-            saturation_pressure = []
-            for absolute, relative in zip(pressure, relative_pressure):
-                relative_value = _numeric_value(relative, 'pressure_relative')
-                if relative_value == 0:
-                    saturation_pressure = None
-                    break
-                saturation_pressure.append(
-                    _numeric_value(absolute, 'pressure') / relative_value
-                )
+    if relative_used_for_saturation:
+        saturation_pressure = []
+        for absolute, relative in zip(pressure, relative_pressure):
+            relative_value = _numeric_value(relative, 'pressure_relative')
+            if relative_value == 0:
+                saturation_pressure = None
+                break
+            saturation_pressure.append(
+                _numeric_value(absolute, 'pressure') / relative_value
+            )
 
-    saturation_unit = meta.pop('pressure_saturation_unit', None)
-    if saturation_pressure is not None and len(saturation_pressure) == 1 and len(pressure) > 1:
-        saturation_pressure = saturation_pressure * len(pressure)
-    if saturation_pressure is not None and len(saturation_pressure) != len(pressure):
-        raise ParsingError("Pressure and saturation-pressure columns must have equal lengths.")
-
-    # Validate aligned isotherm columns and find the adsorption/desorption boundary.
-    loading = _as_values(data, 'loading')
-    if loading is None:
-        raise ParsingError("Isotherm data must contain a 'loading' column.")
-    if len(loading) != len(pressure):
-        raise ParsingError("Pressure and loading columns must have equal lengths.")
-
-    branch = _as_values(data, 'branch')
+    # Find the adsorption/desorption boundary after aligned rows have been filtered.
     if branch is not None:
-        if len(branch) != len(pressure):
-            raise ParsingError("Branch and isotherm columns must have equal lengths.")
         turnp = branch.index(1) if 1 in branch else len(branch)
     else:
-        if not pressure:
-            raise ParsingError("Isotherm data must contain at least one pressure point.")
         turnp = max(
             range(len(pressure)),
             key=lambda index: _numeric_value(pressure[index], 'pressure')
@@ -369,7 +421,7 @@ def _write_metadata(block, meta):
 
 
 def make_aif(filename, meta, data):
-    """Compose an AIF 1.0.0 file from parser metadata and isotherm data."""
+    """Compose an AIF file from parser metadata and isotherm data."""
     meta, data_ads, data_des = _split_branches(meta, data)
 
     # Initialize the AIF data block, then write metadata and branch loops.

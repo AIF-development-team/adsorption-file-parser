@@ -157,6 +157,35 @@ def test_make_aif_parses_quantachrome_degas_metadata(tmp_path):
     assert cif.as_string(block.find_value('_qnt_outgas_time_note')) == 'Final'
 
 
+def test_make_aif_omits_incomplete_points_from_aligned_branches(tmp_path, caplog):
+    """Omit missing measurement rows from all columns and report the omission."""
+    output_path = tmp_path / 'incomplete-points.aif'
+    make_aif(
+        output_path,
+        {
+            'filetype': 'generic',
+            'material': 'sample-1',
+            'adsorbate': 'nitrogen',
+            'temperature': 77.0,
+            'temperature_unit': 'K',
+            'pressure_unit': 'kPa',
+            'loading_unit': 'mmol/g',
+        },
+        {
+            'pressure': [1.0, 2.0, 3.0, 4.0],
+            'pressure_saturation': [10.0, 10.0, 10.0, 10.0],
+            'loading': [10.0, 20.0, None, float('nan')],
+            'branch': [0, 0, 1, 1],
+        },
+    )
+    block = cif.read(str(output_path)).sole_block()
+
+    assert list(block.find_values('_adsorp_pressure')) == ['1.0', '2.0']
+    assert list(block.find_values('_adsorp_amount')) == ['10.0', '20.0']
+    assert list(block.find_values('_desorp_pressure')) == []
+    assert 'Omitting 2 isotherm point(s)' in caplog.text
+
+
 def test_make_aif_reports_missing_adsorptive(tmp_path):
     """Reject output that cannot meet the dictionary's adsorptive requirement."""
     with pytest.raises(ParsingError, match='requires an adsorptive name'):
