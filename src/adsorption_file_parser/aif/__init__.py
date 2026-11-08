@@ -168,6 +168,10 @@ def _split_branches(meta, data):
     pressure = _as_values(data, 'pressure')
     relative_pressure = _as_values(data, 'pressure_relative')
     saturation_pressure = _as_values(data, 'pressure_saturation')
+    pressure_mode = meta.get('pressure_mode')
+    if pressure_mode in ('relative', 'relative%') and pressure is not None and relative_pressure is None:
+        relative_pressure = pressure
+        pressure = None
     loading = _as_values(data, 'loading')
     branch = _as_values(data, 'branch')
 
@@ -233,15 +237,16 @@ def _split_branches(meta, data):
 
     # Use absolute pressure, deriving it from relative pressure when possible.
     if pressure is None:
-        if saturation_pressure is not None:
-            pressure = [
-                _numeric_value(relative, 'pressure_relative') *
-                _numeric_value(saturation, 'pressure_saturation')
-                for relative, saturation in zip(relative_pressure, saturation_pressure)
-            ]
-            meta['pressure_unit'] = saturation_unit or meta.get('pressure_unit')
-        else:
-            pressure = relative_pressure
+        if saturation_pressure is None:
+            raise ParsingError(
+                "Relative pressure data requires saturation pressure to write AIF absolute pressure."
+            )
+        pressure = [
+            _numeric_value(relative, 'pressure_relative') *
+            _numeric_value(saturation, 'pressure_saturation')
+            for relative, saturation in zip(relative_pressure, saturation_pressure)
+        ]
+        meta['pressure_unit'] = saturation_unit or meta.get('pressure_unit')
 
     # Derive saturation pressure when both absolute and relative pressure are supplied.
     if relative_used_for_saturation:
@@ -265,7 +270,6 @@ def _split_branches(meta, data):
         ) + 1
 
     # Preserve the source's preferred unit strings and discard parser-only fields.
-    pressure_mode = meta.get('pressure_mode')
     original_pressure = meta.pop('original_pressure_string', None)
     original_loading = meta.pop('original_loading_string', None)
 
