@@ -17,6 +17,33 @@ from .conftest import assert_aif_matches_current_reference
 class TestBEL():
     """Test parsing of BEL files"""
 
+    @pytest.mark.parametrize(
+        'section, expected_error',
+        [
+            ('adsorption', 'adsorption'),
+            ('desorption', 'desorption'),
+        ],
+    )
+    def test_truncated_bel_dat_requires_section_terminator(
+        self, tmp_path, section, expected_error
+    ):
+        """Raise a parsing error if a data section reaches EOF before its terminator."""
+        header = '"No."\t"Pe/kPa"\t"P0/kPa"\t"V/ml(STP) g-1"\n'
+        row = '1\t1.0\t100.0\t0.5\n'
+        content = 'Instrument S/N:\t123\n'
+        if section == 'desorption':
+            content += f'Adsorption data\n====\n{header}{row}0\n'
+        content += f'{section.title()} data\n====\n{header}{row}'
+
+        path = tmp_path / 'truncated.DAT'
+        path.write_text(content, encoding='cp1252')
+
+        with pytest.raises(
+            afp.ParsingError,
+            match=f'Unexpected end of file while reading {expected_error} data',
+        ):
+            afp.read(path=path, manufacturer='bel', fmt='dat')
+
     @pytest.mark.parametrize('path', DATA_BEL)
     def test_read_bel_dat(self, path, tmp_path):
         """Test reading of a BEL data file."""

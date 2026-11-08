@@ -96,9 +96,14 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                     meta.update(units)
 
                     line = file.readline()  # first ads line
-                    while not line.startswith('0'):
+                    while line and not line.startswith('0'):
                         data.append([0] + list(map(float, line.split())))
                         line = file.readline()
+                    if not line:
+                        raise ParsingError(
+                            "Unexpected end of file while reading adsorption data; "
+                            "expected a '0' terminator."
+                        )
 
                 # read "desorption" section
                 elif title in ['desorption data', '脱着データ']:
@@ -106,9 +111,14 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                     file.readline()  # header - discard
 
                     line = file.readline()  # first des line
-                    while not line.startswith('0'):
+                    while line and not line.startswith('0'):
                         data.append([1] + list(map(float, line.split())))
                         line = file.readline()
+                    if not line:
+                        raise ParsingError(
+                            "Unexpected end of file while reading desorption data; "
+                            "expected a '0' terminator."
+                        )
 
                 else:  # other section titles
                     continue
