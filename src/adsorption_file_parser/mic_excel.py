@@ -5,6 +5,7 @@ from itertools import product
 
 import xlrd
 
+from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
@@ -264,26 +265,31 @@ def _parse_data(sheet, row, col):
     """Return all collected data points for a given column."""
     rowc = 3
     # Data can start on two different rows. Try first option and then next row.
-    if sheet.cell(row + rowc, col).value:
+    if row + rowc >= sheet.nrows:
+        return []
+    if sheet.cell(row + rowc, col).value not in ('', None):
         start_row = row + rowc
         final_row = row + rowc
     else:
         start_row = row + (rowc + 1)
         final_row = row + (rowc + 1)
+    if final_row >= sheet.nrows:
+        return []
     point = sheet.cell(final_row, col).value
-    while point:
+    while point not in ('', None):
         final_row += 1
         if final_row > sheet.nrows - 1:
             break
         point = sheet.cell(final_row, col).value
         # sometimes 1-row gaps are left for P0 measurement
-        if not point:
+        if point in ('', None):
             final_row += 1
             if final_row > sheet.nrows - 1:
                 break
             point = sheet.cell(final_row, col).value
     return [
-        sheet.cell(i, col).value for i in range(start_row, final_row) if sheet.cell(i, col).value
+        sheet.cell(i, col).value for i in range(start_row, final_row)
+        if sheet.cell(i, col).value not in ('', None)
     ]
 
 
@@ -311,15 +317,20 @@ def _check(meta, data, path):
     """
     if 'loading' in data:
 
-        # Some files use an odd format
-        # We instead remove unreadable values
+        if not data.get('pressure') or not data['loading']:
+            raise ParsingError(f'Missing pressure or loading data in file {path}.')
+
+        # Omit empty optional columns, but never discard nonempty measurements.
         dels = []
         for k, v in data.items():
             if not v:
-                logger.info(f'No data collected for {k} in file {path}.')
-
-            if len(v) != len(data['pressure']):
+                logger.warning(f'No data collected for {k} in file {path}; omitting column.')
                 dels.append(k)
+            elif len(v) != len(data['pressure']):
+                raise ParsingError(
+                    f"Column '{k}' has {len(v)} values but pressure has "
+                    f"{len(data['pressure'])} values in file {path}."
+                )
 
         for d in dels:
             del data[d]

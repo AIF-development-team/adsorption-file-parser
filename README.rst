@@ -18,6 +18,10 @@ Currently supports files from:
 assuming a measurement temperature. An explicit value defaults to Kelvin
 unless a ``Temperature unit`` row supplies another unit.
 
+Micromeritics reports preserve zero-valued measurements. Nonempty columns
+with unequal lengths raise ``ParsingError`` rather than being discarded;
+completely empty optional columns are omitted with a warning.
+
 .. start-badges
 
 .. list-table::
