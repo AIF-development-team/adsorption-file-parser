@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Parses the most common unit types."""
 
+import math
 import re
 
 from adsorption_file_parser import ParsingError
@@ -52,9 +53,14 @@ ALIAS_VOLUME_UNIT = {
 
 
 def parse_number_unit_string(string):
-    """Split a string """
-    number, unit = string.strip().split()
-    number = float(util.RE_ONLY_NUMBERS.search(string.replace(',', '')).group())
+    """Parse a finite numeric token followed by a unit token."""
+    try:
+        number, unit = string.strip().split()
+        number = float(number.replace(',', '.'))
+    except ValueError as err:
+        raise ParsingError(f"Could not parse number and unit from {string!r}.") from err
+    if not math.isfinite(number):
+        raise ParsingError(f"Non-finite number in number and unit string {string!r}.")
     return number, unit
 
 

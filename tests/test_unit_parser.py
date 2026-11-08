@@ -3,7 +3,39 @@
 
 import pytest
 
+from adsorption_file_parser import ParsingError
 from adsorption_file_parser.utils import unit_parsing
+
+
+@pytest.mark.parametrize(
+    'text, expected',
+    [
+        ('1 K', (1.0, 'K')),
+        ('0 g', (0.0, 'g')),
+        ('-5 C', (-5.0, 'C')),
+        ('+2 kPa', (2.0, 'kPa')),
+        ('87.0 K', (87.0, 'K')),
+        ('1,5 g', (1.5, 'g')),
+        ('.5 g', (0.5, 'g')),
+        ('1. g', (1.0, 'g')),
+        ('1e-3 g', (0.001, 'g')),
+        ('  1 K  ', (1.0, 'K')),
+    ],
+)
+def test_parse_number_unit_string(text, expected):
+    """Parse the entire numeric token without truncation."""
+    assert unit_parsing.parse_number_unit_string(text) == expected
+
+
+@pytest.mark.parametrize(
+    'text',
+    ['', '1', 'K', 'one K', '1x2 K', '1e K', '1.2.3 K', '1 K extra',
+     'nan K', 'inf K', '1e999 K'],
+)
+def test_parse_number_unit_string_rejects_invalid_values(text):
+    """Report malformed or non-finite measurements as parsing errors."""
+    with pytest.raises(ParsingError, match='number.*unit'):
+        unit_parsing.parse_number_unit_string(text)
 
 
 @pytest.mark.parametrize(

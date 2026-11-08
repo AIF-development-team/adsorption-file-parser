@@ -17,7 +17,6 @@ RE_SUPERSCRIPT2 = re.compile('²')
 RE_SUPERSCRIPT3 = re.compile('³')
 RE_BRACKETS = re.compile(r'[\{\[\(\)\]\}]')  # all bracket type
 
-RE_ONLY_NUMBERS = re.compile(r'^(-)?\d+(.|,)?\d+')
 RE_BETWEEN_BRACKETS = re.compile(r'(?<=\().+?(?=\))')
 
 
