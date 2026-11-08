@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """Parse 3P xlsx output files."""
 
+import math
+
 import openpyxl
 
+from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
@@ -23,6 +26,14 @@ _META_DICT = {
     'material_mass': {
         'text': ['sample weight'],
         'type': 'numeric'
+    },
+    'temperature': {
+        'text': ['temperature'],
+        'type': 'numeric'
+    },
+    'temperature_unit': {
+        'text': ['temperature unit', 'temperature_unit'],
+        'type': 'string'
     },
 }
 
@@ -111,6 +122,21 @@ def parse(path):
 
         del meta_dict[key]  # delete for efficiency
 
+    # TODO explore where measurement temperature is stored in other 3P Excel exports.
+    if meta.get('temperature') is None:
+        raise ParsingError(f"3P Excel file {path} does not contain a measurement temperature.")
+    try:
+        meta['temperature'] = float(str(meta['temperature']).replace(',', '.'))
+    except ValueError as err:
+        raise ParsingError(
+            f"Invalid 3P measurement temperature: {meta['temperature']!r}."
+        ) from err
+    if not math.isfinite(meta['temperature']):
+        raise ParsingError("3P measurement temperature must be finite.")
+    meta['temperature_unit'] = unit_parsing.parse_temperature_unit(
+        meta.get('temperature_unit') or 'K'
+    )
+
     # Data
     data_sheet = workbook['Isotherm']
     # Data headers
@@ -128,8 +154,6 @@ def parse(path):
 
     # Set extra metadata
     meta['instrument'] = '3P'
-    meta['temperature'] = 77.3  # TODO where is this stored?
-    meta['temperature_unit'] = 'K'  # TODO where is this stored?
 
     return meta, data
 
