@@ -1,25 +1,26 @@
 {
     "meta": {
-        "material": "Sample A",
-        "operator": null,
-        "date": "2017-06-17T12:27:21",
-        "adsorbate": "N2",
-        "date_finished": "2017-06-17T20:07:48",
-        "temperature": 77.3,
-        "temperature_unit": "K",
-        "date_report": "2017-06-17T20:07:48",
-        "material_mass": 0.1013,
+        "adsnt_sample_name": "Sample A",
+        "exptl_operator": null,
+        "exptl_date": "2017-06-17T12:27:21",
+        "adsorptive_name": "N2",
+        "exptl_date_finished": "2017-06-17T20:07:48",
+        "exptl_temperature": 77.3,
+        "units_temperature": "K",
+        "exptl_date_report": "2017-06-17T20:07:48",
+        "adsnt_sample_mass": 0.1013,
+        "units_mass": "g",
         "comment": "A completed sample",
         "pressure_mode": "absolute",
-        "pressure_unit": "torr",
+        "units_pressure": "torr",
         "original_pressure_string": "mmHg",
         "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
+        "units_sorbed_amount": "cm3(STP)",
         "material_basis": "mass",
-        "material_unit": "g",
         "original_loading_string": "cm\u00b3/g STP",
-        "instrument": "TriStar II 3020 3.02",
+        "exptl_instrument": "TriStar II 3020 3.02",
         "instrument_details": "Serial # 1105  Unit 1  Port 1",
+        "adsnt_material_name": "Sample A",
         "filetype": "mic"
     },
     "data": {
@@ -195,7 +196,7 @@
             112.58240509033203,
             78.14105987548828
         ],
-        "loading": [
+        "amount": [
             28.759507494882065,
             40.31975001064183,
             42.601724161482956,

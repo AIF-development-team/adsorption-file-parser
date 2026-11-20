@@ -1,25 +1,26 @@
 {
     "meta": {
-        "material": "(Al)MIL-53    TV4",
-        "operator": "EB/KP",
-        "date": "2022-11-07T18:32:56",
-        "adsorbate": "Ar",
-        "date_finished": "2022-07-14T07:52:43",
-        "temperature": 86.886,
-        "temperature_unit": "K",
-        "date_report": "2023-02-02T10:41:41",
-        "material_mass": 0.0908,
+        "adsnt_sample_name": "(Al)MIL-53    TV4",
+        "exptl_operator": "EB/KP",
+        "exptl_date": "2022-11-07T18:32:56",
+        "adsorptive_name": "Ar",
+        "exptl_date_finished": "2022-07-14T07:52:43",
+        "exptl_temperature": 86.886,
+        "units_temperature": "K",
+        "exptl_date_report": "2023-02-02T10:41:41",
+        "adsnt_sample_mass": 0.0908,
+        "units_mass": "g",
         "comment": "Degas: 110 \u00b0C, 10h in-situ degas: 110 \u00b0C, 3h",
         "pressure_mode": "absolute",
-        "pressure_unit": "torr",
+        "units_pressure": "torr",
         "original_pressure_string": "mmHg",
         "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
+        "units_sorbed_amount": "cm3(STP)",
         "material_basis": "mass",
-        "material_unit": "g",
         "original_loading_string": "cm\u00b3/g STP",
-        "instrument": "MicroActive 6.00",
+        "exptl_instrument": "MicroActive 6.00",
         "instrument_details": "Serial # 902  Unit 1  Port 2",
+        "adsnt_material_name": "(Al)MIL-53    TV4",
         "filetype": "mic"
     },
     "data": {
@@ -183,7 +184,7 @@
             108.98110961914062,
             72.66961669921875
         ],
-        "loading": [
+        "amount": [
             0.45530973390193574,
             3.288685215278785,
             6.11288721695314,

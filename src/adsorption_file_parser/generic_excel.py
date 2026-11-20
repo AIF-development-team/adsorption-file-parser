@@ -123,4 +123,4 @@ def parse(path):
             meta[namec.value] = val
             row_index += 1
 
-    return meta, data
+    return util.normalize_metadata(meta), data

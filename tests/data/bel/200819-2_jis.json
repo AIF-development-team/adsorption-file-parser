@@ -2,35 +2,35 @@
     "meta": {
         "serialnumber": "00356",
         "\u57fa\u6e96\u5bb9\u7a4d": "27.531 ml",
-        "adsorbate": "N2",
-        "temperature": 77.0,
-        "temperature_unit": "K",
+        "adsorptive_name": "N2",
+        "exptl_temperature": 77.0,
+        "units_temperature": "K",
         "\u5438\u7740\u65ad\u9762\u7a4d": "0 nm2",
         "\u5438\u7740\u5206\u5b50\u91cf": "0.00",
-        "equilibration_time": 0,
+        "_exptl_equilibration_time": 0,
         "equilibration_time_unit": "sec",
         "\u6e2c\u5b9a\u30e2\u30fc\u30c9": "2",
         "\u8a66\u6599\u91cd\u91cf": "0.18740 g",
-        "material": "0.66K",
-        "operator": "SHIGYO",
-        "comment3": "prevac. R.T. 24h",
-        "comment4": "\u30ea\u30fc\u30af\u91cf\uff1a0.105Pa/Min  \u6e2c\u5b9a\u524d\u771f\u7a7a\u5ea6\uff1a1.784E-4Pa",
+        "adsnt_sample_name": "0.66K",
+        "exptl_operator": "SHIGYO",
+        "_instrument_comment3": "prevac. R.T. 24h",
+        "_instrument_comment4": "\u30ea\u30fc\u30af\u91cf\uff1a0.105Pa/Min  \u6e2c\u5b9a\u524d\u771f\u7a7a\u5ea6\uff1a1.784E-4Pa",
         "\u8a66\u6599\u6bd4\u8868\u9762\u7a4d": "0.0000 m2_g-1",
         "\u8a66\u6599\u5206\u5b50\u91cf": "0.00",
         "\u6e2c\u5b9a\u958b\u59cb\u65e5": "20/08/19",
-        "measurement_duration": "18:42:02",
+        "_exptl_measurement_duration": "18:42:02",
         "\u6b7b\u5bb9\u7a4d\u50be\u304d": "-6.9482E-7",
         "\u6b7b\u5bb9\u7a4d\u5207\u7247": "4.1877E+1",
         "\u6b7b\u5bb9\u7a4d\u5e73\u5747": "41.839",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
         "loading_basis": "molar",
-        "loading_unit": "mL(STP)",
+        "units_sorbed_amount": "mL(STP)",
         "material_basis": "mass",
-        "material_unit": "g",
+        "units_mass": "g",
         "original_loading_string": "ml(STP) g-1",
-        "instrument": "BEL 00356",
+        "exptl_instrument": "BEL 00356",
         "filetype": "bel"
     },
     "data": {
@@ -98,7 +98,7 @@
             1,
             1
         ],
-        "measurement": [
+        "dose": [
             1.0,
             2.0,
             3.0,
@@ -290,7 +290,7 @@
             95.957,
             95.957
         ],
-        "dead_volume": [
+        "volume_dead": [
             41.553,
             41.515,
             41.465,
@@ -354,7 +354,7 @@
             40.83,
             40.802
         ],
-        "loading": [
+        "amount": [
             0.29925,
             0.74448,
             1.7141,

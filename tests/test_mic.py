@@ -46,12 +46,12 @@ class TestMicromeritics():
         """Do not remove aligned measurements containing zero."""
         data = {
             'pressure': [0.0, 1.0, 2.0],
-            'loading': [10.0, 0.0, 30.0],
+            'amount': [10.0, 0.0, 30.0],
             'pressure_saturation': [],
         }
         mic_excel._check({}, data, 'test.xls')
 
-        assert data == {'pressure': [0.0, 1.0, 2.0], 'loading': [10.0, 0.0, 30.0]}
+        assert data == {'pressure': [0.0, 1.0, 2.0], 'amount': [10.0, 0.0, 30.0]}
         assert 'pressure_saturation' in caplog.text
         assert 'omitting column' in caplog.text
 
@@ -80,12 +80,12 @@ class TestMicromeritics():
 
         assert data['pressure'] == [0.0, 1.0, 2.0]
         assert data['pressure_relative'] == [0.0, 0.1, 0.2]
-        assert data['loading'] == [10.0, 0.0, 30.0]
+        assert data['amount'] == [10.0, 0.0, 30.0]
 
-    @pytest.mark.parametrize('column', ['loading', 'pressure_relative', 'pressure_saturation'])
+    @pytest.mark.parametrize('column', ['amount', 'pressure_relative', 'pressure_saturation'])
     def test_check_rejects_misaligned_nonempty_columns(self, column):
         """Report unequal lengths without deleting any measurement column."""
-        data = {'pressure': [1.0, 2.0, 3.0], 'loading': [10.0, 20.0, 30.0]}
+        data = {'pressure': [1.0, 2.0, 3.0], 'amount': [10.0, 20.0, 30.0]}
         data[column] = [1.0, 2.0]
         original_data = {key: list(values) for key, values in data.items()}
 

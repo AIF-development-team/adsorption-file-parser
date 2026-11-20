@@ -8,17 +8,17 @@ from adsorption_file_parser import logger
 from adsorption_file_parser.utils import unit_parsing
 
 _META_DICT = {
-    'material': {
+    'adsnt_sample_name': {
         'text': ('comment1', 'コメント１'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ('adsorptive', '吸着質名称'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'temperature': {
+    'exptl_temperature': {
         'text': (
             'adsorption temperature',
             'adsorption temperature',
@@ -26,26 +26,26 @@ _META_DICT = {
             '吸着温度',
         ),
         'type': 'numeric',
-        'unit': 'temperature_unit',
+        'unit': 'units_temperature',
         'xl_ref': (0, 2),
     },
-    'operator': {
+    'exptl_operator': {
         'text': ('comment2', 'コメント２'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'date': {
+    'exptl_date': {
         'text': ('date of measurement', '測定日'),
         'type': 'datetime',
         'xl_ref': (0, 2),
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ('sample weight', 'サンプル質量'),
-        'unit': 'material_unit',
+        'unit': 'units_mass',
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
-    'measurement_duration': {
+    '_exptl_measurement_duration': {
         'text': ('time of measurement', '測定時間'),
         'type': 'timedelta',
         'xl_ref': (0, 2),
@@ -55,33 +55,33 @@ _META_DICT = {
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'errors': {
+    '_instrument_errors': {
         'text': ('primary data', ),
         'type': 'error',
         'xl_ref': (0, 2),
     },
-    'comment3': {
+    '_instrument_comment3': {
         'text': ('comment3', 'コメント３'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'comment4': {
+    '_instrument_comment4': {
         'text': ('comment4', 'コメント４'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'cell_volume': {
+    '_exptl_volume_sample_cell': {
         'text': ('vs/', 'standard volume'),
         'type': 'numeric',
         'unit': 'cell_volume_unit',
         'xl_ref': (0, 2),
     },
-    'dead_volume': {
+    '_exptl_volume_void': {
         'text': ('dead volume', ),
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
-    'equilibration_time': {
+    '_exptl_equilibration_time': {
         'text': ('equilibrium time', '平衡時間'),
         'type': 'numeric',
         'unit': 'equilibration_time_unit',
@@ -90,7 +90,7 @@ _META_DICT = {
 }
 
 _DATA_DICT = {
-    'measurement': {
+    'dose': {
         'text': ('no', ),
     },
     'pressure_internal': {
@@ -108,10 +108,10 @@ _DATA_DICT = {
     'pressure_relative': {
         'text': ('p/p0', ),
     },
-    'dead_volume': {
+    'volume_dead': {
         'text': ('vd/', ),
     },
-    'loading': {
+    'amount': {
         'text': ('v/', 'va/', 'n/', 'na/'),
     },
 }
@@ -131,7 +131,7 @@ def _parse_header(header_split):
 
         headers.append(header)
 
-        if header == 'loading':
+        if header == 'amount':
             unit_string = h.split('/')[1].strip()
             unit_dict = unit_parsing.parse_loading_string(unit_string)
             units.update(unit_dict)
@@ -158,9 +158,9 @@ def _check(meta, data, path):
 
     Also logs a warning for errors found in file.
     """
-    if 'loading' in data:
+    if 'amount' in data:
         empties = (k for k, v in data.items() if not v)
         for empty in empties:
             logger.info(f'No data collected for {empty} in file {path}.')
-    if 'errors' in meta:
-        logger.warning('\n'.join(meta['errors']))
+    if '_instrument_errors' in meta:
+        logger.warning('\n'.join(meta['_instrument_errors']))

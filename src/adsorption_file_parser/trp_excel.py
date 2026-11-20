@@ -11,27 +11,27 @@ from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
 
 _META_DICT = {
-    'material': {
+    'adsnt_sample_name': {
         'text': ['charge name'],
         'type': 'string'
     },
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ['adsorbate'],
         'type': 'string'
     },
-    'date': {
+    'exptl_date': {
         'text': ['started time'],
         'type': 'date'
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ['sample weight'],
         'type': 'numeric'
     },
-    'temperature': {
+    'exptl_temperature': {
         'text': ['temperature'],
         'type': 'numeric'
     },
-    'temperature_unit': {
+    'units_temperature': {
         'text': ['temperature unit', 'temperature_unit'],
         'type': 'string'
     },
@@ -53,7 +53,7 @@ _DATA_DICT = {
     'time_point': {
         'text': ('time', ),
     },
-    'loading': {
+    'amount': {
         'text': ('v (', ),
     },
 }
@@ -123,18 +123,18 @@ def parse(path):
         del meta_dict[key]  # delete for efficiency
 
     # TODO explore where measurement temperature is stored in other 3P Excel exports.
-    if meta.get('temperature') is None:
+    if meta.get('exptl_temperature') is None:
         raise ParsingError(f"3P Excel file {path} does not contain a measurement temperature.")
     try:
-        meta['temperature'] = float(str(meta['temperature']).replace(',', '.'))
+        meta['exptl_temperature'] = float(str(meta['exptl_temperature']).replace(',', '.'))
     except ValueError as err:
         raise ParsingError(
-            f"Invalid 3P measurement temperature: {meta['temperature']!r}."
+            f"Invalid 3P measurement temperature: {meta['exptl_temperature']!r}."
         ) from err
-    if not math.isfinite(meta['temperature']):
+    if not math.isfinite(meta['exptl_temperature']):
         raise ParsingError("3P measurement temperature must be finite.")
-    meta['temperature_unit'] = unit_parsing.parse_temperature_unit(
-        meta.get('temperature_unit') or 'K'
+    meta['units_temperature'] = unit_parsing.parse_temperature_unit(
+        meta.get('units_temperature') or 'K'
     )
 
     # Data
@@ -153,7 +153,8 @@ def parse(path):
     _check(meta, data, path)
 
     # Set extra metadata
-    meta['instrument'] = '3P'
+    meta['exptl_instrument'] = '3P'
+    meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
 
     return meta, data
 
@@ -172,7 +173,7 @@ def _parse_header(header_list):
 
         headers.append(header)
 
-        if header == 'loading':
+        if header == 'amount':
             unit_string = util.RE_BETWEEN_BRACKETS.search(h).group().strip()
             unit_dict = unit_parsing.parse_loading_string(unit_string)
             units.update(unit_dict)

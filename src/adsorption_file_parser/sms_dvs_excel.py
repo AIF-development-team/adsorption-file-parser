@@ -7,12 +7,12 @@ from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils.unit_parsing import parse_temperature_string
 
 _META_DICT = {
-    'material': {
+    'adsnt_sample_name': {
         'text': ('sample name:', ),
         'type': 'string',
         'xl_ref': (0, 1)  # row, column
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ('ref. mass', ),
         'type': 'numeric',
         'xl_ref': (0, 1)
@@ -22,7 +22,7 @@ _META_DICT = {
         'type': 'numeric',
         'xl_ref': (0, 1)
     },
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ('vapour:', ),
         'type': 'string',
         'xl_ref': (0, 1)
@@ -32,72 +32,72 @@ _META_DICT = {
         'type': 'numeric',
         'xl_ref': (0, 1)
     },
-    'operator': {
+    'exptl_operator': {
         'text': ('user name:', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'date': {
+    'exptl_date': {
         'text': ('raw data file created:', ),
         'type': 'date',
         'xl_ref': (0, 1)
     },
-    'dvs_file_version': {
+    'instrument_file_version': {
         'text': ('file version:', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'dvs_sequence_name': {
+    'instrument_sequence_name': {
         'text': ('sequence name:', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'dvs_sequence_creation_date': {
+    'instrument_sequence_creation_date': {
         'text': ('sequence created:', ),
         'type': 'date',
         'xl_ref': (0, 1)
     },
-    'dvs_method_name': {
+    'instrument_method_name': {
         'text': ('method name:', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'dvs_method_creation_date': {
+    'instrument_method_creation_date': {
         'text': ('method created:', ),
         'type': 'date',
         'xl_ref': (0, 1)
     },
-    'dvs_method_modified': {
+    'instrument_method_modified': {
         'text': ('method modified:', ),
         'type': 'numeric',
         'xl_ref': (0, 1)
     },
-    'dvs_sample_number': {
+    'instrument_sample_number': {
         'text': ('sample number:', ),
         'type': 'numeric',
         'xl_ref': (0, 1)
     },
-    'dvs_sample_description': {
+    'adsnt_info': {
         'text': ('sample description:', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'dvs_data_save_interval': {
+    'exptl_data_save_interval': {
         'text': ('data saving interval [seconds]:', ),
         'type': 'numeric',
         'xl_ref': (0, 1)
     },
-    'dvs_control_mode': {
+    'instrument_control_mode': {
         'text': ('control mode', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'dvs_material_mass_determination': {
+    'instrument_material_mass_determination': {
         'text': ('ref. mass option', ),
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'dvs_imported_by_dll': {
+    'instrument_imported_by_dll': {
         'text': ('importbydllseries', ),
         'type': 'string',
         'xl_ref': (0, 1)
@@ -191,8 +191,8 @@ def parse(path):
             if cell.value == 'Temp:':
                 temp = iso_sheet.cell(cell.row, cell.column + 1).value
                 comp = temp.split()
-                meta['temperature'] = float(comp[0])
-                meta['temperature_unit'] = parse_temperature_string(comp[1])
+                meta['exptl_temperature'] = float(comp[0])
+                meta['units_temperature'] = parse_temperature_string(comp[1])
 
             elif cell.value == 'Cycle 1':
                 head, unit = _parse_header(iso_sheet, cell.row - 2, cell.column + 1)
@@ -205,8 +205,9 @@ def parse(path):
                 break
 
     # Set extra metadata
-    meta['material_unit'] = 'mg'
+    meta['units_mass'] = 'mg'
     meta['material_basis'] = 'mass'
+    meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
 
     return meta, data
 
@@ -226,26 +227,26 @@ def _parse_header(sheet, row, col):
     pressure_mode = sheet.cell(row + 1, col).value
     if pressure_mode == '% P/Po':
         units['pressure_mode'] = 'relative%'
-        units['pressure_unit'] = None
+        units['units_pressure'] = None
     elif pressure_mode == 'Pres.':
         units['pressure_mode'] = 'absolute'
-        units['pressure_unit'] = 'torr'
+        units['units_pressure'] = 'torr'
     headers['pressure_target'] = col
 
     # determine target/actual display
     pressure_output = sheet.cell(row, col + 1).value
     if pressure_output == 'Actual':
         headers['pressure_actual_ads'] = col + 1
-        headers['loading_ads'] = col + 2
+        headers['amount_ads'] = col + 2
         headers['pressure_actual_des'] = col + 3
-        headers['loading_des'] = col + 4
+        headers['amount_des'] = col + 4
     else:
-        headers['loading_ads'] = col + 1
-        headers['loading_des'] = col + 2
+        headers['amount_ads'] = col + 1
+        headers['amount_des'] = col + 2
 
     # TODO does this change?
     units['loading_basis'] = 'percent'
-    units['loading_unit'] = None
+    units['units_sorbed_amount'] = None
 
     return headers, units
 
@@ -275,7 +276,7 @@ def _sort_data(data, head):
 
     ds = {}
     ds['branch'] = ([0] * len(data['pressure_target']) + [1] * len(data['pressure_target']))
-    ds['loading'] = (data['loading_ads'] + data['loading_des'][::-1])
+    ds['amount'] = (data['amount_ads'] + data['amount_des'][::-1])
 
     if 'pressure_actual_ads' in head:
         ds['pressure_target'] = data['pressure_target'] + data['pressure_target'][::-1]
@@ -283,7 +284,7 @@ def _sort_data(data, head):
         indices = [i for i, v in enumerate(ds['pressure']) if v is None]
     else:
         ds['pressure'] = data['pressure_target'] + data['pressure_target'][::-1]
-        indices = [i for i, v in enumerate(ds['loading']) if v is None]
+        indices = [i for i, v in enumerate(ds['amount']) if v is None]
 
     # remove empty data
     indices = indices[::-1]

@@ -19,6 +19,81 @@ RE_BRACKETS = re.compile(r'[\{\[\(\)\]\}]')  # all bracket type
 
 RE_BETWEEN_BRACKETS = re.compile(r'(?<=\().+?(?=\))')
 
+METADATA_ALIASES = {
+    'operator': 'exptl_operator',
+    'date': 'exptl_date',
+    'instrument': 'exptl_instrument',
+    'temperature': 'exptl_temperature',
+    'adsorbate': 'adsorptive_name',
+    'material_name': 'adsnt_material_name',
+    'sample_name': 'adsnt_sample_name',
+    'material_mass': 'adsnt_sample_mass',
+    'outgas_time': 'adsnt_degas_time',
+    'outgas_temperature': 'adsnt_degas_temperature',
+    'temperature_unit': 'units_temperature',
+    'pressure_unit': 'units_pressure',
+    'material_unit': 'units_mass',
+    'material_mass_unit': 'units_mass',
+    'loading_unit': 'units_sorbed_amount',
+    'outgas_time_unit': 'units_time',
+    'method': 'exptl_method',
+    '_exptl_adsorptive': 'adsorptive_name',
+    '_units_loading': 'units_sorbed_amount',
+    '_adsnt_material_id': 'adsnt_material_name',
+    '_adsnt_sample_id': 'adsnt_sample_name',
+}
+
+
+def normalize_metadata(meta):
+    """Return canonical metadata names without modifying the input."""
+    result = {}
+    canonical_names = set(METADATA_ALIASES.values())
+    for key, value in meta.items():
+        canonical = METADATA_ALIASES.get(key, key)
+        if key.startswith('_') and key[1:] in canonical_names:
+            canonical = key[1:]
+        if canonical in result and result[canonical] != value:
+            raise ParsingError(f"Conflicting values for metadata '{canonical}'.")
+        result[canonical] = value
+    return result
+
+
+# Reverse of METADATA_ALIASES for the legacy interface.
+# Where several legacy names mapped to one AIF name, the plain
+# canonical name is chosen (prefer_plain policy).
+REVERT_ALIASES = {
+    'exptl_operator': 'operator',
+    'exptl_date': 'date',
+    'exptl_instrument': 'instrument',
+    'exptl_temperature': 'temperature',
+    'exptl_method': 'method',
+    'adsorptive_name': 'adsorbate',
+    'adsnt_material_name': 'material_name',
+    'adsnt_sample_name': 'sample_name',
+    'adsnt_sample_mass': 'material_mass',
+    'adsnt_degas_time': 'outgas_time',
+    'adsnt_degas_temperature': 'outgas_temperature',
+    'units_temperature': 'temperature_unit',
+    'units_pressure': 'pressure_unit',
+    'units_mass': 'material_unit',
+    'units_sorbed_amount': 'loading_unit',
+    'units_time': 'outgas_time_unit',
+}
+
+
+def revert_metadata(meta):
+    """Return legacy canonical metadata names without modifying the input.
+
+    Unknown keys are passed through unchanged.
+    """
+    result = {}
+    for key, value in meta.items():
+        canonical = REVERT_ALIASES.get(key, key)
+        if canonical in result and result[canonical] != value:
+            raise ParsingError(f"Conflicting values for metadata '{canonical}'.")
+        result[canonical] = value
+    return result
+
 
 def search_key_in_def_dict(key, def_dict):
     """Finds key in the dictionary, provided it exists in the value ["text"] list"""
@@ -149,7 +224,7 @@ def handle_xlrd_timedelta(text, sheet):
     """Convert timedelta cell from xlrd (in h) to a string."""
     from xlrd.xldate import xldate_as_tuple
     dt = xldate_as_tuple(text, sheet.book.datemode)
-    return f'{dt[3]}:{dt[4]}:{dt[5]}'
+    return f'{dt[3]:02d}:{dt[4]:02d}:{dt[5]:02d}'
 
 
 def handle_excel_string(text):

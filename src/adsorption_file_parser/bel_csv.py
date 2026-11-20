@@ -99,9 +99,10 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
                     line = file.readline()
 
     # Format extra metadata
-    meta['instrument'] = 'BEL ' + meta['serialnumber']
-    if not meta['material']:
-        meta['material'] = meta['file_name']
+    meta['exptl_instrument'] = 'BEL ' + meta['serialnumber']
+    if not meta['adsnt_sample_name']:
+        meta['adsnt_material_name'] = meta['file_name']
+        meta['adsnt_sample_name'] = meta['file_name']
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

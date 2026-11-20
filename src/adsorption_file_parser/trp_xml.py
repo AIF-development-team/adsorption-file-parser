@@ -75,24 +75,26 @@ def parse(path):
     # Metadata
     meta_raw = {}
     general_config = root.find('General').find('GeneralConfig')
-    meta_raw["adsorbate"] = general_config.find('AdsorbGas')
-    meta_raw["temperature"] = general_config.find('AdsorbTemp')
-    meta_raw['temperature_unit'] = 'K'
+    meta_raw["adsorptive_name"] = general_config.find('AdsorbGas').text
+    meta_raw["exptl_temperature"] = general_config.find('AdsorbTemp').text
+    meta_raw['units_temperature'] = 'K'
 
     station_config = root.find('StationConfig').find('Station')
-    meta_raw['instrument'] = station_config.find('Name')
-    meta_raw['instrument_model'] = station_config.find('Model')
+    meta_raw['exptl_instrument'] = station_config.find('Name').text
+    meta_raw['instrument_model'] = station_config.find('Model').text
 
     config_base = root.find('Config').find('Base')
-    meta_raw['date'] = config_base.find('StartTime')
-    meta_raw['date_finished'] = config_base.find('CompletedTime')
+    meta_raw['date'] = config_base.find('StartTime').text
+    meta_raw['date_finished'] = config_base.find('CompletedTime').text
 
     config_sample = root.find('Config').find('SampleInfo')
-    meta_raw['material'] = config_sample.find('SampleName')
-    meta_raw['sample'] = config_sample.find('SampleNum')
-    meta_raw['_adsnt_degas_summary'] = config_sample.find('DegasCondition')
-    meta_raw['_adsnt_sample_mass'] = config_sample.find('SampleWeight')
-    meta_raw['_exptl_operator'] = config_sample.find('Operator')
+    meta_raw['adsnt_material_name'] = config_sample.find('SampleName').text
+    meta_raw['adsnt_sample_name'] = config_sample.find('SampleNum').text
+    meta_raw['_adsnt_degas_summary'] = config_sample.find('DegasCondition').text
+    meta_raw['adsnt_sample_mass'] = config_sample.find('SampleWeight').text
+    meta_raw['operator'] = config_sample.find('Operator').text
+
+    meta.update(meta_raw)
 
     # Data
     data_element = root.find('Data').find('Adsorb')
@@ -106,7 +108,7 @@ def parse(path):
     _check(meta, data, path)
 
     # Set extra metadata
-    meta['instrument'] = '3P'
+    meta['exptl_instrument'] = '3P'
 
     return meta, data
 

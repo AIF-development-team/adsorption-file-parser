@@ -36,7 +36,7 @@ _SUPPORTED_FORMATS = {
     'smsdvs': ('xlsx', ),
     'bel': ('csv', 'xl', 'dat'),
     'mic': ('xl', ),
-    '3p': ('xl'),  # 'jwgbt'),
+    '3p': ('xl', 'jwgbt'),
     'qnt': ('txt-raw', ),
     'generic': ('csv', 'xls'),
 }

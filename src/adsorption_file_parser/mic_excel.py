@@ -11,42 +11,42 @@ from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
 
 _META_DICT = {
-    'material': {
+    'adsnt_sample_name': {
         'text': ('sample:', 'echantillon:'),
         'type': 'string',
         'xl_ref': (0, 1),
     },
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ('analysis ads', ),
         'type': 'string',
         'xl_ref': (0, 1),
     },
-    'temperature': {
+    'exptl_temperature': {
         'text': ('analysis bath', ),
         'type': 'numeric',
         'xl_ref': (0, 1),
     },
-    'operator': {
+    'exptl_operator': {
         'text': ('operator', 'analyste'),
         'type': 'string',
         'xl_ref': (0, 1),
     },
-    'date': {
+    'exptl_date': {
         'text': ('started', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'date_finished': {
+    'exptl_date_finished': {
         'text': ('completed', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'date_report': {
+    'exptl_date_report': {
         'text': ('report time', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ('sample mass', ),
         'type': 'numeric',
         'xl_ref': (0, 1),
@@ -76,7 +76,7 @@ _DATA_DICT = {
     'time_total': {
         'text': ('elapsed time', ),
     },
-    'loading': {
+    'amount': {
         'text': ('quantity', ),
     },
 }
@@ -138,9 +138,14 @@ def parse(path):
                 val = val.replace(',', '.')  # bad way of dealing with french locale
                 nb, unit = unit_parsing.parse_number_unit_string(val)
                 meta[key] = nb
-                meta[f'{key}_unit'] = unit
+                if key == 'adsnt_sample_mass':
+                    meta['units_mass'] = unit
+                elif key == 'exptl_temperature':
+                    meta['units_temperature'] = unit
+                else:
+                    meta[key + '_unit'] = unit
             elif tp == 'string':
-                if key == 'operator' and val == 'XXXX':
+                if key == 'exptl_operator' and val == 'XXXX':
                     continue
                 meta[key] = util.handle_excel_string(val)
             elif tp == 'datetime':
@@ -182,14 +187,13 @@ def parse(path):
     # Set extra metadata
     if meta.get('comment'):
         meta['comment'] = meta['comment'].replace('Comments: ', '')
-    if not meta.get('operator'):
-        meta['operator'] = None
-    if meta['material_mass_unit']:
-        meta['material_unit'] = meta.pop('material_mass_unit')
+    if not meta.get('exptl_operator'):
+        meta['exptl_operator'] = None
 
     # Get instrument from absolute position
-    meta['instrument'] = str(sheet.cell(1, 0).value)
+    meta['exptl_instrument'] = str(sheet.cell(1, 0).value)
     meta['instrument_details'] = str(sheet.cell(2, 1).value)
+    meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
 
     return meta, data
 
@@ -238,7 +242,7 @@ def _parse_header(header_split):
 
         headers.append(header)
 
-        if header == 'loading':
+        if header == 'amount':
             unit_string = util.RE_BETWEEN_BRACKETS.search(h).group().strip()
             unit_dict = unit_parsing.parse_loading_string(unit_string)
             units.update(unit_dict)
@@ -256,7 +260,7 @@ def _parse_header(header_split):
         if 'pressure_relative' in headers:
             headers[headers.index('pressure_relative')] = 'pressure'
             units['pressure_mode'] = 'relative'
-            units['pressure_unit'] = None
+            units['units_pressure'] = None
 
     return headers, units
 
@@ -315,9 +319,9 @@ def _check(meta, data, path):
     Check keys in data and logs a warning if a key is empty.
     Also logs a warning for errors found in file.
     """
-    if 'loading' in data:
+    if 'amount' in data:
 
-        if not data.get('pressure') or not data['loading']:
+        if not data.get('pressure') or not data['amount']:
             raise ParsingError(f'Missing pressure or loading data in file {path}.')
 
         # Omit empty optional columns, but never discard nonempty measurements.

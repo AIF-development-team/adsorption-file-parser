@@ -1,24 +1,24 @@
 {
     "meta": {
         "\u30d5\u30a1\u30a4\u30eb\u540d": "ASch082C_Zntmbdcdabco_C2H6_Exp190819.DAT",
-        "date": "2019-08-19T00:00:00",
-        "measurement_duration": "22:55:32",
-        "material": "[Zn2(tm-bdc)2(dabco)]",
-        "operator": "single gas",
-        "comment3": null,
-        "comment4": "20190819",
+        "exptl_date": "2019-08-19T00:00:00",
+        "_exptl_measurement_duration": "22:55:32",
+        "adsnt_sample_name": "[Zn2(tm-bdc)2(dabco)]",
+        "exptl_operator": "single gas",
+        "_instrument_comment3": null,
+        "_instrument_comment4": "20190819",
         "serialnumber": "VC-05",
         "\u30d0\u30fc\u30b8\u30e7\u30f3": "0.95",
-        "material_unit": "g",
-        "material_mass": 0.817,
+        "units_mass": "g",
+        "adsnt_sample_mass": 0.817,
         "\u88c5\u7f6e\u672c\u4f53\u57fa\u6e96\u5bb9\u7a4d": "31.313 cm^3",
         "\u30b5\u30f3\u30d7\u30eb\u90e8\u6b7b\u5bb9\u7a4d": "32.03 cm^3",
         "equilibration_time_unit": "SEC",
-        "equilibration_time": 600,
-        "adsorbate": "C2H6",
+        "_exptl_equilibration_time": 600,
+        "adsorptive_name": "C2H6",
         "\u7a7a\u6c17\u6052\u6e29\u69fd\u6e29\u5ea6": "25 \u2103",
-        "temperature_unit": "K",
-        "temperature": 298.15,
+        "units_temperature": "K",
+        "exptl_temperature": 298.15,
         "\u98fd\u548c\u84b8\u6c17\u5727": "5.24E+05 kPa",
         "\u5438\u7740\u65ad\u9762\u7a4d": "0.162 nm^2",
         "\u58c1\u9762\u5438\u7740\u88dc\u6b63\u30d5\u30a1\u30a4\u30eb\u540d": "",
@@ -27,13 +27,13 @@
         "\u5438\u7740\u30c7\u30fc\u30bf\u6570": "85",
         "\u8131\u7740\u30c7\u30fc\u30bf\u6570": "0",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
         "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
+        "units_sorbed_amount": "cm3(STP)",
         "material_basis": "mass",
         "original_loading_string": "cm^3(STP) g^-1",
-        "instrument": "BEL VC-05",
+        "exptl_instrument": "BEL VC-05",
         "filetype": "bel"
     },
     "data": {
@@ -124,7 +124,7 @@
             0,
             0
         ],
-        "measurement": [
+        "dose": [
             1.0,
             2.0,
             3.0,
@@ -646,7 +646,7 @@
             0.7625,
             0.7752
         ],
-        "loading": [
+        "amount": [
             0.3878,
             16.157,
             31.706,

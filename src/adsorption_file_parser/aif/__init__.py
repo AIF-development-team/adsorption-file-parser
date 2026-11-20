@@ -9,26 +9,27 @@ from gemmi import cif
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
+from adsorption_file_parser.utils.common_utils import normalize_metadata
 
 AIF_VERSION = '1.0.0'
 
 # Mapping of parser metadata keys to AIF 1.0.0 tags
 META_TO_AIF_MAPPING = {
-    '_exptl_operator': 'operator',
-    '_exptl_date': 'date',
-    '_exptl_instrument': 'instrument',
-    '_exptl_temperature': 'temperature',
-    '_adsorptive_name': 'adsorbate',
-    '_adsnt_material_name': 'material_name',
-    '_adsnt_sample_name': 'sample_name',
-    '_adsnt_sample_mass': 'material_mass',
-    '_adsnt_degas_time': 'outgas_time',
-    '_adsnt_degas_temperature': 'outgas_temperature',
-    '_units_temperature': 'temperature_unit',
-    '_units_pressure': 'pressure_unit',
-    '_units_mass': 'material_unit',
-    '_units_sorbed_amount': 'loading_unit',
-    '_units_time': 'outgas_time_unit',
+    '_exptl_operator': 'exptl_operator',
+    '_exptl_date': 'exptl_date',
+    '_exptl_instrument': 'exptl_instrument',
+    '_exptl_temperature': 'exptl_temperature',
+    '_adsorptive_name': 'adsorptive_name',
+    '_adsnt_material_name': 'adsnt_material_name',
+    '_adsnt_sample_name': 'adsnt_sample_name',
+    '_adsnt_sample_mass': 'adsnt_sample_mass',
+    '_adsnt_degas_time': 'adsnt_degas_time',
+    '_adsnt_degas_temperature': 'adsnt_degas_temperature',
+    '_units_temperature': 'units_temperature',
+    '_units_pressure': 'units_pressure',
+    '_units_mass': 'units_mass',
+    '_units_sorbed_amount': 'units_sorbed_amount',
+    '_units_time': 'units_time',
     '_exptl_isotherm_type': 'isotherm_type',
 }
 
@@ -58,13 +59,6 @@ _VALUE_WITH_UNIT = re.compile(
     r'([^\s]+)(?:\s+(.*?))?\s*$'
 )
 
-# Older inputs may already contain AIF-style names from the previous dictionary.
-_LEGACY_AIF_TAG_ALIASES = {
-    '_adsnt_material_id': 'material_name',
-    '_adsnt_sample_id': 'sample_name',
-    '_exptl_adsorptive': '_adsorptive_name',
-    '_units_loading': '_units_sorbed_amount',
-}
 _ADSORPTIVE_COMPONENT_FIELDS = ('name', 'info', 'inchi', 'cas', 'smiles', 'formula')
 
 # Infer the experimental method when the source does not provide one.
@@ -172,12 +166,16 @@ def _split_branches(meta, data):
     if pressure_mode in ('relative', 'relative%') and pressure is not None and relative_pressure is None:
         relative_pressure = pressure
         pressure = None
-    loading = _as_values(data, 'loading')
+    loading = _as_values(data, 'amount')
+    if loading is None:
+        loading = _as_values(data, 'loading')
+    if loading is not None and 'amount' not in data and isinstance(data, dict):
+        data = dict(data)
     branch = _as_values(data, 'branch')
 
     # Validate aligned columns before removing incomplete measurement rows.
     if loading is None:
-        raise ParsingError("Isotherm data must contain a 'loading' column.")
+        raise ParsingError("Isotherm data must contain an 'amount' column.")
     if pressure is None:
         if relative_pressure is None:
             raise ParsingError("Isotherm data must contain 'pressure' or 'pressure_relative'.")
@@ -190,6 +188,20 @@ def _split_branches(meta, data):
         raise ParsingError("Branch and isotherm columns must have equal lengths.")
 
     saturation_unit = meta.pop('pressure_saturation_unit', None)
+    source_pressure_unit = meta.get('units_pressure')
+    if (
+        saturation_unit is not None
+        and source_pressure_unit and source_pressure_unit != saturation_unit
+    ):
+        raise ParsingError(
+            f"Pressure unit '{source_pressure_unit}' does not match the saturation "
+            f"pressure unit '{saturation_unit}'."
+        )
+    if saturation_pressure is None:
+        # A single source saturation pressure applies to every loop point.
+        scalar_saturation = meta.pop('adsorbate_saturation_pressure', None)
+        if scalar_saturation is not None:
+            saturation_pressure = [scalar_saturation] * point_count
     if saturation_pressure is not None:
         if pressure is None and len(relative_pressure) != len(saturation_pressure):
             raise ParsingError("Relative and saturation pressure columns must have equal lengths.")
@@ -246,7 +258,7 @@ def _split_branches(meta, data):
             _numeric_value(saturation, 'pressure_saturation')
             for relative, saturation in zip(relative_pressure, saturation_pressure)
         ]
-        meta['pressure_unit'] = saturation_unit or meta.get('pressure_unit')
+        meta['units_pressure'] = saturation_unit or meta.get('units_pressure')
 
     # Derive saturation pressure when both absolute and relative pressure are supplied.
     if relative_used_for_saturation:
@@ -274,27 +286,27 @@ def _split_branches(meta, data):
     original_loading = meta.pop('original_loading_string', None)
 
     if original_loading:
-        meta['loading_unit'] = original_loading
+        meta['units_sorbed_amount'] = original_loading
     if pressure_mode in ('relative', 'relative%'):
         if saturation_pressure is not None:
-            meta['pressure_unit'] = saturation_unit or meta.get('pressure_unit')
+            meta['units_pressure'] = saturation_unit or meta.get('units_pressure')
         else:
-            meta['pressure_unit'] = original_pressure or pressure_mode
+            meta['units_pressure'] = original_pressure or pressure_mode
     elif original_pressure:
-        meta['pressure_unit'] = original_pressure
-    if not meta.get('pressure_unit'):
-        meta['pressure_unit'] = 'unknown'
+        meta['units_pressure'] = original_pressure
+    if not meta.get('units_pressure'):
+        meta['units_pressure'] = 'unknown'
 
-    if not meta.get('loading_unit') and meta.get('loading_basis') == 'percent':
-        meta['loading_unit'] = 'wt%'
+    if not meta.get('units_sorbed_amount') and meta.get('loading_basis') == 'percent':
+        meta['units_sorbed_amount'] = 'wt%'
 
     meta.pop('pressure_mode', None)
     meta.pop('loading_basis', None)
     meta.pop('material_basis', None)
 
     # Split the aligned columns without modifying the caller's data.
-    adsorption = {'pressure': pressure[:turnp], 'loading': loading[:turnp]}
-    desorption = {'pressure': pressure[turnp:], 'loading': loading[turnp:]}
+    adsorption = {'pressure': pressure[:turnp], 'amount': loading[:turnp]}
+    desorption = {'pressure': pressure[turnp:], 'amount': loading[turnp:]}
     if saturation_pressure is not None:
         adsorption['pressure_saturation'] = saturation_pressure[:turnp]
         desorption['pressure_saturation'] = saturation_pressure[turnp:]
@@ -314,7 +326,7 @@ def _write_data_loop(block, prefix, data):
         column_names.append('p0')
         columns.append(data['pressure_saturation'])
     column_names.append('amount')
-    columns.append(data['loading'])
+    columns.append(data['amount'])
 
     loop = block.init_loop(f'_{prefix}_', column_names)
     loop.set_all_values([
@@ -387,6 +399,67 @@ def _write_adsorptive_components(block, components):
     loop.set_all_values(columns)
 
 
+def _temperature_scale(unit):
+    """Return the scale and offset for conversion to Kelvin."""
+    normalized = str(unit).casefold().replace('\ufffd', '\N{DEGREE SIGN}')
+    if normalized in ('k', 'kelvin', 'degk'):
+        return 1.0, 0.0
+    if normalized in ('c', '\N{DEGREE SIGN}c', 'degc', 'celsius'):
+        return 1.0, 273.15
+    if normalized in ('f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'):
+        return 5.0 / 9.0, 273.15 - 32.0 * 5.0 / 9.0
+    raise ParsingError(f"Unsupported temperature unit: {unit!r}.")
+
+
+def _time_scale(unit):
+    """Return the number of seconds per declared duration unit."""
+    normalized = str(unit).casefold()
+    for aliases, scale in (
+        (('ms', 'millisecond', 'milliseconds'), 0.001),
+        (('s', 'sec', 'secs', 'second', 'seconds'), 1.0),
+        (('min', 'mins', 'minute', 'minutes'), 60.0),
+        (('h', 'hr', 'hrs', 'hour', 'hours'), 3600.0),
+        (('d', 'day', 'days'), 86400.0),
+    ):
+        if normalized in aliases:
+            return scale
+    raise ParsingError(f"Unsupported time unit: {unit!r}.")
+
+
+def _normalize_temperature_time(meta):
+    """Align embedded units with the shared AIF temperature and time units."""
+    for key, unit_key, note_key in (
+        ('exptl_temperature', 'units_temperature', 'temperature_note'),
+        ('adsnt_degas_temperature', 'units_temperature', 'outgas_temperature_note'),
+        ('adsnt_degas_time', 'units_time', 'outgas_time_note'),
+    ):
+        value = meta.get(key)
+        if value is None:
+            continue
+        embedded = _VALUE_WITH_UNIT.fullmatch(value) if isinstance(value, str) else None
+        target_unit = meta.get(unit_key)
+        source_unit = target_unit
+        if embedded:
+            value = embedded.group(1).replace(',', '.')
+            source_unit = embedded.group(2)
+            if not target_unit:
+                target_unit = source_unit
+                meta[unit_key] = target_unit
+            if embedded.group(3):
+                meta[note_key] = embedded.group(3)
+        if not target_unit:
+            raise ParsingError(f"'{key}' requires '{unit_key}'.")
+        number = _numeric_value(value, f'_{key}')
+        if unit_key == 'units_temperature':
+            source_scale, source_offset = _temperature_scale(source_unit)
+            target_scale, target_offset = _temperature_scale(target_unit)
+            if (source_scale, source_offset) != (target_scale, target_offset):
+                number = (number * source_scale + source_offset - target_offset) / target_scale
+        else:
+            number *= _time_scale(source_unit) / _time_scale(target_unit)
+        meta[key] = _numeric_value(number, f'_{key}')
+
+
 def _write_metadata(block, meta):
     """Map parser metadata to AIF 1.0.0 data names."""
     meta = dict(meta)
@@ -394,26 +467,21 @@ def _write_metadata(block, meta):
     components = meta.pop('adsorptive_components', None)
     has_mixture = False
 
-    # Translate legacy AIF-style names to their current dictionary equivalents.
-    for legacy_tag, canonical_tag in _LEGACY_AIF_TAG_ALIASES.items():
-        if legacy_tag in meta:
-            meta.setdefault(canonical_tag, meta.pop(legacy_tag))
-
     # Keep one-component inputs on the existing scalar adsorptive representation.
     if components is not None:
         components = _normalize_adsorptive_components(components)
         if len(components) == 1:
             component = components[0]
             existing_name = meta.pop('_adsorptive_name', None)
-            if existing_name and meta.get('adsorbate') and existing_name != meta['adsorbate']:
+            if existing_name and meta.get('adsorptive_name') and existing_name != meta['adsorptive_name']:
                 raise ParsingError("Conflicting values for the adsorptive name.")
-            if existing_name and not meta.get('adsorbate'):
-                meta['adsorbate'] = existing_name
-            if meta.get('adsorbate') and meta['adsorbate'] != component['name']:
+            if existing_name and not meta.get('adsorptive_name'):
+                meta['adsorptive_name'] = existing_name
+            if meta.get('adsorptive_name') and meta['adsorptive_name'] != component['name']:
                 raise ParsingError(
                     "A single adsorptive component conflicts with the supplied adsorbate."
                 )
-            meta.setdefault('adsorbate', component['name'])
+            meta.setdefault('adsorptive_name', component['name'])
             for field in _ADSORPTIVE_COMPONENT_FIELDS[1:]:
                 tag = f'_adsorptive_{field}'
                 value = component[field]
@@ -424,7 +492,7 @@ def _write_metadata(block, meta):
                         )
                     meta[tag] = value
         else:
-            if meta.get('adsorbate') or meta.get('_adsorptive_name'):
+            if meta.get('adsorptive_name') or meta.get('_adsorptive_name'):
                 raise ParsingError(
                     "Specify either 'adsorbate' or 'adsorptive_components', not both."
                 )
@@ -446,91 +514,47 @@ def _write_metadata(block, meta):
     # Keep sample identity distinct from material identity when both are available.
     material = meta.pop('material', None)
     sample_name = (
-        meta.pop('sample_name', None) or meta.pop('_adsnt_sample_name', None) or
+        meta.pop('adsnt_sample_name', None) or meta.pop('_adsnt_sample_name', None) or
         meta.pop('_adsnt_sample_id', None) or material
     )
     material_name = (
-        meta.pop('material_name', None) or meta.pop('_adsnt_material_name', None) or material or
+        meta.pop('adsnt_material_name', None) or meta.pop('_adsnt_material_name', None) or material or
         'unknown'
     )
     # Normalize legacy unit-bearing values while retaining their units and notes.
-    material_mass = meta.get('material_mass')
+    material_mass = meta.get('adsnt_sample_mass')
     if isinstance(material_mass, str):
         mass_with_unit = _MASS_WITH_UNIT.fullmatch(material_mass)
         if mass_with_unit:
-            meta['material_mass'] = mass_with_unit.group(1).replace(',', '.')
-            meta.setdefault('material_unit', mass_with_unit.group(2))
+            meta['adsnt_sample_mass'] = mass_with_unit.group(1).replace(',', '.')
+            meta.setdefault('units_mass', mass_with_unit.group(2))
 
-    outgas_time = meta.get('outgas_time')
-    if isinstance(outgas_time, str):
-        time_with_unit = _VALUE_WITH_UNIT.fullmatch(outgas_time)
-        if time_with_unit:
-            meta['outgas_time'] = time_with_unit.group(1).replace(',', '.')
-            meta.setdefault('outgas_time_unit', time_with_unit.group(2))
-            if time_with_unit.group(3):
-                meta['outgas_time_note'] = time_with_unit.group(3)
-
-    outgas_temperature = meta.get('outgas_temperature')
-    if isinstance(outgas_temperature, str):
-        temperature_with_unit = _VALUE_WITH_UNIT.fullmatch(outgas_temperature)
-        if temperature_with_unit:
-            value = _numeric_value(temperature_with_unit.group(1), '_adsnt_degas_temperature')
-            degree_sign = '\N{DEGREE SIGN}'
-            source_unit = temperature_with_unit.group(2).casefold().replace('\ufffd', degree_sign)
-            target_unit = (
-                meta.get('temperature_unit') or meta.get('_units_temperature') or
-                ('K' if source_unit in ('k', 'kelvin') else 'C')
-            )
-            target_unit_normalized = str(target_unit).casefold().replace('\ufffd', degree_sign)
-            if source_unit in ('c', f'{degree_sign}c', 'degc', 'celsius'):
-                if target_unit_normalized in ('k', 'kelvin'):
-                    value += 273.15
-                elif target_unit_normalized not in ('c', f'{degree_sign}c', 'degc', 'celsius'):
-                    raise ParsingError(
-                        f"Cannot convert degassing temperature from {source_unit!r} "
-                        f"to {target_unit!r}."
-                    )
-            elif source_unit in ('k', 'kelvin'):
-                if target_unit_normalized in ('c', f'{degree_sign}c', 'degc', 'celsius'):
-                    value -= 273.15
-                elif target_unit_normalized not in ('k', 'kelvin'):
-                    raise ParsingError(
-                        f"Cannot convert degassing temperature from {source_unit!r} "
-                        f"to {target_unit!r}."
-                    )
-            else:
-                raise ParsingError(
-                    f"Cannot convert degassing temperature from {source_unit!r} "
-                    f"to {target_unit!r}."
-                )
-            meta['outgas_temperature'] = value
-            if temperature_with_unit.group(3):
-                meta['outgas_temperature_note'] = temperature_with_unit.group(3)
+    _normalize_temperature_time(meta)
 
     # Write required material and adsorptive metadata using canonical tags.
     _set_pair(block, '_adsnt_material_name', material_name)
     _set_pair(block, '_adsnt_sample_name', sample_name)
 
     # Check dictionary requirements and unit dependencies before serializing.
-    if not has_mixture and not meta.get('adsorbate') and not meta.get('_adsorptive_name'):
+    if not has_mixture and not meta.get('adsorptive_name') and not meta.get('_adsorptive_name'):
         raise ParsingError("AIF 1.0.0 requires an adsorptive name.")
-    if not meta.get('temperature') and meta.get('temperature') != 0:
+    if not meta.get('exptl_temperature') and meta.get('exptl_temperature') != 0:
         if not meta.get('_exptl_temperature') and meta.get('_exptl_temperature') != 0:
             raise ParsingError("AIF 1.0.0 requires an experimental temperature.")
 
-    if meta.get('material_mass') is not None and not meta.get('material_unit'):
+    if meta.get('adsnt_sample_mass') is not None and not meta.get('units_mass'):
         raise ParsingError("A material mass requires a material mass unit.")
-    if meta.get('outgas_time') is not None and not meta.get('outgas_time_unit'):
+    if meta.get('adsnt_degas_time') is not None and not meta.get('units_time'):
         raise ParsingError("A degassing time requires a time unit.")
-    if meta.get('temperature') is not None and not meta.get('temperature_unit'):
+    if meta.get('exptl_temperature') is not None and not meta.get('units_temperature'):
         if not meta.get('_units_temperature'):
             raise ParsingError("An experimental temperature requires a temperature unit.")
-    if meta.get('loading_unit') is None and meta.get('_units_sorbed_amount') is None:
+    if meta.get('units_sorbed_amount') is None and meta.get('_units_sorbed_amount') is None:
         raise ParsingError("An isotherm loading requires a sorbed-amount unit.")
 
     # Write recognized parser metadata under canonical AIF tags.
     for tag, key in META_TO_AIF_MAPPING.items():
-        if key in ('material_name', 'sample_name'):
+        if key in ('adsnt_material_name', 'adsnt_sample_name'):
             continue
         value = meta.pop(key, None)
         if value is not None:
@@ -549,7 +573,7 @@ def _write_metadata(block, meta):
 
 def make_aif(filename, meta, data):
     """Compose an AIF file from parser metadata and isotherm data."""
-    meta, data_ads, data_des = _split_branches(meta, data)
+    meta, data_ads, data_des = _split_branches(normalize_metadata(meta), data)
 
     # Initialize the AIF data block, then write metadata and branch loops.
     aif = cif.Document()

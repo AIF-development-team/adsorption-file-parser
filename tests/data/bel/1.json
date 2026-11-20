@@ -1,37 +1,37 @@
 {
     "meta": {
         "serialnumber": "00218",
-        "cell_volume": 27.698,
+        "_exptl_volume_sample_cell": 27.698,
         "cell_volume_unit": "ml",
-        "adsorbate": "Ar",
-        "temperature": 87.0,
-        "temperature_unit": "K",
+        "adsorptive_name": "Ar",
+        "exptl_temperature": 87.0,
+        "units_temperature": "K",
         "molecular_cross-sectional_area": "0",
         "molecular_weight_of_adsorbate": "0.00",
-        "equilibration_time": 0,
+        "_exptl_equilibration_time": 0,
         "equilibration_time_unit": "sec",
         "measurement_mode": "1",
-        "material_mass": 0.1432,
-        "material_unit": "g",
-        "material": "aus der BOX",
-        "operator": "Volodymyr",
-        "comment3": "170 degree C 5 h",
-        "comment4": "  Vacuum degree before measurement:5.692E-6Pa",
+        "adsnt_sample_mass": 0.1432,
+        "units_mass": "g",
+        "adsnt_sample_name": "aus der BOX",
+        "exptl_operator": "Volodymyr",
+        "_instrument_comment3": "170 degree C 5 h",
+        "_instrument_comment4": "  Vacuum degree before measurement:5.692E-6Pa",
         "as": "0.0000 m2_g-1",
         "molecular_weight_of_adsorbent": "0.00",
-        "date": "2020-06-03T00:00:00",
-        "measurement_duration": "64:05:05",
+        "exptl_date": "2020-06-03T00:00:00",
+        "_exptl_measurement_duration": "64:05:05",
         "not_used": "0.0000E+0",
         "average_dead_volume": "4.1331E+1",
         "initial_dead_volume": "41.331 ml",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
         "loading_basis": "molar",
-        "loading_unit": "mL(STP)",
+        "units_sorbed_amount": "mL(STP)",
         "material_basis": "mass",
         "original_loading_string": "ml(STP) g-1",
-        "instrument": "BEL 00218",
+        "exptl_instrument": "BEL 00218",
         "filetype": "bel"
     },
     "data": {
@@ -187,7 +187,7 @@
             1,
             1
         ],
-        "measurement": [
+        "dose": [
             1.0,
             2.0,
             3.0,
@@ -643,7 +643,7 @@
             101.3,
             101.3
         ],
-        "dead_volume": [
+        "volume_dead": [
             41.331,
             41.331,
             41.331,
@@ -795,7 +795,7 @@
             41.331,
             41.331
         ],
-        "loading": [
+        "amount": [
             0.00010258,
             0.1277,
             0.25735,

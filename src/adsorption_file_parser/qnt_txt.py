@@ -6,7 +6,7 @@ import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser.utils import unit_parsing
 
 _META_DICT = {
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ('analysis gas:', ),
         'type': 'string',
     },
@@ -18,19 +18,19 @@ _META_DICT = {
         'text': ('non-ideality:', ),
         'type': 'numeric',
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ('sample weight:', ),
         'type': 'numeric',
     },
-    'material_volume': {
+    'adsnt_volume': {
         'text': ('sample volume:', ),
         'type': 'numeric',
     },
-    'temperature': {
+    'exptl_temperature': {
         'text': ('bath temp:', 'bath temp.:'),
         'type': 'numeric',
     },
-    'instrument': {
+    'exptl_instrument': {
         'text': ('instrument:', ),
         'type': 'string',
     },
@@ -38,51 +38,51 @@ _META_DICT = {
         'text': ('instrument version:', ),
         'type': 'string',
     },
-    'measurement_duration': {
+    'exptl_measurement_duration': {
         'text': ('analysis time:', ),
         'type': 'numeric',
     },
-    'outgas_time': {
+    'adsnt_degas_time': {
         'text': ('outgas time:', ),
         'type': 'string',
     },
-    'outgas_temperature': {
+    'adsnt_degas_temperature': {
         'text': ('outgas temp:', 'outgastemp:', 'outgas temp.:'),
         'type': 'numeric',
     },
-    'pressure_tolerance': {
+    'exptl_pressure_tolerance': {
         'text': ('press. tolerance:', ),
         'type': 'string',
     },
-    'equilibration_time': {
+    'exptl_equilibration_time': {
         'text': ('equil time:', ),
         'type': 'string',
     },
-    'equilibration_timeout': {
+    'exptl_equilibration_timeout': {
         'text': ('equil timeout:', ),
         'type': 'string',
     },
-    'void_volume': {
+    'exptl_volume_void': {
         'text': ('void vol.:', ),
         'type': 'numeric',
     },
-    'cell': {
+    'exptl_cell_type': {
         'text': ('cell:', 'celltype:'),
         'type': 'string',
     },
-    'cell_id': {
+    'exptl_cell_id': {
         'text': ('cell id:', ),
         'type': 'string',
     },
-    'run_mode': {
+    'exptl_run_mode': {
         'text': ('run mode:', ),
         'type': 'string',
     },
-    'end_of_run': {
+    'exptl_end_of_run': {
         'text': ('end of run:', ),
         'type': 'datetime',
     },
-    'extended_info': {
+    'exptl_extended_info': {
         'text': ('extended info:', ),
         'type': 'string',
     },
@@ -98,7 +98,7 @@ _DATA_DICT = {
     'pressure_saturation': {
         'text': ('p0', 'po')
     },
-    'loading': {
+    'amount': {
         'text': ('volume @ stp', )
     },
     'measurement_time': {
@@ -151,14 +151,15 @@ def parse(path):
         # first four lines are always the same
         line7 = file.readline()
         vals = find_key_vals_from_keys(line7, ['Operator:', 'Date:', 'Operator:', 'Date:'])
-        meta['operator'] = vals[0]
-        meta['date'] = vals[1]
+        meta['exptl_operator'] = vals[0]
+        meta['exptl_date'] = vals[1]
         meta['report_operator'] = vals[2]
         meta['report_date'] = vals[3]
 
         line8 = file.readline()
         vals = find_key_vals_from_keys(line8, ['Sample ID:', 'Filename:'])
-        meta['material'] = vals[0]
+        meta['adsnt_sample_name'] = vals[0]
+        meta['adsnt_material_name'] = vals[0]
         meta['filename'] = vals[1]
 
         line9 = file.readline()
@@ -226,35 +227,39 @@ def parse(path):
             line = file.readline()
 
     # Elaborate and clarify some metadata
-    mass, mass_unit = meta['material_mass'].split()
-    temp, temp_unit = meta['temperature'].split()
+    mass, mass_unit = meta['adsnt_sample_mass'].split()
+    temp, temp_unit = meta['exptl_temperature'].split()
     mass, temp = map(float, (mass, temp))
 
     # takes care of pressure, loading and other units
-    meta['material_mass'] = mass
-    meta['material_unit'] = mass_unit
+    meta['adsnt_sample_mass'] = mass
+    meta['units_mass'] = mass_unit
     meta['material_basis'] = unit_parsing.find_loading_basis(mass_unit)
-    meta['temperature'] = temp
-    meta['temperature_unit'] = unit_parsing.parse_temperature_unit(temp_unit)
+    meta['exptl_temperature'] = temp
+    meta['units_temperature'] = unit_parsing.parse_temperature_unit(temp_unit)
     for i, h in enumerate(head):
         if h == 'pressure_relative':
-            meta['pressure_unit'] = None
+            meta['units_pressure'] = None
+        elif h == 'pressure':
+            meta['units_pressure'] = all_units[i]
+        elif h == 'amount':
+            meta['units_sorbed_amount'] = all_units[i]
         else:
             meta[h + '_unit'] = all_units[i]
-    if meta['pressure_unit'] is None:
+    if meta['units_pressure'] is None:
         meta['pressure_mode'] = "relative"
     else:
         meta['pressure_mode'] = "absolute"
 
-    meta["original_pressure_string"] = meta['pressure_unit']  # TODO discuss unit parsing
-    meta["original_loading_string"] = meta['loading_unit']  # TODO discuss unit parsing
+    meta["original_pressure_string"] = meta['units_pressure']  # TODO discuss unit parsing
+    meta["original_loading_string"] = meta['units_sorbed_amount']  # TODO discuss unit parsing
 
-    if meta['loading_unit'] in ['cc']:
-        meta['loading_unit'] += '(STP)'
-    meta['loading_basis'] = unit_parsing.find_loading_basis(meta['loading_unit'])
+    if meta['units_sorbed_amount'] in ['cc']:
+        meta['units_sorbed_amount'] += '(STP)'
+    meta['loading_basis'] = unit_parsing.find_loading_basis(meta['units_sorbed_amount'])
 
-    if meta.get('date'):
-        meta['date'] = util.handle_string_date(meta['date'])
+    if meta.get('exptl_date'):
+        meta['exptl_date'] = util.handle_string_date(meta['exptl_date'])
 
     # pack data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

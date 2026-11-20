@@ -79,7 +79,7 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
 
                 if unit_key:
                     text, unit = _handle_bel_dat_string_units(text)
-                    if key == 'temperature':
+                    if key == 'exptl_temperature':
                         meta[unit_key] = unit_parsing.parse_temperature_unit(unit)
                     else:
                         meta[unit_key] = unit
@@ -127,7 +127,7 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                 raise ParsingError(f'Unknown line format: {line}')
 
     # Format extra metadata
-    meta['instrument'] = 'BEL ' + meta['serialnumber']
+    meta['exptl_instrument'] = 'BEL ' + meta['serialnumber']
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

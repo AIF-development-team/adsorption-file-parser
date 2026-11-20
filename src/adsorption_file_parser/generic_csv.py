@@ -15,51 +15,47 @@ from adsorption_file_parser import logger
 _parser_version = "1.0"
 
 _META_DICT = {
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ('_adsorptive_name', '_exptl_adsorptive'),
         'type': 'string',
     },
-    'material': {
-        'text': ('_adsnt_material_id', ),
+    'adsnt_material_name': {
+        'text': ('_adsnt_material_name', '_adsnt_material_id', ),
         'type': 'string',
     },
-    'material_name': {
-        'text': ('_adsnt_material_name', ),
-        'type': 'string',
-    },
-    'sample_name': {
+    'adsnt_sample_name': {
         'text': ('_adsnt_sample_name', ),
         'type': 'string',
     },
-    'temperature': {
+    'exptl_temperature': {
         'text': ('_exptl_temperature', ),
         'type': 'numeric',
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ('_adsnt_sample_mass', ),
         'type': 'numeric',
     },
-    'outgas_time': {
+    'adsnt_degas_time': {
         'text': ('_adsnt_degas_time', ),
         'type': 'string',
     },
-    'outgas_temperature': {
+    'adsnt_degas_temperature': {
         'text': ('_adsnt_degas_temperature', ),
         'type': 'numeric',
     },
-    'temperature_unit': {
+    'units_temperature': {
         'text': ('_units_temperature', ),
         'type': 'string',
     },
-    'pressure_unit': {
+    'units_pressure': {
         'text': ('_units_pressure', ),
         'type': 'string',
     },
-    'material_unit': {
+    'units_mass': {
         'text': ('_units_mass', ),
         'type': 'string',
     },
-    'loading_unit': {
+    'units_sorbed_amount': {
         'text': ('_units_sorbed_amount', '_units_loading'),
         'type': 'string',
     },
@@ -180,4 +176,4 @@ def parse(str_or_path, separator=','):
         else:
             data[col] = [float(s) for s in data[col]]
 
-    return meta, data
+    return util.normalize_metadata(meta), data

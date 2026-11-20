@@ -10,7 +10,7 @@ from jsonschema import Draft201909Validator
 from adsorption_file_parser.aif import AIF_VERSION
 
 # set to true to remake all jsons and aifs
-RECREATE = False
+RECREATE = True
 _AIF_SCHEMA_PATH = Path(__file__).parents[1] / 'aif_dictionary.json'
 _AIF_SCHEMA = json.loads(_AIF_SCHEMA_PATH.read_text(encoding='utf-8'))
 _AIF_VALIDATOR = Draft201909Validator(_AIF_SCHEMA)

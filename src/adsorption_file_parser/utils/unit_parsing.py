@@ -90,7 +90,7 @@ def parse_pressure_string(pressure_string: str) -> str:
 
     final_units = {
         'pressure_mode': None,
-        'pressure_unit': None,
+        'units_pressure': None,
     }
 
     # first clean the string
@@ -104,9 +104,9 @@ def parse_pressure_string(pressure_string: str) -> str:
         final_units['pressure_mode'] = 'absolute'
         for p_unit, p_text in ALIAS_PRESSURE_UNIT.items():
             if any(text == pressure_string_clean for text in p_text):
-                final_units['pressure_unit'] = p_unit
+                final_units['units_pressure'] = p_unit
 
-        if not final_units['pressure_unit']:
+        if not final_units['units_pressure']:
             raise ParsingError(f'Cannot understand pressure units in {pressure_string}')
 
     return final_units
@@ -165,9 +165,9 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     """
     final_units = {
         'loading_basis': None,
-        'loading_unit': None,
+        'units_sorbed_amount': None,
         'material_basis': None,
-        'material_unit': None,
+        'units_mass': None,
     }
     if missing_units:
         final_units.update(missing_units)
@@ -216,9 +216,9 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
         loading_unit = loading_unit + '(STP)'
 
     final_units['loading_basis'] = find_loading_basis(loading_unit)
-    final_units['loading_unit'] = loading_unit
+    final_units['units_sorbed_amount'] = loading_unit
 
     final_units['material_basis'] = find_material_basis(material_unit)
-    final_units['material_unit'] = material_unit
+    final_units['units_mass'] = material_unit
 
     return final_units

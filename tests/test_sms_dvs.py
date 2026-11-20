@@ -31,8 +31,10 @@ class TestSMS_DVS():
 
         assert result_dict == result_dict_json
 
-        if meta.get('pressure_mode') in ('relative', 'relative%') and not data.get(
-            'pressure_saturation'
+        if (
+            meta.get('pressure_mode') in ('relative', 'relative%')
+            and not data.get('pressure_saturation')
+            and meta.get('adsorbate_saturation_pressure') is None
         ):
             with pytest.raises(afp.ParsingError, match='requires saturation pressure'):
                 afp.write_aif(tmp_path / path.with_suffix('.aif').name, meta, data)

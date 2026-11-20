@@ -345,6 +345,121 @@ def test_make_aif_omits_incomplete_points_from_aligned_branches(tmp_path, caplog
     assert 'Omitting 2 isotherm point(s)' in caplog.text
 
 
+@pytest.mark.parametrize(
+    'data',
+    [
+        {
+            'pressure_relative': [0.25, 0.5],
+            'pressure_saturation': [100.0, 100.0],
+            'loading': [1.0, 2.0],
+        },
+        {
+            'pressure': [0.25, 0.5],
+            'pressure_saturation': [100.0, 100.0],
+            'loading': [1.0, 2.0],
+        },
+    ],
+)
+def test_make_aif_converts_relative_pressure_to_absolute(tmp_path, data):
+    """Convert relative pressures in the writer using saturation pressure."""
+    relative_pressure_in_pressure_column = 'pressure_relative' not in data
+    meta = {
+        'filetype': 'generic',
+        'material': 'sample-1',
+        'adsorbate': 'nitrogen',
+        'temperature': 77.0,
+        'temperature_unit': 'K',
+        'pressure_unit': 'kPa',
+        'pressure_saturation_unit': 'kPa',
+        'loading_unit': 'mmol/g',
+    }
+    if relative_pressure_in_pressure_column:
+        meta['pressure_mode'] = 'relative'
+
+    output_path = tmp_path / 'relative-pressure.aif'
+    make_aif(output_path, meta, data)
+    block = cif.read(str(output_path)).sole_block()
+
+    assert list(block.find_values('_adsorp_pressure')) == ['25.0', '50.0']
+    assert cif.as_string(block.find_value('_units_pressure')) == 'kPa'
+
+
+def test_make_aif_rejects_relative_pressure_without_saturation_pressure(tmp_path):
+    """Do not write relative pressure values as if they were absolute."""
+    with pytest.raises(ParsingError, match='requires saturation pressure'):
+        make_aif(
+            tmp_path / 'relative-pressure-without-p0.aif',
+            {
+                'filetype': 'generic',
+                'material': 'sample-1',
+                'adsorbate': 'nitrogen',
+                'temperature': 77.0,
+                'temperature_unit': 'K',
+                'pressure_mode': 'relative',
+                'loading_unit': 'mmol/g',
+            },
+            {'pressure': [0.25, 0.5], 'loading': [1.0, 2.0]},
+        )
+
+
+@pytest.mark.parametrize(
+    'data',
+    [
+        {
+            'pressure': [0.25, 0.5],
+            'pressure_saturation': [100.0, 100.0],
+            'loading': [1.0, 2.0],
+        },
+        {
+            'pressure': [0.25, 0.5],
+            'loading': [1.0, 2.0],
+        },
+    ],
+    ids=['column-scalar-mixed', 'scalar-only'],
+)
+def test_make_aif_expands_scalar_saturation_pressure(tmp_path, data):
+    """A single source saturation pressure repeats for every loop point."""
+    meta = {
+        'filetype': 'generic',
+        'material': 'sample-1',
+        'adsorbate': 'nitrogen',
+        'temperature': 77.0,
+        'temperature_unit': 'K',
+        'pressure_mode': 'relative',
+        'pressure_unit': 'kPa',
+        'pressure_saturation_unit': 'kPa',
+        'adsorbate_saturation_pressure': 100.0,
+        'loading_unit': 'mmol/g',
+    }
+
+    output_path = tmp_path / 'scalar-saturation.aif'
+    make_aif(output_path, meta, data)
+    block = cif.read(str(output_path)).sole_block()
+
+    assert list(block.find_values('_adsorp_p0')) == ['100.0', '100.0']
+    assert list(block.find_values('_adsorp_pressure')) == ['25.0', '50.0']
+
+
+def test_make_aif_rejects_mismatched_saturation_pressure_unit(tmp_path):
+    """Saturation pressure must share the isotherm pressure unit."""
+    with pytest.raises(ParsingError, match="does not match the saturation"):
+        make_aif(
+            tmp_path / 'mismatched-saturation-unit.aif',
+            {
+                'filetype': 'generic',
+                'material': 'sample-1',
+                'adsorbate': 'nitrogen',
+                'temperature': 77.0,
+                'temperature_unit': 'K',
+                'pressure_unit': 'kPa',
+                'pressure_saturation_unit': 'torr',
+                'adsorbate_saturation_pressure': 100.0,
+                'loading_unit': 'mmol/g',
+            },
+            {'pressure': [25.0, 50.0], 'loading': [1.0, 2.0]},
+        )
+
+
 def test_make_aif_reports_missing_adsorptive(tmp_path):
     """Reject output that cannot meet the dictionary's adsorptive requirement."""
     with pytest.raises(ParsingError, match='requires an adsorptive name'):
@@ -360,3 +475,64 @@ def test_make_aif_reports_missing_adsorptive(tmp_path):
             },
             {'pressure': [1.0], 'loading': [2.0]},
         )
+
+
+@pytest.mark.parametrize(
+    'temperature, temperature_unit, degas_temperature, degas_time, time_unit, expected',
+    [
+        (298.15, 'K', '100 C', '2 h', 'min', (298.15, 373.15, 120.0)),
+        (25.0, 'C', '373.15 K', '120 min', 'h', (25.0, 100.0, 2.0)),
+        ('77 F', 'C', '100 C', '120 sec', 'min', (25.0, 100.0, 2.0)),
+        ('25 C', 'K', '100 C', '2 h', 's', (298.15, 373.15, 7200.0)),
+    ],
+)
+def test_canonical_metadata_converts_embedded_units(
+    tmp_path, temperature, temperature_unit, degas_temperature, degas_time, time_unit, expected
+):
+    """Use declared shared units without changing caller metadata."""
+    meta = {
+        'adsnt_material_name': 'sample',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': temperature,
+        'units_temperature': temperature_unit,
+        'adsnt_degas_temperature': degas_temperature,
+        'adsnt_degas_time': degas_time,
+        'units_time': time_unit,
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
+    }
+    original = dict(meta)
+    output = tmp_path / 'canonical.aif'
+    make_aif(output, meta, {'pressure': [1.0], 'loading': [2.0]})
+    block = cif.read(str(output)).sole_block()
+    for tag, value in zip(
+        ('_exptl_temperature', '_adsnt_degas_temperature', '_adsnt_degas_time'), expected
+    ):
+        assert cif.as_number(block.find_value(tag)) == pytest.approx(value)
+    assert cif.as_string(block.find_value('_units_temperature')) == temperature_unit
+    assert cif.as_string(block.find_value('_units_time')) == time_unit
+    validate_aif_content(output.read_text(encoding='utf-8'))
+    assert meta == original
+
+
+@pytest.mark.parametrize(
+    'extra, message',
+    [
+        ({'temperature': 77.0, 'exptl_temperature': 88.0}, 'Conflicting values'),
+        ({'temperature_unit': 'unknown'}, 'Unsupported temperature unit'),
+        ({'outgas_time': '2 fortnight', 'outgas_time_unit': 'h'}, 'Unsupported time unit'),
+    ],
+)
+def test_metadata_rejects_conflicts_and_unknown_units(tmp_path, extra, message):
+    """Do not silently prefer conflicting aliases or guess conversion factors."""
+    meta = {
+        'material': 'sample',
+        'adsorbate': 'nitrogen',
+        'temperature': 77.0,
+        'temperature_unit': 'K',
+        'pressure_unit': 'kPa',
+        'loading_unit': 'mmol/g',
+        **extra,
+    }
+    with pytest.raises(ParsingError, match=message):
+        make_aif(tmp_path / 'invalid.aif', meta, {'pressure': [1.0], 'loading': [2.0]})

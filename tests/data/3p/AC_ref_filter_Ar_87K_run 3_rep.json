@@ -1,26 +1,27 @@
 {
     "meta": {
         "project": "CO2 Ads MOF",
-        "material": "HM-172_25%_CO2-195K",
-        "adsorbate": "N2",
-        "material_mass": "0.1747(g)",
-        "date": "2021-09-01T13:28:14",
+        "adsnt_sample_name": "HM-172_25%_CO2-195K",
+        "adsorptive_name": "N2",
+        "adsnt_sample_mass": "0.1747(g)",
+        "exptl_date": "2021-09-01T13:28:14",
         "stoped_time": "2021-09-02 13:44:10",
         "single_point_bet_surface_area_at_p/p0=0.20000": 1647.117,
         "bet_surface_area": 1534.746,
         "total_pore_volume_at_p/p0_=_0.99000": 0.814,
         "average_pore_diameter_(4v/a)": 2.121,
+        "exptl_temperature": 87.0,
+        "units_temperature": "K",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
         "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
+        "units_sorbed_amount": "cm3(STP)",
         "material_basis": "mass",
-        "material_unit": "g",
+        "units_mass": "g",
         "original_loading_string": "cm\u00b3/g STP",
-        "instrument": "3P",
-        "temperature": 77.3,
-        "temperature_unit": "K",
+        "exptl_instrument": "3P",
+        "adsnt_material_name": "HM-172_25%_CO2-195K",
         "filetype": "3p"
     },
     "data": {
@@ -508,7 +509,7 @@
             0.20622319,
             0.16217883
         ],
-        "loading": [
+        "amount": [
             0.93358,
             1.86277,
             2.79095,

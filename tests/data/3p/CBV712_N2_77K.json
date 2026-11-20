@@ -1,10 +1,10 @@
 {
     "meta": {
         "sample": "CBV712",
-        "material": "ICC-00064",
-        "adsorbate": "N2",
-        "material_mass": "0,0304(g)",
-        "date": "2022-07-06T10:52:04",
+        "adsnt_sample_name": "ICC-00064",
+        "adsorptive_name": "N2",
+        "adsnt_sample_mass": "0,0304(g)",
+        "exptl_date": "2022-07-06T10:52:04",
         "stoped_time": "2022-07-06 16:08:23",
         "bet_surface_area:": "803,81799",
         "t-plot_micropore_area:": "623,203",
@@ -34,17 +34,18 @@
         "dft_cumulative_pore_volume_(<_10_nm):": "1,00000",
         "most_frequent_pore_width:": "7,25000",
         "q_value:": "0,02424",
+        "exptl_temperature": 87.0,
+        "units_temperature": "K",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
         "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
+        "units_sorbed_amount": "cm3(STP)",
         "material_basis": "mass",
-        "material_unit": "g",
+        "units_mass": "g",
         "original_loading_string": "cm\u00b3/g STP",
-        "instrument": "3P",
-        "temperature": 77.3,
-        "temperature_unit": "K",
+        "exptl_instrument": "3P",
+        "adsnt_material_name": "ICC-00064",
         "filetype": "3p"
     },
     "data": {
@@ -256,7 +257,7 @@
             0.24889885,
             0.19986906
         ],
-        "loading": [
+        "amount": [
             139.39149,
             170.7104,
             179.9164,
