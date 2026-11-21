@@ -1,0 +1,38 @@
+data_afp_aif
+_audit_aif_version                '1.0.0'
+
+_exptl_isotherm_type              'excess'
+_exptl_method                     'unspecified'
+_exptl_temperature                298.0
+
+_adsnt_hashkey                    'NIST-MATDB-99245f7f34ec6a4ed382bc4e9755f11c'
+_adsnt_material_name              'UiO-66'
+
+_units_composition_type           'mole_fraction'
+_units_mass                       'g'
+_units_pressure                   'MPa'
+_units_sorbed_amount              'mmol'
+_units_temperature                'K'
+
+_citation_doi                     '10.1016/j.cej.2019.04.153'
+_citation_figure                  'Figure 3'
+
+_digitization_author              'Test Digitizer'
+_digitization_date                '2021-02-01T00:00:00'
+
+_nist_category                    'exp'
+
+loop_
+_adsorptive_component_index
+_adsorptive_component_name
+_adsorptive_component_inchikey
+1 Methane          VNWKTOKETHGBQD-UHFFFAOYSA-N
+2 'Carbon dioxide' RQQRAHKODFPBAC-UHFFFAOYSA-N
+
+loop_
+_adsorp_index
+_adsorp_pressure
+_adsorp_amount
+1.0 1.0 1.0
+2.0 2.0 1.6
+3.0 3.0 2.0

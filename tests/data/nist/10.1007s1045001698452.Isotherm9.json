@@ -1,0 +1,511 @@
+{
+    "filename": "10.1007s1045001698452.Isotherm9",
+    "DOI": "10.1007/s10450-016-9845-2",
+    "articleSource": "Figure 2c",
+    "date": "2024-05-03",
+    "digitizer": "Daniel W. Siderius",
+    "adsorbent": {
+        "hashkey": "NIST-MATDB-9e64565efdf3ef39336f993438617ea9",
+        "name": "Zeolite Y"
+    },
+    "adsorbates": [
+        {
+            "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+            "name": "Carbon Dioxide"
+        }
+    ],
+    "category": "exp",
+    "temperature": 298,
+    "tabular_data": 0,
+    "isotherm_type": "excess",
+    "adsorptionUnits": "cm3(STP)/g",
+    "pressureUnits": "bar",
+    "compositionType": "molefraction",
+    "concentrationUnits": "",
+    "isotherm_data": [
+        {
+            "pressure": 9.6e-5,
+            "total_adsorption": 1.03858,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 1.03858
+                }
+            ]
+        },
+        {
+            "pressure": 0.000201,
+            "total_adsorption": 1.03858,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 1.03858
+                }
+            ]
+        },
+        {
+            "pressure": 0.000685,
+            "total_adsorption": 2.07715,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 2.07715
+                }
+            ]
+        },
+        {
+            "pressure": 0.001074,
+            "total_adsorption": 3.11573,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 3.11573
+                }
+            ]
+        },
+        {
+            "pressure": 0.004233,
+            "total_adsorption": 13.5015,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 13.5015
+                }
+            ]
+        },
+        {
+            "pressure": 0.007509,
+            "total_adsorption": 20.7715,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 20.7715
+                }
+            ]
+        },
+        {
+            "pressure": 0.010207,
+            "total_adsorption": 29.0801,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 29.0801
+                }
+            ]
+        },
+        {
+            "pressure": 0.027262,
+            "total_adsorption": 64.3917,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 64.3917
+                }
+            ]
+        },
+        {
+            "pressure": 0.048355,
+            "total_adsorption": 98.6647,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 98.6647
+                }
+            ]
+        },
+        {
+            "pressure": 0.053566,
+            "total_adsorption": 105.935,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 105.935
+                }
+            ]
+        },
+        {
+            "pressure": 0.074321,
+            "total_adsorption": 138.131,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 138.131
+                }
+            ]
+        },
+        {
+            "pressure": 0.095012,
+            "total_adsorption": 162.018,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 162.018
+                }
+            ]
+        },
+        {
+            "pressure": 0.123975,
+            "total_adsorption": 183.828,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 183.828
+                }
+            ]
+        },
+        {
+            "pressure": 0.152133,
+            "total_adsorption": 206.677,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 206.677
+                }
+            ]
+        },
+        {
+            "pressure": 0.170259,
+            "total_adsorption": 225.89,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 225.89
+                }
+            ]
+        },
+        {
+            "pressure": 0.202613,
+            "total_adsorption": 245.104,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 245.104
+                }
+            ]
+        },
+        {
+            "pressure": 0.224446,
+            "total_adsorption": 261.721,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 261.721
+                }
+            ]
+        },
+        {
+            "pressure": 0.248631,
+            "total_adsorption": 279.377,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 279.377
+                }
+            ]
+        },
+        {
+            "pressure": 0.264376,
+            "total_adsorption": 294.955,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 294.955
+                }
+            ]
+        },
+        {
+            "pressure": 0.292864,
+            "total_adsorption": 310.534,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 310.534
+                }
+            ]
+        },
+        {
+            "pressure": 0.31785,
+            "total_adsorption": 326.113,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 326.113
+                }
+            ]
+        },
+        {
+            "pressure": 0.352101,
+            "total_adsorption": 341.691,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 341.691
+                }
+            ]
+        },
+        {
+            "pressure": 0.374398,
+            "total_adsorption": 353.116,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 353.116
+                }
+            ]
+        },
+        {
+            "pressure": 0.390042,
+            "total_adsorption": 364.54,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 364.54
+                }
+            ]
+        },
+        {
+            "pressure": 0.406339,
+            "total_adsorption": 373.887,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 373.887
+                }
+            ]
+        },
+        {
+            "pressure": 0.441006,
+            "total_adsorption": 385.312,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 385.312
+                }
+            ]
+        },
+        {
+            "pressure": 0.450125,
+            "total_adsorption": 391.543,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 391.543
+                }
+            ]
+        },
+        {
+            "pressure": 0.468933,
+            "total_adsorption": 402.967,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 402.967
+                }
+            ]
+        },
+        {
+            "pressure": 0.498629,
+            "total_adsorption": 415.43,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 415.43
+                }
+            ]
+        },
+        {
+            "pressure": 0.50894,
+            "total_adsorption": 425.816,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 425.816
+                }
+            ]
+        },
+        {
+            "pressure": 0.54117,
+            "total_adsorption": 436.202,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 436.202
+                }
+            ]
+        },
+        {
+            "pressure": 0.563782,
+            "total_adsorption": 449.703,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 449.703
+                }
+            ]
+        },
+        {
+            "pressure": 0.57544,
+            "total_adsorption": 459.05,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 459.05
+                }
+            ]
+        },
+        {
+            "pressure": 0.611881,
+            "total_adsorption": 472.552,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 472.552
+                }
+            ]
+        },
+        {
+            "pressure": 0.650629,
+            "total_adsorption": 485.015,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 485.015
+                }
+            ]
+        },
+        {
+            "pressure": 0.677815,
+            "total_adsorption": 497.478,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 497.478
+                }
+            ]
+        },
+        {
+            "pressure": 0.706137,
+            "total_adsorption": 512.018,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 512.018
+                }
+            ]
+        },
+        {
+            "pressure": 0.735642,
+            "total_adsorption": 529.674,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 529.674
+                }
+            ]
+        },
+        {
+            "pressure": 0.76638,
+            "total_adsorption": 542.136,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 542.136
+                }
+            ]
+        },
+        {
+            "pressure": 0.798403,
+            "total_adsorption": 556.677,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 556.677
+                }
+            ]
+        },
+        {
+            "pressure": 0.831764,
+            "total_adsorption": 570.178,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 570.178
+                }
+            ]
+        },
+        {
+            "pressure": 0.866518,
+            "total_adsorption": 584.718,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 584.718
+                }
+            ]
+        },
+        {
+            "pressure": 0.921392,
+            "total_adsorption": 596.142,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 596.142
+                }
+            ]
+        },
+        {
+            "pressure": 0.959892,
+            "total_adsorption": 607.567,
+            "species_data": [
+                {
+                    "InChIKey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+                    "composition": 1,
+                    "adsorption": 607.567
+                }
+            ]
+        }
+    ]
+}

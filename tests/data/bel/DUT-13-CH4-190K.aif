@@ -1,52 +1,57 @@
 data_afp_aif
-_audit_aif_version '1.0.0'
-_exptl_method 'volumetric'
-_adsnt_material_name 'BF-010-DUT-13-CH4-190K-run1.DAT'
-_adsnt_sample_name 'BF-010-DUT-13-CH4-190K-run1.DAT'
-_exptl_date '2019-08-23T00:00:00'
-_exptl_instrument 'BEL HP-102'
-_exptl_temperature 190.0
-_adsorptive_name 'CH4'
-_adsnt_sample_mass 0.0289
-_units_temperature 'K'
-_units_pressure 'kPa'
-_units_mass 'g'
-_units_sorbed_amount 'cm^3(STP) g^-1'
-_exptl_measurement_duration '32:50:14'
-_exptl_volume_sample_cell '24.847'
-_exptl_volume_void '15.669'
-_exptl_equilibration_time '0'
-_bel_file_name 'BF-010-DUT-13-CH4-190K-run1.DAT'
-_bel_serialnumber 'HP-102'
-_bel_software_version '1.4.7a-Bessy'
-_bel_cell_volume_unit 'cm^3'
-_bel_equilibration_time_unit 'SEC'
-_bel_apparatus_temperature '25.000 C'
-_bel_saturated_vapor_pressure '4518.6 kPa'
+_audit_aif_version                '1.0.0'
+
+_exptl_date                       '2019-08-23T00:00:00'
+_exptl_equilibration_time         '0'
+_exptl_instrument                 'BEL HP-102'
+_exptl_measurement_duration       '32:50:14'
+_exptl_method                     'volumetric'
+_exptl_temperature                190.0
+_exptl_volume_sample_cell         '24.847'
+_exptl_volume_void                '15.669'
+
+_adsnt_material_name              'BF-010-DUT-13-CH4-190K-run1.DAT'
+_adsnt_sample_mass                0.0289
+_adsnt_sample_name                'BF-010-DUT-13-CH4-190K-run1.DAT'
+
+_adsorptive_name                  'CH4'
+
+_units_mass                       'g'
+_units_pressure                   'kPa'
+_units_sorbed_amount              'cm^3(STP) g^-1'
+_units_temperature                'K'
+
 _bel_adsorptive_cross_section_area '0.0000 nm^2'
-_bel_wall_adsorption_correction_value1 '0'
-_bel_wall_adsorption_correction_value2 '0'
+_bel_adsorptive_molecular_weight  '0.0000'
+_bel_adsorptive_surface_area      '0.0000 nm^2'
+_bel_apparatus_temperature        '25.000 C'
+_bel_cell_volume_unit             'cm^3'
+_bel_equilibration_time_unit      'SEC'
+_bel_file_name                    'BF-010-DUT-13-CH4-190K-run1.DAT'
 _bel_number_of_adsorption_data_point__u003A_ '46'
 _bel_number_of_desorption_data_point__u003A_ '43'
-_bel_adsorptive_molecular_weight '0.0000'
-_bel_adsorptive_surface_area '0.0000 nm^2'
-_bel_sample_molecular_weight '0.0000'
-_bel_sample_surface_area '0.0000 m^2 g^-1'
+_bel_sample_molecular_weight      '0.0000'
+_bel_sample_surface_area          '0.0000 m^2 g^-1'
+_bel_saturated_vapor_pressure     '4518.6 kPa'
+_bel_serialnumber                 'HP-102'
+_bel_software_version             '1.4.7a-Bessy'
+_bel_wall_adsorption_correction_value1 '0'
+_bel_wall_adsorption_correction_value2 '0'
 
 loop_
 _adsorp_index
 _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
-1.0 0.8474 4518.6 1.5621
-2.0 17.003 4518.6 41.423
-3.0 33.471 4518.6 76.857
-4.0 48.458 4518.6 107.64
-5.0 62.77 4518.6 136.88
-6.0 75.706 4518.6 162.75
-7.0 87.576 4518.6 187.9
-8.0 98.938 4518.6 205.79
-9.0 109.35 4518.6 227.71
+1.0  0.8474 4518.6 1.5621
+2.0  17.003 4518.6 41.423
+3.0  33.471 4518.6 76.857
+4.0  48.458 4518.6 107.64
+5.0  62.77  4518.6 136.88
+6.0  75.706 4518.6 162.75
+7.0  87.576 4518.6 187.9
+8.0  98.938 4518.6 205.79
+9.0  109.35 4518.6 227.71
 10.0 150.78 4518.6 308.27
 11.0 193.05 4518.6 395.62
 12.0 230.75 4518.6 468.89
@@ -57,7 +62,7 @@ _adsorp_amount
 17.0 494.81 4518.6 1000.1
 18.0 547.68 4518.6 1106.8
 19.0 599.75 4518.6 1210.8
-20.0 651.8 4518.6 1311.5
+20.0 651.8  4518.6 1311.5
 21.0 704.73 4518.6 1412.7
 22.0 755.86 4518.6 1512.0
 23.0 807.44 4518.6 1608.8
@@ -90,15 +95,15 @@ _desorp_index
 _desorp_pressure
 _desorp_p0
 _desorp_amount
-1.0 4094.9 4518.6 9591.7
-2.0 3958.4 4518.6 8925.9
-3.0 3815.7 4518.6 8318.3
-4.0 3666.9 4518.6 7759.7
-5.0 3518.0 4518.6 7255.7
-6.0 3362.6 4518.6 6779.9
-7.0 3205.1 4518.6 6334.1
-8.0 3043.6 4518.6 5913.3
-9.0 2881.4 4518.6 5514.2
+1.0  4094.9 4518.6 9591.7
+2.0  3958.4 4518.6 8925.9
+3.0  3815.7 4518.6 8318.3
+4.0  3666.9 4518.6 7759.7
+5.0  3518.0 4518.6 7255.7
+6.0  3362.6 4518.6 6779.9
+7.0  3205.1 4518.6 6334.1
+8.0  3043.6 4518.6 5913.3
+9.0  2881.4 4518.6 5514.2
 10.0 2714.1 4518.6 5127.2
 11.0 2546.4 4518.6 4754.8
 12.0 2380.6 4518.6 4410.9
@@ -112,10 +117,10 @@ _desorp_amount
 20.0 1042.0 4518.6 2031.7
 21.0 876.82 4518.6 1740.0
 22.0 821.12 4518.6 1636.0
-23.0 765.4 4518.6 1534.0
+23.0 765.4  4518.6 1534.0
 24.0 708.81 4518.6 1433.4
 25.0 653.84 4518.6 1323.2
-26.0 598.5 4518.6 1216.2
+26.0 598.5  4518.6 1216.2
 27.0 543.87 4518.6 1110.6
 28.0 489.77 4518.6 999.9
 29.0 435.65 4518.6 893.08

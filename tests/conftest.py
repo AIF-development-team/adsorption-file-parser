@@ -46,7 +46,9 @@ def _loop_rows(block, definition):
     for row_index in range(row_count):
         row = {}
         for column_index, tag in enumerate(loop.tags):
-            field_schema = properties[tag]
+            field_schema = properties.get(tag)
+            if field_schema is None:
+                continue  # extensible tags not yet in the dictionary
             value = loop.values[row_index * loop.width() + column_index]
             decoded = _decode_cif_value(value, field_schema)
             if decoded is not None:
@@ -117,6 +119,7 @@ TP_PATH = Path('./tests/data/3p')
 QNT_PATH = Path('./tests/data/qnt')
 SMS_DVS_PATH = Path('./tests/data/sms_dvs')
 GENERIC_PATH = Path('./tests/data/generic')
+NIST_PATH = Path('./tests/data/nist')
 
 DATA_MIC_XL = tuple(MIC_PATH.glob('*.xls'))
 DATA_BEL = tuple(BEL_PATH.glob('*.DAT'))
@@ -128,6 +131,7 @@ DATA_QNT = tuple(QNT_PATH.glob('*.txt'))
 DATA_SMS_DVS_XL = tuple(SMS_DVS_PATH.glob('*.xlsx'))
 DATA_GENERIC_CSV = tuple(GENERIC_PATH.glob('*.csv'))
 DATA_GENERIC_EXCEL = tuple(GENERIC_PATH.glob('*.xls'))
+DATA_NIST_JSON = tuple(NIST_PATH.glob('*.json'))
 
 
 def assert_aif_matches_current_reference(generated_content, reference_path):

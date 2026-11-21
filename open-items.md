@@ -2,7 +2,7 @@
 
 The AIF 1.0.0 writer and several release blockers have been corrected, but confirmed parser data-integrity defects remain. Statuses below reflect the current worktree, not just the original review.
 
-The existing uncommitted `NIST converter` was inspected but not changed. `[FIXED]` means the current implementation was checked and/or has focused test coverage; `[PARTIALLY FIXED]` means a related output path is improved but the underlying issue remains.
+The NIST converter was replaced by a reader-based `nist_json` module; the note above no longer applies. `[FIXED]` means the current implementation was checked and/or has focused test coverage; `[PARTIALLY FIXED]` means a related output path is improved but the underlying issue remains.
 
 ## High-priority findings
 
@@ -18,9 +18,9 @@ The existing uncommitted `NIST converter` was inspected but not changed. `[FIXED
 
 6. **[OPEN] Generic CSV silently loses columns on a short row.** The parser still transposes rows with `zip`, which truncates to the shortest row instead of reporting missing values.
 
-7. **[OPEN — uncommitted file] The NIST converter fails in both directions.** The current `json2aif` still has an empty-list unpack before processing isotherm data. `aif2json` still uses legacy field assumptions and has not been updated for the writer’s current output. This file remains an uncommitted worktree change and was not modified.
+7. **[FIXED] The NIST converter fails in both directions.** The standalone AIF↔JSON converter was removed. `nist_json` now reads NIST ISODB JSON into the standard `(meta, data)` parser dictionaries, and AIF output is produced by the shared `write_aif` path. Focused tests cover single- and multicomponent files, relative pressure with saturation pressure, unknown units, and error cases.
 
-8. **[OPEN — uncommitted file] NIST conversion silently loses isotherm data.** The current AIF-to-JSON path still reads adsorption only, omits desorption, and looks up saturation pressure by matching pressure values, which can misassign duplicate-pressure rows.
+8. **[FIXED] NIST conversion silently loses isotherm data.** The old AIF-to-JSON path (adsorption-only reads, pressure-matched saturation lookup) is gone with the converter. The new reader preserves desorption points via the `branch` column and records saturation pressure as explicit metadata rather than by matching pressure values.
 
 9. **[FIXED] The writer crashes when optional metadata is absent.** Metadata is no longer directly indexed for optional fields, and the current full test suite passes without the reported `KeyError`s.
 
@@ -53,7 +53,7 @@ The existing uncommitted `NIST converter` was inspected but not changed. `[FIXED
 - AIF tests now validate scalar metadata and STAR loop rows against the dictionary, including `_adsorp_index` and `_desorp_index`. This is not a complete STAR-DDL validation.
 - Strict date-time format validation remains unimplemented; see item above.
 
-Before release, fix the remaining parser data-integrity issues and address the NIST converter if it is intended to ship. Then add focused regression tests for each and rerun the supported Python-version matrix.
+Before release, fix the remaining parser data-integrity issues. Then add focused regression tests for each and rerun the supported Python-version matrix.
 
 ## Metadata naming migration
 

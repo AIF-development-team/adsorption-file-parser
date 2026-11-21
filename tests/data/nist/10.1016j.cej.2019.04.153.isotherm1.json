@@ -1,0 +1,76 @@
+{
+    "DOI": "10.1016/j.cej.2019.04.153",
+    "adsorbates": [
+        {
+            "InChIKey": "VNWKTOKETHGBQD-UHFFFAOYSA-N",
+            "name": "Methane"
+        },
+        {
+            "InChIKey": "RQQRAHKODFPBAC-UHFFFAOYSA-N",
+            "name": "Carbon dioxide"
+        }
+    ],
+    "adsorbent": {
+        "hashkey": "NIST-MATDB-99245f7f34ec6a4ed382bc4e9755f11c",
+        "name": "UiO-66"
+    },
+    "adsorptionUnits": "mmol/g",
+    "articleSource": "Figure 3",
+    "category": "exp",
+    "compositionType": "molefraction",
+    "date": "2021-02-01",
+    "digitizer": "Test Digitizer",
+    "isotherm_data": [
+        {
+            "pressure": 1.0,
+            "species_data": [
+                {
+                    "InChIKey": "VNWKTOKETHGBQD-UHFFFAOYSA-N",
+                    "composition": 0.5,
+                    "adsorption": 0.4
+                },
+                {
+                    "InChIKey": "RQQRAHKODFPBAC-UHFFFAOYSA-N",
+                    "composition": 0.5,
+                    "adsorption": 0.6
+                }
+            ],
+            "total_adsorption": 1.0
+        },
+        {
+            "pressure": 2.0,
+            "species_data": [
+                {
+                    "InChIKey": "VNWKTOKETHGBQD-UHFFFAOYSA-N",
+                    "composition": 0.5,
+                    "adsorption": 0.7
+                },
+                {
+                    "InChIKey": "RQQRAHKODFPBAC-UHFFFAOYSA-N",
+                    "composition": 0.5,
+                    "adsorption": 0.9
+                }
+            ],
+            "total_adsorption": 1.6
+        },
+        {
+            "pressure": 3.0,
+            "species_data": [
+                {
+                    "InChIKey": "VNWKTOKETHGBQD-UHFFFAOYSA-N",
+                    "composition": 0.5,
+                    "adsorption": 0.9
+                },
+                {
+                    "InChIKey": "RQQRAHKODFPBAC-UHFFFAOYSA-N",
+                    "composition": 0.5,
+                    "adsorption": 1.1
+                }
+            ],
+            "total_adsorption": 2.0
+        }
+    ],
+    "isotherm_type": "Excess",
+    "pressureUnits": "MPa",
+    "temperature": 298
+}

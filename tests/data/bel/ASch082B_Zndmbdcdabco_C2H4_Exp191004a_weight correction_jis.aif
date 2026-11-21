@@ -1,47 +1,53 @@
 data_afp_aif
-_audit_aif_version '1.0.0'
-_exptl_method 'volumetric'
-_adsnt_material_name 'unknown'
-_adsnt_sample_name '[Zn2(dm-bdc)2(dabco)]'
-_exptl_operator 'single gas'
-_exptl_date '2019-10-04T00:00:00'
-_exptl_instrument 'BEL VC-05'
-_exptl_temperature 298.15
-_adsorptive_name 'C2H4'
-_adsnt_sample_mass 0.7021
-_units_temperature 'K'
-_units_pressure 'kPa'
-_units_mass 'g'
-_units_sorbed_amount 'cm^3(STP) g^-1'
-_exptl_measurement_duration '21:52:16'
-_instrument_comment4 '20191004'
-_exptl_equilibration_time '600'
-_bel__u30D5__u30A1__u30A4__u30EB__u540D_ 'ASch082B_Zndmbdcdabco_C2H4_Exp191004.DAT'
-_bel_serialnumber 'VC-05'
-_bel__u30D0__u30FC__u30B8__u30E7__u30F3_ '0.95'
-_bel__u88C5__u7F6E__u672C__u4F53__u57FA__u6E96__u5BB9__u7A4D_ '31.313 cm^3'
+_audit_aif_version                '1.0.0'
+
+_exptl_date                       '2019-10-04T00:00:00'
+_exptl_equilibration_time         '600'
+_exptl_instrument                 'BEL VC-05'
+_exptl_measurement_duration       '21:52:16'
+_exptl_method                     'volumetric'
+_exptl_operator                   'single gas'
+_exptl_temperature                298.15
+
+_adsnt_material_name              'unknown'
+_adsnt_sample_mass                0.7021
+_adsnt_sample_name                '[Zn2(dm-bdc)2(dabco)]'
+
+_adsorptive_name                  'C2H4'
+
+_units_mass                       'g'
+_units_pressure                   'kPa'
+_units_sorbed_amount              'cm^3(STP) g^-1'
+_units_temperature                'K'
+
 _bel__u30B5__u30F3__u30D7__u30EB__u90E8__u6B7B__u5BB9__u7A4D_ '32.138 cm^3'
-_bel_equilibration_time_unit 'SEC'
-_bel__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '25.000 ℃'
-_bel__u98FD__u548C__u84B8__u6C17__u5727_ '8.1300E+05 kPa'
-_bel__u5438__u7740__u65AD__u9762__u7A4D_ '0.1620 nm^2'
+_bel__u30D0__u30FC__u30B8__u30E7__u30F3_ '0.95'
+_bel__u30D5__u30A1__u30A4__u30EB__u540D_ 'ASch082B_Zndmbdcdabco_C2H4_Exp191004.DAT'
 _bel__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '72'
+_bel__u5438__u7740__u65AD__u9762__u7A4D_ '0.1620 nm^2'
+_bel__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '25.000 ℃'
 _bel__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '0'
+_bel__u88C5__u7F6E__u672C__u4F53__u57FA__u6E96__u5BB9__u7A4D_ '31.313 cm^3'
+_bel__u98FD__u548C__u84B8__u6C17__u5727_ '8.1300E+05 kPa'
+_bel_equilibration_time_unit      'SEC'
+_bel_serialnumber                 'VC-05'
+
+_instrument_comment4              '20191004'
 
 loop_
 _adsorp_index
 _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
-1.0 0.2394 6098.0 0.2526
-2.0 10.985 6098.0 10.728
-3.0 22.768 6098.0 20.622
-4.0 35.314 6098.0 29.228
-5.0 49.721 6098.0 37.097
-6.0 65.353 6098.0 43.69
-7.0 82.347 6098.0 49.297
-8.0 101.44 6098.0 54.189
-9.0 135.04 6098.0 60.536
+1.0  0.2394 6098.0 0.2526
+2.0  10.985 6098.0 10.728
+3.0  22.768 6098.0 20.622
+4.0  35.314 6098.0 29.228
+5.0  49.721 6098.0 37.097
+6.0  65.353 6098.0 43.69
+7.0  82.347 6098.0 49.297
+8.0  101.44 6098.0 54.189
+9.0  135.04 6098.0 60.536
 10.0 170.16 6098.0 65.323
 11.0 204.27 6098.0 68.876
 12.0 237.04 6098.0 71.632

@@ -39,6 +39,7 @@ _SUPPORTED_FORMATS = {
     '3p': ('xl', 'jwgbt'),
     'qnt': ('txt-raw', ),
     'generic': ('csv', 'xls'),
+    'nist': ('json', ),
 }
 
 
@@ -94,6 +95,8 @@ def read(path, manufacturer, fmt, **options):
             from .generic_csv import parse
         elif fmt == 'xls':
             from .generic_excel import parse
+    elif manufacturer == 'nist' and fmt == 'json':
+        from .nist_json import parse
     else:
         raise ParsingError('Something went wrong.')
 

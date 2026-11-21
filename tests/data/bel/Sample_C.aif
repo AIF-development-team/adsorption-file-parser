@@ -1,42 +1,48 @@
 data_afp_aif
-_audit_aif_version '1.0.0'
-_exptl_method 'volumetric'
-_adsnt_material_name 'unknown'
-_adsnt_sample_name 'Sample_C'
-_exptl_operator 'User'
-_exptl_date '2018-06-11T00:00:00'
-_exptl_instrument 'BEL 1.0'
-_exptl_temperature 303.0
-_adsorptive_name 'C3H8'
-_adsnt_sample_mass 0.074
-_units_temperature 'K'
-_units_pressure 'kPa'
-_units_mass 'g'
-_units_sorbed_amount 'cm3(STP) g-1'
-_exptl_measurement_duration '19:42:27'
-_instrument_comment3 'Comment number 1'
-_instrument_comment4 'Leak amount 1.177Pa/min'
-_exptl_volume_sample_cell '9.057'
-_exptl_volume_void '11.242'
-_exptl_equilibration_time '0.0'
-_bel_serialnumber '1.0'
-_bel_cell_volume_unit 'cm3'
-_bel_equilibration_time_unit 'sec'
+_audit_aif_version                '1.0.0'
+
+_exptl_date                       '2018-06-11T00:00:00'
+_exptl_equilibration_time         '0.0'
+_exptl_instrument                 'BEL 1.0'
+_exptl_measurement_duration       '19:42:27'
+_exptl_method                     'volumetric'
+_exptl_operator                   'User'
+_exptl_temperature                303.0
+_exptl_volume_sample_cell         '9.057'
+_exptl_volume_void                '11.242'
+
+_adsnt_material_name              'unknown'
+_adsnt_sample_mass                0.074
+_adsnt_sample_name                'Sample_C'
+
+_adsorptive_name                  'C3H8'
+
+_units_mass                       'g'
+_units_pressure                   'kPa'
+_units_sorbed_amount              'cm3(STP) g-1'
+_units_temperature                'K'
+
+_bel_cell_volume_unit             'cm3'
+_bel_equilibration_time_unit      'sec'
+_bel_serialnumber                 '1.0'
+
+_instrument_comment3              'Comment number 1'
+_instrument_comment4              'Leak amount 1.177Pa/min'
 
 loop_
 _adsorp_index
 _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
-1.0 0.2197 1079.0 7.4821
-2.0 1.1963 1079.0 15.194
-3.0 2.2014 1079.0 21.402
-4.0 3.3895 1079.0 27.15
-5.0 4.7119 1079.0 31.806
-6.0 6.6203 1079.0 36.369
-7.0 8.838 1079.0 40.23
-8.0 11.263 1079.0 43.389
-9.0 13.961 1079.0 46.39
+1.0  0.2197 1079.0 7.4821
+2.0  1.1963 1079.0 15.194
+3.0  2.2014 1079.0 21.402
+4.0  3.3895 1079.0 27.15
+5.0  4.7119 1079.0 31.806
+6.0  6.6203 1079.0 36.369
+7.0  8.838  1079.0 40.23
+8.0  11.263 1079.0 43.389
+9.0  13.961 1079.0 46.39
 10.0 16.113 1079.0 48.444
 11.0 19.771 1079.0 51.312
 12.0 22.429 1079.0 53.17

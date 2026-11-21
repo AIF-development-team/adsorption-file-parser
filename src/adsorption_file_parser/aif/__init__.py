@@ -59,7 +59,7 @@ _VALUE_WITH_UNIT = re.compile(
     r'([^\s]+)(?:\s+(.*?))?\s*$'
 )
 
-_ADSORPTIVE_COMPONENT_FIELDS = ('name', 'info', 'inchi', 'cas', 'smiles', 'formula')
+_ADSORPTIVE_COMPONENT_FIELDS = ('name', 'info', 'inchi', 'inchikey', 'cas', 'smiles', 'formula')
 
 # Infer the experimental method when the source does not provide one.
 _METHOD_BY_FILETYPE = {
@@ -571,6 +571,64 @@ def _write_metadata(block, meta):
         _set_pair(block, f'_{filetype}_{key}', value)
 
 
+# Scalar tag groups in display order; tags are grouped by their second underscore segment.
+_TAG_GROUP_ORDER = (
+    'audit',
+    'exptl',
+    'adsnt',
+    'adsorptive',
+    'units',
+    'citation',
+    'digitization',
+)
+
+
+def _tag_group(tag):
+    """Return the display group of a scalar AIF tag."""
+    parts = tag.split('_')
+    return parts[1] if len(parts) > 1 else ''
+
+
+def _group_rank(tag):
+    """Return the sort rank of a scalar tag: known groups in order, then the rest."""
+    group = _tag_group(tag)
+    try:
+        return _TAG_GROUP_ORDER.index(group)
+    except ValueError:
+        return len(_TAG_GROUP_ORDER)
+
+
+def _format_aif_text(document, block):
+    """Serialize the AIF document with grouped, aligned scalar metadata."""
+    # Reorder scalar items into group order, sorted alphabetically within each group.
+    # Items are moved one at a time to their target position, since each move shifts
+    # the positions of the remaining items.
+    scalars = [
+        item.pair[0]
+        for item in block
+        if item.pair is not None
+    ]
+    desired = sorted(scalars, key=lambda tag: (_group_rank(tag), tag))
+    for target, tag in enumerate(desired):
+        block.move_item(block.get_index(tag), target)
+
+    # Insert a blank line whenever the tag group changes between scalar lines.
+    lines = document.as_string(cif.Style.Aligned).splitlines(keepends=True)
+    output = []
+    previous_group = None
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith('_'):
+            group = _tag_group(stripped.split()[0])
+            if previous_group is not None and group != previous_group:
+                output.append('\n')
+            previous_group = group
+        else:
+            previous_group = None
+        output.append(line)
+    return ''.join(output)
+
+
 def make_aif(filename, meta, data):
     """Compose an AIF file from parser metadata and isotherm data."""
     meta, data_ads, data_des = _split_branches(normalize_metadata(meta), data)
@@ -585,4 +643,5 @@ def make_aif(filename, meta, data):
     _write_data_loop(block, 'desorp', data_des)
 
     outputfilename = os.path.splitext(os.fspath(filename))[0] + '.aif'
-    aif.write_file(outputfilename)
+    with open(outputfilename, 'w', encoding='utf8', newline='\n') as written_file:
+        written_file.write(_format_aif_text(aif, block))

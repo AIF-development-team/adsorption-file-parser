@@ -1,72 +1,78 @@
 data_afp_aif
-_audit_aif_version '1.0.0'
-_exptl_method 'volumetric'
-_adsnt_material_name 'unknown'
-_adsnt_sample_name 'DUT-67Zr_DCM'
-_exptl_operator 'Volodymyr'
-_exptl_date '2017-05-17T00:00:00'
-_exptl_instrument 'BEL 00348'
-_exptl_temperature 298.0
-_adsorptive_name 'DCM'
-_adsnt_sample_mass 0.0352
-_units_temperature 'K'
-_units_pressure 'kPa'
-_units_mass 'g'
-_units_sorbed_amount 'ml(STP) g-1'
-_exptl_volume_sample_cell '24.438'
-_exptl_equilibration_time '0'
-_instrument_comment4 'Leak amount : 0.181Pa/Min  Vacuum degree before measurement:6.144E-5Pa'
-_exptl_measurement_duration '8:44:15'
-_bel_serialnumber '00348'
-_bel_cell_volume_unit 'ml'
+_audit_aif_version                '1.0.0'
+
+_exptl_date                       '2017-05-17T00:00:00'
+_exptl_equilibration_time         '0'
+_exptl_instrument                 'BEL 00348'
+_exptl_measurement_duration       '8:44:15'
+_exptl_method                     'volumetric'
+_exptl_operator                   'Volodymyr'
+_exptl_temperature                298.0
+_exptl_volume_sample_cell         '24.438'
+
+_adsnt_material_name              'unknown'
+_adsnt_sample_mass                0.0352
+_adsnt_sample_name                'DUT-67Zr_DCM'
+
+_adsorptive_name                  'DCM'
+
+_units_mass                       'g'
+_units_pressure                   'kPa'
+_units_sorbed_amount              'ml(STP) g-1'
+_units_temperature                'K'
+
+_bel_as                           '0.0000 m2_g-1'
+_bel_average_dead_volume          '1.7944E+1'
+_bel_cell_volume_unit             'ml'
+_bel_equilibration_time_unit      'sec'
+_bel_intercept_of_dead_volume     '1.7920E+1'
+_bel_measurement_mode             '1'
 _bel_molecular_cross_u002D_sectional_area '0'
 _bel_molecular_weight_of_adsorbate '0.00'
-_bel_equilibration_time_unit 'sec'
-_bel_measurement_mode '1'
-_bel_as '0.0000 m2_g-1'
 _bel_molecular_weight_of_adsorbent '0.00'
-_bel_slope_of_dead_volume '3.7961E-7'
-_bel_intercept_of_dead_volume '1.7920E+1'
-_bel_average_dead_volume '1.7944E+1'
+_bel_serialnumber                 '00348'
+_bel_slope_of_dead_volume         '3.7961E-7'
+
+_instrument_comment4              'Leak amount : 0.181Pa/Min  Vacuum degree before measurement:6.144E-5Pa'
 
 loop_
 _adsorp_index
 _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
-1.0 0.46314 57.3 32.476
-2.0 1.7632 57.3 73.092
-3.0 2.7097 57.3 104.93
-4.0 3.4411 57.3 113.98
-5.0 4.9443 57.3 122.54
-6.0 8.2063 57.3 129.81
-7.0 12.863 57.3 135.4
-8.0 18.203 57.3 139.48
-9.0 23.68 57.3 142.28
-10.0 30.04 57.3 144.71
-11.0 36.849 57.3 146.99
-12.0 44.146 57.3 149.41
-13.0 52.363 57.3 153.29
+1.0  0.46314 57.3 32.476
+2.0  1.7632  57.3 73.092
+3.0  2.7097  57.3 104.93
+4.0  3.4411  57.3 113.98
+5.0  4.9443  57.3 122.54
+6.0  8.2063  57.3 129.81
+7.0  12.863  57.3 135.4
+8.0  18.203  57.3 139.48
+9.0  23.68   57.3 142.28
+10.0 30.04   57.3 144.71
+11.0 36.849  57.3 146.99
+12.0 44.146  57.3 149.41
+13.0 52.363  57.3 153.29
 
 loop_
 _desorp_index
 _desorp_pressure
 _desorp_p0
 _desorp_amount
-1.0 47.604 57.3 151.79
-2.0 42.746 57.3 150.59
-3.0 38.177 57.3 149.4
-4.0 33.776 57.3 148.23
-5.0 29.503 57.3 146.85
-6.0 25.347 57.3 145.37
-7.0 21.34 57.3 143.69
-8.0 17.641 57.3 141.19
-9.0 13.908 57.3 138.27
-10.0 11.222 57.3 135.49
-11.0 8.6767 57.3 132.21
-12.0 6.2405 57.3 127.79
-13.0 4.0819 57.3 120.16
-14.0 2.9967 57.3 111.1
-15.0 2.0242 57.3 86.947
-16.0 1.0869 57.3 55.179
+1.0  47.604  57.3 151.79
+2.0  42.746  57.3 150.59
+3.0  38.177  57.3 149.4
+4.0  33.776  57.3 148.23
+5.0  29.503  57.3 146.85
+6.0  25.347  57.3 145.37
+7.0  21.34   57.3 143.69
+8.0  17.641  57.3 141.19
+9.0  13.908  57.3 138.27
+10.0 11.222  57.3 135.49
+11.0 8.6767  57.3 132.21
+12.0 6.2405  57.3 127.79
+13.0 4.0819  57.3 120.16
+14.0 2.9967  57.3 111.1
+15.0 2.0242  57.3 86.947
+16.0 1.0869  57.3 55.179
 17.0 0.59764 57.3 39.897
