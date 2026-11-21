@@ -8,32 +8,33 @@ _exptl_measurement_duration       '44:54:14'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Leila'
 _exptl_temperature                298.0
-_exptl_volume_sample_cell         '24.438'
+_exptl_volume_sample_cell         24.438
+_exptl_volume_void_average        18.147
+_exptl_volume_void_intercept      18.12
+_exptl_volume_void_slope          4.1178e-07
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0246
 _adsnt_sample_name                'LA-133_DUT-8(Zn)_isp_cp_EtOH_298K'
 
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_name                  'C2H5OH'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'ml(STP) g-1'
 _units_temperature                'K'
+_units_time                       'sec'
+_units_volume                     'ml'
 
-_bel_as                           '0.0000 m2_g-1'
-_bel_average_dead_volume          '1.8147E+1'
-_bel_cell_volume_unit             'ml'
-_bel_equilibration_time_unit      'sec'
-_bel_intercept_of_dead_volume     '1.8120E+1'
+_analysis_surface_area            '0.0000'
+
 _bel_measurement_mode             '1'
-_bel_molecular_cross_u002D_sectional_area '0'
 _bel_molecular_weight_of_adsorbate '0.00'
 _bel_molecular_weight_of_adsorbent '0.00'
-_bel_serialnumber                 '00348'
-_bel_slope_of_dead_volume         '4.1178E-7'
 
 _instrument_comment4              '  Vacuum degree before measurement:8.519E-5Pa'
+_instrument_serialnumber          '00348'
 
 loop_
 _adsorp_index

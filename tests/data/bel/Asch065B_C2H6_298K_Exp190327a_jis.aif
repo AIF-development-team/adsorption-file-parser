@@ -8,31 +8,32 @@ _exptl_measurement_duration       '32:21:22'
 _exptl_method                     'volumetric'
 _exptl_operator                   'noro'
 _exptl_temperature                298.0
+_exptl_volume_sample_cell         9.009
+_exptl_volume_void                6.345
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0827
 _adsnt_sample_name                'Asch065B'
 
+_adsorptive_cross_sectional_area  '0.0000'
 _adsorptive_name                  'C2H6'
+_adsorptive_pressure_saturation   6098.0
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'cm^3(STP) g^-1'
 _units_temperature                'K'
+_units_time                       'SEC'
+_units_volume                     'cm^3'
 
-_bel__u30B5__u30F3__u30D7__u30EB__u90E8__u6B7B__u5BB9__u7A4D_ '6.3450 cm^3'
 _bel__u30D5__u30A1__u30A4__u30EB__u540D_ 'Asch065B_C2H6_298K_Exp190327.DAT'
 _bel__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '79'
-_bel__u5438__u7740__u65AD__u9762__u7A4D_ '0.0000 nm^2'
 _bel__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '0.0000 ℃'
 _bel__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '73'
-_bel__u88C5__u7F6E__u672C__u4F53__u57FA__u6E96__u5BB9__u7A4D_ '9.0090 cm^3'
-_bel__u98FD__u548C__u84B8__u6C17__u5727_ '6098.0 kPa'
-_bel_equilibration_time_unit      'SEC'
-_bel_serialnumber                 '00508'
 
 _instrument_comment3              '120℃24時間真空乾燥'
 _instrument_comment4              '試料管リーク量：0.098Pa/min'
+_instrument_serialnumber          '00508'
 
 loop_
 _adsorp_index

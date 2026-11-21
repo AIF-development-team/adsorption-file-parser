@@ -7,6 +7,7 @@ import xlrd
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
+from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _check
 from adsorption_file_parser.bel_common import _parse_header
 
@@ -77,7 +78,7 @@ def parse(path):
 
             if unit_key:
                 unit = sheet.cell(row + ref[0], col + ref[1] + 1).value.strip('[]')
-                meta[unit_key] = unit
+                _assign_unit(meta, unit_key, unit)
 
             del meta_dict[key]  # delete for efficiency
 
@@ -97,7 +98,7 @@ def parse(path):
     _check(meta, data, path)
 
     # Set extra metadata
-    meta['exptl_instrument'] = f'BEL {meta["serialnumber"]}'
+    meta['exptl_instrument'] = f'BEL {meta["_instrument_serialnumber"]}'
 
     return meta, data
 

@@ -27,7 +27,7 @@ _META_DICT = {
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    'adsorbate_saturation_pressure': {
+    '_adsorptive_pressure_saturation': {
         'text': ('vapour pressure [torr]:', ),
         'type': 'numeric',
         'xl_ref': (0, 1)

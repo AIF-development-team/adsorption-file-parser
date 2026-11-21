@@ -8,33 +8,34 @@ _exptl_measurement_duration       '19:42:27'
 _exptl_method                     'volumetric'
 _exptl_operator                   'User'
 _exptl_temperature                303.0
-_exptl_volume_sample_cell         '9.057'
+_exptl_volume_sample_cell         9.057
+_exptl_volume_void_initial        11.242
+_exptl_volume_void_intercept      11.242
+_exptl_volume_void_slope          6.6298e-08
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.074
 _adsnt_sample_name                'Sample_E'
 
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_name                  'C3H8'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'ml(STP) g-1'
 _units_temperature                'K'
+_units_time                       'sec'
+_units_volume                     'ml'
 
-_bel_as                           '0.0000 m2_g-1'
-_bel_cell_volume_unit             'ml'
-_bel_equilibration_time_unit      'sec'
-_bel_initial_dead_volume          '11.242 ml'
-_bel_intercept_of_dead_volume     '1.1242E+1'
+_analysis_surface_area            '0.0000'
+
 _bel_measurement_mode             '1'
-_bel_molecular_cross_u002D_sectional_area '0'
 _bel_molecular_weight_of_adsorbate '0.00'
 _bel_molecular_weight_of_adsorbent '0.00'
-_bel_serialnumber                 '00345'
-_bel_slope_of_dead_volume         '6.6298E-8'
 
 _instrument_comment3              'Comment number 1'
 _instrument_comment4              'Leak amount 1.177Pa/min'
+_instrument_serialnumber          '00345'
 
 loop_
 _adsorp_index

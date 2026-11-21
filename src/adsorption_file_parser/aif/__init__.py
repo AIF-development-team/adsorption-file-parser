@@ -30,7 +30,18 @@ META_TO_AIF_MAPPING = {
     '_units_mass': 'units_mass',
     '_units_sorbed_amount': 'units_sorbed_amount',
     '_units_time': 'units_time',
+    '_units_volume': 'units_volume',
     '_exptl_isotherm_type': 'isotherm_type',
+    '_exptl_volume_sample_cell': 'exptl_volume_sample_cell',
+    '_exptl_volume_void': 'exptl_volume_void',
+    '_exptl_volume_void_initial': 'exptl_volume_void_initial',
+    '_exptl_volume_void_average': 'exptl_volume_void_average',
+    '_exptl_volume_void_slope': 'exptl_volume_void_slope',
+    '_exptl_volume_void_intercept': 'exptl_volume_void_intercept',
+    '_instrument_serialnumber': 'instrument_serialnumber',
+    '_adsorptive_cross_sectional_area': 'adsorptive_cross_sectional_area',
+    '_adsorptive_pressure_saturation': 'adsorptive_pressure_saturation',
+    '_analysis_surface_area': 'analysis_surface_area',
 }
 
 # Numeric fields must be written as unquoted CIF numbers.
@@ -39,6 +50,13 @@ _NUMERIC_AIF_TAGS = {
     '_adsnt_sample_mass',
     '_adsnt_degas_time',
     '_adsnt_degas_temperature',
+    '_exptl_volume_sample_cell',
+    '_exptl_volume_void',
+    '_exptl_volume_void_initial',
+    '_exptl_volume_void_average',
+    '_exptl_volume_void_slope',
+    '_exptl_volume_void_intercept',
+    '_adsorptive_pressure_saturation',
     '_adsorp_index',
     '_adsorp_pressure',
     '_adsorp_p0',
@@ -199,7 +217,7 @@ def _split_branches(meta, data):
         )
     if saturation_pressure is None:
         # A single source saturation pressure applies to every loop point.
-        scalar_saturation = meta.pop('adsorbate_saturation_pressure', None)
+        scalar_saturation = meta.pop('_adsorptive_pressure_saturation', None)
         if scalar_saturation is not None:
             saturation_pressure = [scalar_saturation] * point_count
     if saturation_pressure is not None:

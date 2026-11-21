@@ -1,39 +1,40 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
 
+_exptl_date                       '2020-08-19T00:00:00'
 _exptl_equilibration_time         '0'
 _exptl_instrument                 'BEL 00356'
 _exptl_measurement_duration       '18:42:02'
 _exptl_method                     'volumetric'
 _exptl_operator                   'SHIGYO'
 _exptl_temperature                77.0
+_exptl_volume_sample_cell         27.531
+_exptl_volume_void_average        41.839
+_exptl_volume_void_intercept      41.877
+_exptl_volume_void_slope          -6.9482e-07
 
 _adsnt_material_name              'unknown'
+_adsnt_sample_mass                0.1874
 _adsnt_sample_name                '0.66K'
 
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'ml(STP) g-1'
 _units_temperature                'K'
+_units_time                       'sec'
+_units_volume                     'ml'
 
 _bel__u5438__u7740__u5206__u5B50__u91CF_ '0.00'
-_bel__u5438__u7740__u65AD__u9762__u7A4D_ '0 nm2'
-_bel__u57FA__u6E96__u5BB9__u7A4D_ '27.531 ml'
-_bel__u6B7B__u5BB9__u7A4D__u50BE__u304D_ '-6.9482E-7'
-_bel__u6B7B__u5BB9__u7A4D__u5207__u7247_ '4.1877E+1'
-_bel__u6B7B__u5BB9__u7A4D__u5E73__u5747_ '41.839'
 _bel__u6E2C__u5B9A__u30E2__u30FC__u30C9_ '2'
-_bel__u6E2C__u5B9A__u958B__u59CB__u65E5_ '20/08/19'
 _bel__u8A66__u6599__u5206__u5B50__u91CF_ '0.00'
 _bel__u8A66__u6599__u6BD4__u8868__u9762__u7A4D_ '0.0000 m2_g-1'
-_bel__u8A66__u6599__u91CD__u91CF_ '0.18740 g'
-_bel_equilibration_time_unit      'sec'
-_bel_serialnumber                 '00356'
 
 _instrument_comment3              'prevac. R.T. 24h'
 _instrument_comment4              'リーク量：0.105Pa/Min  測定前真空度：1.784E-4Pa'
+_instrument_serialnumber          '00356'
 
 loop_
 _adsorp_index

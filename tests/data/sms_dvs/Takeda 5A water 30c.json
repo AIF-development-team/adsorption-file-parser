@@ -14,7 +14,7 @@
         "exptl_operator": "User",
         "exptl_data_save_interval": 1,
         "adsorptive_name": "Water 30C",
-        "adsorbate_saturation_pressure": 31.8,
+        "_adsorptive_pressure_saturation": 31.8,
         "instrument_material_mass_determination": "Mass at end of first 0.0 P/Po stage",
         "adsnt_sample_mass": 28.2279,
         "instrument_imported_by_dll": "S2 (v1.1.0.0)",

@@ -119,7 +119,7 @@ class TestNist():
         })
 
         assert meta['pressure_mode'] == 'relative'
-        assert meta['adsorbate_saturation_pressure'] == 101.325
+        assert meta['_adsorptive_pressure_saturation'] == 101.325
         assert data['pressure'] == [0.1, 0.2]
         assert data['amount'] == [1.0, 2.0]
 

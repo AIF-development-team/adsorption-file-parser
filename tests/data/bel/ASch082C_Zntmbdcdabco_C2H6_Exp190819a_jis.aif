@@ -8,31 +8,32 @@ _exptl_measurement_duration       '22:55:32'
 _exptl_method                     'volumetric'
 _exptl_operator                   'single gas'
 _exptl_temperature                298.15
+_exptl_volume_sample_cell         31.313
+_exptl_volume_void                32.03
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.817
 _adsnt_sample_name                '[Zn2(tm-bdc)2(dabco)]'
 
+_adsorptive_cross_sectional_area  '0.162'
 _adsorptive_name                  'C2H6'
+_adsorptive_pressure_saturation   524000.0
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'cm^3(STP) g^-1'
 _units_temperature                'K'
+_units_time                       'SEC'
+_units_volume                     'cm^3'
 
-_bel__u30B5__u30F3__u30D7__u30EB__u90E8__u6B7B__u5BB9__u7A4D_ '32.03 cm^3'
 _bel__u30D0__u30FC__u30B8__u30E7__u30F3_ '0.95'
 _bel__u30D5__u30A1__u30A4__u30EB__u540D_ 'ASch082C_Zntmbdcdabco_C2H6_Exp190819.DAT'
 _bel__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '85'
-_bel__u5438__u7740__u65AD__u9762__u7A4D_ '0.162 nm^2'
 _bel__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '25 ℃'
 _bel__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '0'
-_bel__u88C5__u7F6E__u672C__u4F53__u57FA__u6E96__u5BB9__u7A4D_ '31.313 cm^3'
-_bel__u98FD__u548C__u84B8__u6C17__u5727_ '5.24E+05 kPa'
-_bel_equilibration_time_unit      'SEC'
-_bel_serialnumber                 'VC-05'
 
 _instrument_comment4              '20190819'
+_instrument_serialnumber          'VC-05'
 
 loop_
 _adsorp_index

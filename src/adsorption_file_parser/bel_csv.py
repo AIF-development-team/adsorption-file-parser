@@ -3,6 +3,7 @@
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
+from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
@@ -62,7 +63,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
                     continue
 
                 if nvalues > 2 and meta_dict[key].get('unit'):
-                    meta[meta_dict[key]['unit']] = values[2].strip('[]')
+                    _assign_unit(meta, meta_dict[key]['unit'], values[2].strip('[]'))
                 tp = meta_dict[key]['type']
 
                 if val == '':
@@ -99,7 +100,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
                     line = file.readline()
 
     # Format extra metadata
-    meta['exptl_instrument'] = 'BEL ' + meta['serialnumber']
+    meta['exptl_instrument'] = 'BEL ' + meta['_instrument_serialnumber']
     if not meta['adsnt_sample_name']:
         meta['adsnt_material_name'] = meta['file_name']
         meta['adsnt_sample_name'] = meta['file_name']

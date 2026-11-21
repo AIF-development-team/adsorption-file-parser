@@ -3,6 +3,7 @@
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
+from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
@@ -82,7 +83,7 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                     if key == 'exptl_temperature':
                         meta[unit_key] = unit_parsing.parse_temperature_unit(unit)
                     else:
-                        meta[unit_key] = unit
+                        _assign_unit(meta, unit_key, unit)
 
             elif nvalues < 2:  # If "section title"
                 title = values[0].strip().lower()
@@ -127,7 +128,7 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                 raise ParsingError(f'Unknown line format: {line}')
 
     # Format extra metadata
-    meta['exptl_instrument'] = 'BEL ' + meta['serialnumber']
+    meta['exptl_instrument'] = 'BEL ' + meta['_instrument_serialnumber']
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

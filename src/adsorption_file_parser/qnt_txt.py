@@ -62,7 +62,7 @@ _META_DICT = {
         'text': ('equil timeout:', ),
         'type': 'string',
     },
-    'exptl_volume_void': {
+    'exptl_volume_void_method': {
         'text': ('void vol.:', ),
         'type': 'numeric',
     },

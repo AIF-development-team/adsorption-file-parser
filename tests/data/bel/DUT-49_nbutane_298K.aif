@@ -8,33 +8,34 @@ _exptl_measurement_duration       '19:04:56'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Simon'
 _exptl_temperature                273.15
-_exptl_volume_sample_cell         '24.464'
+_exptl_volume_sample_cell         24.464
+_exptl_volume_void_average        18.184
+_exptl_volume_void_intercept      18.154
+_exptl_volume_void_slope          5.172e-07
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.027
 _adsnt_sample_name                'DUT-49_nbutane_298K_vielePunkte_hohemasse'
 
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_name                  'C4H10'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'ml(STP) g-1'
 _units_temperature                'K'
+_units_time                       'sec'
+_units_volume                     'ml'
 
-_bel_as                           '0.0000 m2_g-1'
-_bel_average_dead_volume          '1.8184E+1'
-_bel_cell_volume_unit             'ml'
-_bel_equilibration_time_unit      'sec'
-_bel_intercept_of_dead_volume     '1.8154E+1'
+_analysis_surface_area            '0.0000'
+
 _bel_measurement_mode             '1'
-_bel_molecular_cross_u002D_sectional_area '0'
 _bel_molecular_weight_of_adsorbate '0.00'
 _bel_molecular_weight_of_adsorbent '0.00'
-_bel_serialnumber                 '00349'
-_bel_slope_of_dead_volume         '5.1720E-7'
 
 _instrument_comment3              '3h 150ï¿½C'
 _instrument_comment4              '  Vacuum degree before measurement:4.386E-4Pa'
+_instrument_serialnumber          '00349'
 
 loop_
 _adsorp_index

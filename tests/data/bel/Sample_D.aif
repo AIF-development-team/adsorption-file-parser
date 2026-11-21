@@ -8,25 +8,25 @@ _exptl_measurement_duration       '151:47:47'
 _exptl_method                     'volumetric'
 _exptl_operator                   'User'
 _exptl_temperature                298.15
-_exptl_volume_sample_cell         '24.475'
-_exptl_volume_void                '18.018'
+_exptl_volume_sample_cell         24.475
+_exptl_volume_void                18.018
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0543
 _adsnt_sample_name                'Sample_D'
 
 _adsorptive_name                  'H2O'
+_adsorptive_pressure_saturation   3.169
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'mol g-1'
 _units_temperature                'K'
-
-_bel_cell_volume_unit             'cm3'
-_bel_equilibration_time_unit      'sec'
-_bel_serialnumber                 '1.0'
+_units_time                       'sec'
+_units_volume                     'cm3'
 
 _instrument_comment4              'degas at 150C for 720 minLeak amount : 4.636E-2Pa/Min, Vacuum degree before measurement:1.287E-8Pa'
+_instrument_serialnumber          '1.0'
 
 loop_
 _adsorp_index

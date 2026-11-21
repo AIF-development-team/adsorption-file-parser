@@ -35,12 +35,12 @@ _META_DICT = {
         'xl_ref': (0, 2),
     },
     'exptl_date': {
-        'text': ('date of measurement', '測定日'),
+        'text': ('date of measurement', '測定日', '測定開始日'),
         'type': 'datetime',
         'xl_ref': (0, 2),
     },
     'adsnt_sample_mass': {
-        'text': ('sample weight', 'サンプル質量'),
+        'text': ('sample weight', 'サンプル質量', '試料重量'),
         'unit': 'units_mass',
         'type': 'numeric',
         'xl_ref': (0, 2),
@@ -50,7 +50,7 @@ _META_DICT = {
         'type': 'timedelta',
         'xl_ref': (0, 2),
     },
-    'serialnumber': {
+    '_instrument_serialnumber': {
         'text': ('serial number', 's/n', 'instrument', 'シリアルナンバー', '装置ｓ／ｎ'),
         'type': 'string',
         'xl_ref': (0, 2),
@@ -71,23 +71,78 @@ _META_DICT = {
         'xl_ref': (0, 2),
     },
     '_exptl_volume_sample_cell': {
-        'text': ('vs/', 'standard volume'),
+        'text': ('vs/', 'standard volume', '基準容積', '装置本体基準容積'),
         'type': 'numeric',
-        'unit': 'cell_volume_unit',
+        'unit': 'units_volume',
         'xl_ref': (0, 2),
     },
     '_exptl_volume_void': {
-        'text': ('dead volume', ),
+        'text': ('dead volume', 'サンプル部死容積'),
         'type': 'numeric',
+        'unit': 'units_volume',
+        'xl_ref': (0, 2),
+    },
+    '_exptl_volume_void_initial': {
+        'text': ('initial dead volume', '初期死容積'),
+        'type': 'numeric',
+        'unit': 'units_volume',
+        'xl_ref': (0, 2),
+    },
+    '_exptl_volume_void_average': {
+        'text': ('average dead volume', '死容積平均'),
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    '_exptl_volume_void_slope': {
+        'text': ('slope of dead volume', '死容積傾き'),
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    '_exptl_volume_void_intercept': {
+        'text': ('intercept of dead volume', '死容積切片'),
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    '_adsorptive_cross_sectional_area': {
+        'text': (
+            'molecular cross-sectional area',
+            'adsorptive cross section area',
+            'adsorptive cross-sectional area',
+            '吸着断面積',
+        ),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    '_adsorptive_pressure_saturation': {
+        'text': ('saturated vapor pressure', '飽和蒸気圧'),
+        'type': 'numeric',
+        'unit': 'pressure_saturation_unit',
+        'xl_ref': (0, 2),
+    },
+    '_analysis_surface_area': {
+        'text': ('as/', ),
+        'type': 'string',
         'xl_ref': (0, 2),
     },
     '_exptl_equilibration_time': {
         'text': ('equilibrium time', '平衡時間'),
         'type': 'numeric',
-        'unit': 'equilibration_time_unit',
+        'unit': 'units_time',
         'xl_ref': (0, 2),
     },
 }
+
+
+def _assign_unit(meta, unit_key, unit):
+    """Assign a shared unit, warning instead of clobbering an existing value."""
+    existing = meta.get(unit_key)
+    if existing is not None and str(existing).casefold() != str(unit).casefold():
+        logger.warning(
+            "Conflicting units for '%s': keeping '%s' and ignoring '%s'.",
+            unit_key, existing, unit,
+        )
+        return
+    meta[unit_key] = unit
 
 _DATA_DICT = {
     'dose': {

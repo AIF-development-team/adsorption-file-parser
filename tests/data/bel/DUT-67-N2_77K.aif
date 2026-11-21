@@ -8,33 +8,34 @@ _exptl_measurement_duration       '16:14:38'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Simon'
 _exptl_temperature                77.0
-_exptl_volume_sample_cell         '27.698'
+_exptl_volume_sample_cell         27.698
+_exptl_volume_void_average        25.999
+_exptl_volume_void_initial        25.627
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0387
 _adsnt_sample_name                'DUT67Zr'
 
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'ml(STP) g-1'
 _units_temperature                'K'
+_units_time                       'sec'
+_units_volume                     'ml'
 
-_bel_as                           '0.0000 m2_g-1'
-_bel_average_dead_volume          '2.5999E+1'
-_bel_cell_volume_unit             'ml'
-_bel_equilibration_time_unit      'sec'
-_bel_initial_dead_volume          '25.627 ml'
+_analysis_surface_area            '0.0000'
+
 _bel_measurement_mode             '2'
-_bel_molecular_cross_u002D_sectional_area '0'
 _bel_molecular_weight_of_adsorbate '0.00'
 _bel_molecular_weight_of_adsorbent '0.00'
 _bel_not_used                     '0.0000E+0'
-_bel_serialnumber                 '00218'
 
 _instrument_comment3              'DMF 2NHCl'
 _instrument_comment4              '12 h 110 C  Vacuum degree before measurement:1.405E-4Pa'
+_instrument_serialnumber          '00218'
 
 loop_
 _adsorp_index

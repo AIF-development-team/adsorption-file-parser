@@ -8,32 +8,33 @@ _exptl_measurement_duration       '50:27:32'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Claudia Schenk'
 _exptl_temperature                298.15
-_exptl_volume_sample_cell         '24.438'
+_exptl_volume_sample_cell         24.438
+_exptl_volume_void_average        17.332
+_exptl_volume_void_intercept      17.305
+_exptl_volume_void_slope          4.3586e-07
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0374
 _adsnt_sample_name                'Probe Garching'
 
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_name                  'H2O'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'ml(STP) g-1'
 _units_temperature                'K'
+_units_time                       'sec'
+_units_volume                     'ml'
 
-_bel_as                           '0.0000 m2_g-1'
-_bel_average_dead_volume          '1.7332E+1'
-_bel_cell_volume_unit             'ml'
-_bel_equilibration_time_unit      'sec'
-_bel_intercept_of_dead_volume     '1.7305E+1'
+_analysis_surface_area            '0.0000'
+
 _bel_measurement_mode             '1'
-_bel_molecular_cross_u002D_sectional_area '0'
 _bel_molecular_weight_of_adsorbate '0.00'
 _bel_molecular_weight_of_adsorbent '0.00'
-_bel_serialnumber                 '00348'
-_bel_slope_of_dead_volume         '4.3586E-7'
 
 _instrument_comment4              'Leak amount : -1.000Pa/Min  Vacuum degree before measurement:3.834E-5Pa'
+_instrument_serialnumber          '00348'
 
 loop_
 _adsorp_index

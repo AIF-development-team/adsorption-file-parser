@@ -14,7 +14,7 @@
         "exptl_operator": "User",
         "exptl_data_save_interval": 1,
         "adsorptive_name": "Bubbler",
-        "adsorbate_saturation_pressure": 760,
+        "_adsorptive_pressure_saturation": 760,
         "instrument_material_mass_determination": "Mass at end of first 0.0 P/Po stage",
         "adsnt_sample_mass": 8.3332,
         "instrument_imported_by_dll": "S2 (v1.1.0.0)",

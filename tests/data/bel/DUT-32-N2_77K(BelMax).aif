@@ -8,29 +8,30 @@ _exptl_measurement_duration       '39:37:15'
 _exptl_method                     'volumetric'
 _exptl_operator                   'irena'
 _exptl_temperature                77.0
-_exptl_volume_sample_cell         '27.698'
-_exptl_volume_void                '25.013'
+_exptl_volume_sample_cell         27.698
+_exptl_volume_void                25.013
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0184
 _adsnt_sample_name                'RGE-343_DUT-32-7d'
 
+_adsorptive_cross_sectional_area  '0.1620'
 _adsorptive_name                  'N2'
+_adsorptive_pressure_saturation   101.33
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'cm^3(STP) g^-1'
 _units_temperature                'K'
+_units_time                       'SEC'
+_units_volume                     'cm^3'
 
-_bel_adsorptive_cross_section_area '0.1620 nm^2'
 _bel_apparatus_temperature        '0.0000 C'
-_bel_cell_volume_unit             'cm^3'
-_bel_equilibration_time_unit      'SEC'
 _bel_file_name                    'RGE-343-DUT32-7dCO2_Nitrogen.DAT'
 _bel_number_of_adsorption_data_point__u003A_ '293'
 _bel_number_of_desorption_data_point__u003A_ '4'
-_bel_saturated_vapor_pressure     '101.33 kPa'
-_bel_serialnumber                 '00218'
+
+_instrument_serialnumber          '00218'
 
 loop_
 _adsorp_index

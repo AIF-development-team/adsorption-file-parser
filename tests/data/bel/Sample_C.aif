@@ -8,26 +8,26 @@ _exptl_measurement_duration       '19:42:27'
 _exptl_method                     'volumetric'
 _exptl_operator                   'User'
 _exptl_temperature                303.0
-_exptl_volume_sample_cell         '9.057'
-_exptl_volume_void                '11.242'
+_exptl_volume_sample_cell         9.057
+_exptl_volume_void                11.242
 
 _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.074
 _adsnt_sample_name                'Sample_C'
 
 _adsorptive_name                  'C3H8'
+_adsorptive_pressure_saturation   1079.0
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
 _units_sorbed_amount              'cm3(STP) g-1'
 _units_temperature                'K'
-
-_bel_cell_volume_unit             'cm3'
-_bel_equilibration_time_unit      'sec'
-_bel_serialnumber                 '1.0'
+_units_time                       'sec'
+_units_volume                     'cm3'
 
 _instrument_comment3              'Comment number 1'
 _instrument_comment4              'Leak amount 1.177Pa/min'
+_instrument_serialnumber          '1.0'
 
 loop_
 _adsorp_index

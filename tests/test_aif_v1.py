@@ -428,7 +428,7 @@ def test_make_aif_expands_scalar_saturation_pressure(tmp_path, data):
         'pressure_mode': 'relative',
         'pressure_unit': 'kPa',
         'pressure_saturation_unit': 'kPa',
-        'adsorbate_saturation_pressure': 100.0,
+        '_adsorptive_pressure_saturation': 100.0,
         'loading_unit': 'mmol/g',
     }
 
@@ -453,7 +453,7 @@ def test_make_aif_rejects_mismatched_saturation_pressure_unit(tmp_path):
                 'temperature_unit': 'K',
                 'pressure_unit': 'kPa',
                 'pressure_saturation_unit': 'torr',
-                'adsorbate_saturation_pressure': 100.0,
+                '_adsorptive_pressure_saturation': 100.0,
                 'loading_unit': 'mmol/g',
             },
             {'pressure': [25.0, 50.0], 'loading': [1.0, 2.0]},

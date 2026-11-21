@@ -256,7 +256,7 @@ def _parse_pressure_units(json_dict, meta):
 
     saturation = json_dict.get('saturationPressure')
     if saturation is not None:
-        meta['adsorbate_saturation_pressure'] = _numeric(saturation, 'saturationPressure')
+        meta['_adsorptive_pressure_saturation'] = _numeric(saturation, 'saturationPressure')
 
     if p_units.casefold().startswith('relative'):
         meta['pressure_mode'] = 'relative'
