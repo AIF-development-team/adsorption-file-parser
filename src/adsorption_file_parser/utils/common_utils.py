@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Common python utilities."""
 import ast
+import math
 import re
 
 import dateutil.parser
@@ -202,6 +203,19 @@ def handle_string_date(text):
         return text
 
 
+def parse_finite_number(value, description):
+    """Convert a value to a finite float, raising an error naming its source."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as err:
+        raise ParsingError(
+            f"Could not interpret {description}: {value!r}."
+        ) from err
+    if not math.isfinite(number):
+        raise ParsingError(f"Non-finite {description}: {value!r}.")
+    return number
+
+
 def handle_xlrd_datetime(text, sheet):
     """Convert datetime cell from xlrd to ISO format."""
     from xlrd.xldate import xldate_as_datetime
@@ -218,13 +232,6 @@ def handle_xlrd_time(text, sheet):
     """Convert time cell from xlrd to a simple format."""
     from xlrd.xldate import xldate_as_datetime
     return xldate_as_datetime(text, sheet.book.datemode).strftime('%H:%M:%S')
-
-
-def handle_xlrd_timedelta(text, sheet):
-    """Convert timedelta cell from xlrd (in h) to a string."""
-    from xlrd.xldate import xldate_as_tuple
-    dt = xldate_as_tuple(text, sheet.book.datemode)
-    return f'{dt[3]:02d}:{dt[4]:02d}:{dt[5]:02d}'
 
 
 def handle_excel_string(text):

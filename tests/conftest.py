@@ -102,6 +102,11 @@ def validate_aif_content(content):
             )
             # Apply dictionary dependencies across row values and scalar metadata.
             combined = {**instance, **row}
+            # Component data columns depend on the component loop, whose
+            # `_adsorptive_component_*` tags are loop rows, not scalars.
+            if component_rows:
+                combined['_adsorptive_component_name'] = True
+                combined['_adsorptive_component_index'] = True
             for tag in row:
                 missing = [
                     dependency

@@ -64,6 +64,33 @@ def parse_number_unit_string(string):
     return number, unit
 
 
+def temperature_scale(unit):
+    """Return the scale and offset for conversion to Kelvin."""
+    normalized = str(unit).casefold().replace('\ufffd', '\N{DEGREE SIGN}')
+    if normalized in ('k', 'kelvin', 'degk'):
+        return 1.0, 0.0
+    if normalized in ('c', '\N{DEGREE SIGN}c', 'degc', 'celsius'):
+        return 1.0, 273.15
+    if normalized in ('f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'):
+        return 5.0 / 9.0, 273.15 - 32.0 * 5.0 / 9.0
+    raise ParsingError(f"Unsupported temperature unit: {unit!r}.")
+
+
+def time_scale(unit):
+    """Return the number of seconds per declared duration unit."""
+    normalized = str(unit).casefold()
+    for aliases, scale in (
+        (('ms', 'millisecond', 'milliseconds'), 0.001),
+        (('s', 'sec', 'secs', 'second', 'seconds'), 1.0),
+        (('min', 'mins', 'minute', 'minutes'), 60.0),
+        (('h', 'hr', 'hrs', 'hour', 'hours'), 3600.0),
+        (('d', 'day', 'days'), 86400.0),
+    ):
+        if normalized in aliases:
+            return scale
+    raise ParsingError(f"Unsupported time unit: {unit!r}.")
+
+
 def parse_temperature_unit(text: str) -> str:
     """Ensure celsius is correctly written."""
     lower_text = text.lower()

@@ -5,13 +5,13 @@
         "units_temperature": "K",
         "exptl_instrument": "3P",
         "instrument_model": "Sync440A",
-        "date": "2022-07-06 10:52:04",
-        "date_finished": "2022-07-06 16:08:23",
+        "exptl_date": "2022-07-06 10:52:04",
+        "exptl_date_finished": "2022-07-06 16:08:23",
         "adsnt_material_name": "CBV712",
         "adsnt_sample_name": "ICC-00064",
         "_adsnt_degas_summary": "vac 250",
         "adsnt_sample_mass": "0.030400",
-        "operator": "Sebastian",
+        "exptl_operator": "Sebastian",
         "filetype": "3p"
     },
     "data": {

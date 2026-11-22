@@ -40,6 +40,7 @@ _SUPPORTED_FORMATS = {
     'qnt': ('txt-raw', ),
     'generic': ('csv', 'xls'),
     'nist': ('json', ),
+    'aif': ('aif', ),
 }
 
 
@@ -51,8 +52,8 @@ def read(path, manufacturer, fmt, **options):
     ----------
     path: str
         the location of the file.
-    manufacturer : {'mic', 'bel', '3p'}
-        Manufacturer of the instrument.
+    manufacturer : {'mic', 'bel', '3p', 'aif'}
+        Manufacturer of the instrument, or 'aif' for AIF files.
     fmt : {'xl', 'txt', ...}
         The format of the import for the isotherm.
 
@@ -97,6 +98,8 @@ def read(path, manufacturer, fmt, **options):
             from .generic_excel import parse
     elif manufacturer == 'nist' and fmt == 'json':
         from .nist_json import parse
+    elif manufacturer == 'aif' and fmt == 'aif':
+        from .aif import read_aif as parse
     else:
         raise ParsingError('Something went wrong.')
 
@@ -125,3 +128,28 @@ def write_aif(path, meta, data):
     """
     from .aif import make_aif
     make_aif(path, meta, data)
+
+
+def read_aif(path, **options):
+    """
+    Read an AIF file (legacy d546195 or v1.0) into parser dictionaries.
+
+    Parameters
+    ----------
+    path : str
+        the location of the file, or a string containing the AIF document.
+    options : dict
+        Any other options. Currently unused.
+
+    Returns
+    -------
+    meta: dict
+        the metadata
+    data: dict
+        all available data, with a `branch` column (0 adsorption, 1 desorption)
+
+    """
+    from .aif import read_aif as _read_aif
+    meta, data = _read_aif(path, **options)
+    meta['filetype'] = 'aif'
+    return meta, data

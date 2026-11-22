@@ -15,6 +15,7 @@ _adsnt_sample_mass                0.0289
 _adsnt_sample_name                'BF-010-DUT-13-CH4-190K-run1.DAT'
 
 _adsorptive_cross_sectional_area  '0.0000'
+_adsorptive_molecular_weight      0.0
 _adsorptive_name                  'CH4'
 _adsorptive_pressure_saturation   4518.6
 
@@ -25,7 +26,6 @@ _units_temperature                'K'
 _units_time                       'SEC'
 _units_volume                     'cm^3'
 
-_bel_adsorptive_molecular_weight  '0.0000'
 _bel_adsorptive_surface_area      '0.0000 nm^2'
 _bel_apparatus_temperature        '25.000 C'
 _bel_file_name                    'BF-010-DUT-13-CH4-190K-run1.DAT'

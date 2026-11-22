@@ -84,15 +84,15 @@ def parse(path):
     meta_raw['instrument_model'] = station_config.find('Model').text
 
     config_base = root.find('Config').find('Base')
-    meta_raw['date'] = config_base.find('StartTime').text
-    meta_raw['date_finished'] = config_base.find('CompletedTime').text
+    meta_raw['exptl_date'] = config_base.find('StartTime').text
+    meta_raw['exptl_date_finished'] = config_base.find('CompletedTime').text
 
     config_sample = root.find('Config').find('SampleInfo')
     meta_raw['adsnt_material_name'] = config_sample.find('SampleName').text
     meta_raw['adsnt_sample_name'] = config_sample.find('SampleNum').text
-    meta_raw['_adsnt_degas_summary'] = config_sample.find('DegasCondition').text
+    meta_raw['adsnt_degas_summary'] = config_sample.find('DegasCondition').text
     meta_raw['adsnt_sample_mass'] = config_sample.find('SampleWeight').text
-    meta_raw['operator'] = config_sample.find('Operator').text
+    meta_raw['exptl_operator'] = config_sample.find('Operator').text
 
     meta.update(meta_raw)
 

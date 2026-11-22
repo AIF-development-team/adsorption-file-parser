@@ -26,17 +26,3 @@ _VOLUME_UNITS = {
     'L': 1e3,
     'm3': 1e6,
 }
-_PRESSURE_UNITS = {
-    'Pa': 1,
-    'kPa': 1000,
-    'MPa': 1000000,
-    'mbar': 100,
-    'bar': 100000,
-    'atm': 101325,
-    'mmHg': 133.322,
-    'torr': 133.322,
-}
-_TEMPERATURE_UNITS = {
-    'K': -273.15,
-    '°C': 273.15,
-}

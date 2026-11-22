@@ -233,6 +233,6 @@ def test_handle_xlrd_cells(handler, value, expected):
     assert handler(value, _FakeSheet()) == expected
 
 
-def test_handle_xlrd_timedelta():
+def test_handle_xlrd_time():
     """Convert xlrd time fraction cell into an hour-minutes-seconds string."""
-    assert common_utils.handle_xlrd_timedelta(0.55, _FakeSheet()) == '13:12:00'
+    assert common_utils.handle_xlrd_time(0.55, _FakeSheet()) == '13:12:00'

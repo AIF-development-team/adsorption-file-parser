@@ -10,7 +10,6 @@ from which an AIF file can be written using
 """
 
 import json
-import math
 
 import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser import ParsingError
@@ -409,10 +408,4 @@ def _branch_index(value):
 
 def _numeric(value, description):
     """Convert a JSON value to a finite float."""
-    try:
-        number = float(value)
-    except (TypeError, ValueError) as err:
-        raise ParsingError(f"Could not interpret {description}: {value!r}.") from err
-    if not math.isfinite(number):
-        raise ParsingError(f"Non-finite {description}: {value!r}.")
-    return number
+    return util.parse_finite_number(value, description)

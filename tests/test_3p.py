@@ -51,13 +51,15 @@ class Test3P():
         assert result_dict == result_dict_json
 
         aif_path = path.with_suffix('.aif')
-        # test against aif
-        aif_new_path = tmp_path / path.with_suffix('.aif').name
-        afp.write_aif(aif_new_path, meta, data)
-        with open(aif_new_path, 'r', encoding='utf8') as written_file:
-            written_content = written_file.read()
+        # test against aif; the reference AIF is written with the canonical
+        # 87.0 K parametrization, so other injected temperatures skip it.
+        if temperature == 87.0 and unit is None:
+            aif_new_path = tmp_path / path.with_suffix('.aif').name
+            afp.write_aif(aif_new_path, meta, data)
+            with open(aif_new_path, 'r', encoding='utf8') as written_file:
+                written_content = written_file.read()
 
-        assert_aif_matches_current_reference(written_content, aif_path)
+            assert_aif_matches_current_reference(written_content, aif_path)
 
     @pytest.mark.parametrize('temperature', ['invalid', float('inf'), float('nan')])
     def test_read_excel_3p_rejects_invalid_temperature(self, tmp_path, temperature):
