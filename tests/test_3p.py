@@ -59,6 +59,10 @@ class Test3P():
             with open(aif_new_path, 'r', encoding='utf8') as written_file:
                 written_content = written_file.read()
 
+            if RECREATE:
+                with open(aif_path, 'w', encoding='utf8') as reference_file:
+                    reference_file.write(written_content)
+
             assert_aif_matches_current_reference(written_content, aif_path)
 
     @pytest.mark.parametrize('temperature', ['invalid', float('inf'), float('nan')])

@@ -7,10 +7,9 @@
         "exptl_temperature": 77.0,
         "units_temperature": "K",
         "adsorptive_cross_sectional_area": 0.0,
-        "molecular_weight_of_adsorbate": "0.00",
+        "adsorptive_molecular_weight": "0.00",
         "exptl_equilibration_time": 0,
         "units_time": "sec",
-        "measurement_mode": "2",
         "adsnt_sample_mass": 0.33383,
         "units_mass": "g",
         "adsnt_sample_name": "CEP 3XX-2B",
@@ -18,7 +17,7 @@
         "instrument_comment3": "30mn \u00e0 140\u00b0C sous vide",
         "instrument_comment4": "120201",
         "analysis_bet_area": 0.0,
-        "molecular_weight_of_adsorbent": "0.00",
+        "adsnt_molar_mass": 0.0,
         "exptl_date": "2012-05-29T00:00:00",
         "exptl_measurement_duration": "31:00:40",
         "exptl_volume_void_slope": -1.4341e-06,
@@ -33,6 +32,7 @@
         "original_loading_string": "ml(STP) g-1",
         "exptl_instrument": "BEL 00203",
         "exptl_method": "volumetric",
+        "_bel_measurement_mode": "2",
         "filetype": "bel"
     },
     "data": {

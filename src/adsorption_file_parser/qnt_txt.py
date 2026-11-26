@@ -5,49 +5,37 @@ import re
 import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser.utils import unit_parsing
 
+# Ordered by AIF tag group: audit, exptl, adsnt, adsorptive, analysis,
+# instrument, units, then parser-internal keys.
 _META_DICT = {
-    'adsorptive_name': {
-        'text': ('analysis gas:', ),
+    # audit
+    'audit_filename': {
+        'text': [],
         'type': 'string',
     },
-    'adsorbate_molecular_weight': {
-        'text': ('molec. wt:', ),
-        'type': 'numeric',
+    # exptl
+    'exptl_operator': {
+        'text': [],
+        'type': 'string',
     },
-    'adsorbate_non_ideality': {
-        'text': ('non-ideality:', ),
-        'type': 'numeric',
-    },
-    'adsnt_sample_mass': {
-        'text': ('sample weight:', ),
-        'type': 'numeric',
-    },
-    'adsnt_volume': {
-        'text': ('sample volume:', ),
-        'type': 'numeric',
-    },
-    'exptl_temperature': {
-        'text': ('bath temp:', 'bath temp.:'),
-        'type': 'numeric',
+    'exptl_date': {
+        'text': [],
+        'type': 'string',
     },
     'exptl_instrument': {
         'text': ('instrument:', ),
         'type': 'string',
     },
-    'instrument_version': {
-        'text': ('instrument version:', ),
+    'exptl_temperature': {
+        'text': ('bath temp:', 'bath temp.:'),
+        'type': 'numeric',
+    },
+    'exptl_method': {
+        'text': [],
         'type': 'string',
     },
     'exptl_measurement_duration': {
         'text': ('analysis time:', ),
-        'type': 'numeric',
-    },
-    'adsnt_degas_time': {
-        'text': ('outgas time:', ),
-        'type': 'string',
-    },
-    'adsnt_degas_temperature': {
-        'text': ('outgas temp:', 'outgastemp:', 'outgas temp.:'),
         'type': 'numeric',
     },
     'exptl_pressure_tolerance': {
@@ -86,9 +74,89 @@ _META_DICT = {
         'text': ('extended info:', ),
         'type': 'string',
     },
+    # adsnt
+    'adsnt_sample_name': {
+        'text': [],
+        'type': 'string',
+    },
+    'adsnt_material_name': {
+        'text': [],
+        'type': 'string',
+    },
+    'adsnt_sample_mass': {
+        'text': ('sample weight:', ),
+        'type': 'numeric',
+    },
+    'adsnt_volume': {
+        'text': ('sample volume:', ),
+        'type': 'numeric',
+    },
+    'adsnt_degas_time': {
+        'text': ('outgas time:', ),
+        'type': 'string',
+    },
+    'adsnt_degas_temperature': {
+        'text': ('outgas temp:', 'outgastemp:', 'outgas temp.:'),
+        'type': 'numeric',
+    },
+    'adsnt_info': {
+        'text': [],
+        'type': 'string',
+    },
+    'comment': {
+        'text': [],
+        'type': 'string',
+    },
+    # adsorptive
+    'adsorptive_name': {
+        'text': ('analysis gas:', ),
+        'type': 'string',
+    },
+    'adsorptive_molecular_weight': {
+        'text': ('molec. wt:', ),
+        'type': 'numeric',
+    },
+    'adsorptive_non_ideality': {
+        'text': ('non-ideality:', ),
+        'type': 'numeric',
+    },
+    # analysis
+    'analysis_report_operator': {
+        'text': [],
+        'type': 'string',
+    },
+    'analysis_report_date': {
+        'text': [],
+        'type': 'string',
+    },
+    # instrument
+    'instrument_version': {
+        'text': ('instrument version:', ),
+        'type': 'string',
+    },
+    # units
+    'units_mass': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_sorbed_amount': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_molecular_weight': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_time_elapsed': {
+        'text': [],
+        'type': 'string',
+    },
 }
 
 _DATA_DICT = {
+    'branch': {
+        'text': (),
+    },
     'pressure': {
         'text': ('press', )
     },
@@ -101,7 +169,7 @@ _DATA_DICT = {
     'amount': {
         'text': ('volume @ stp', )
     },
-    'measurement_time': {
+    'time_elapsed': {
         'text': ('time', )
     },
     'pressure_tolerance': {
@@ -153,8 +221,8 @@ def parse(path):
         vals = find_key_vals_from_keys(line7, ['Operator:', 'Date:', 'Operator:', 'Date:'])
         meta['exptl_operator'] = vals[0]
         meta['exptl_date'] = vals[1]
-        meta['report_operator'] = vals[2]
-        meta['report_date'] = vals[3]
+        meta['analysis_report_operator'] = vals[2]
+        meta['analysis_report_date'] = vals[3]
 
         line8 = file.readline()
         vals = find_key_vals_from_keys(line8, ['Sample ID:', 'Filename:'])
@@ -164,7 +232,7 @@ def parse(path):
 
         line9 = file.readline()
         vals = find_key_vals_from_keys(line9, ['Sample Desc:', 'Comment:'])
-        meta['material_description'] = vals[0]
+        meta['adsnt_info'] = vals[0]
         meta['comment'] = vals[1]
 
         # next lines are variable
@@ -234,7 +302,12 @@ def parse(path):
     # takes care of pressure, loading and other units
     meta['adsnt_sample_mass'] = mass
     meta['units_mass'] = mass_unit
-    meta['adsnt_basis'] = unit_parsing.find_sorbed_amount_basis(mass_unit)
+    meta['adsnt_basis'] = unit_parsing.find_adsorbent_basis(mass_unit)
+    mw = meta.get('adsorptive_molecular_weight')
+    if isinstance(mw, str) and ' ' in mw.strip():
+        mw_value, mw_unit = mw.strip().rsplit(' ', 1)
+        meta['adsorptive_molecular_weight'] = float(mw_value.replace(',', '.'))
+        meta['units_molecular_weight'] = mw_unit
     meta['exptl_temperature'] = temp
     meta['units_temperature'] = unit_parsing.parse_temperature_unit(temp_unit)
     for i, h in enumerate(head):
@@ -246,6 +319,8 @@ def parse(path):
             meta['units_sorbed_amount'] = all_units[i]
         else:
             meta[h + '_unit'] = all_units[i]
+    if meta.get('time_elapsed_unit'):
+        meta['units_time_elapsed'] = meta.pop('time_elapsed_unit')
     if meta['units_pressure'] is None:
         meta['pressure_mode'] = "relative"
     else:
@@ -262,6 +337,10 @@ def parse(path):
         meta['exptl_date'] = util.handle_string_date(meta['exptl_date'])
 
     meta['exptl_method'] = 'volumetric'
+
+    # Manufacturer-specific keys are namespaced at parse time; the writer
+    # stays agnostic of manufacturer key provenance.
+    util.namespace_unknown_keys(meta, _META_DICT, '_qnt_')
 
     # pack data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

@@ -6,32 +6,10 @@ import openpyxl
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils.unit_parsing import parse_temperature_string
 
+# Ordered by AIF tag group: exptl, adsnt, adsorptive, instrument, units,
+# then parser-internal keys.
 _META_DICT = {
-    'adsnt_sample_name': {
-        'text': ('sample name:', ),
-        'type': 'string',
-        'xl_ref': (0, 1)  # row, column
-    },
-    'adsnt_sample_mass': {
-        'text': ('ref. mass', ),
-        'type': 'numeric',
-        'xl_ref': (0, 1)
-    },
-    'material_mass_initial': {
-        'text': ('initial mass [mg]:', ),  # TODO not only mg?
-        'type': 'numeric',
-        'xl_ref': (0, 1)
-    },
-    'adsorptive_name': {
-        'text': ('vapour:', ),
-        'type': 'string',
-        'xl_ref': (0, 1)
-    },
-    'adsorptive_pressure_saturation': {
-        'text': ('vapour pressure [torr]:', ),
-        'type': 'numeric',
-        'xl_ref': (0, 1)
-    },
+    # exptl
     'exptl_operator': {
         'text': ('user name:', ),
         'type': 'string',
@@ -42,6 +20,60 @@ _META_DICT = {
         'type': 'date',
         'xl_ref': (0, 1)
     },
+    'exptl_temperature': {
+        'text': [],
+        'type': 'numeric',
+    },
+    'exptl_method': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_data_save_interval': {
+        'text': ('data saving interval [seconds]:', ),
+        'type': 'numeric',
+        'xl_ref': (0, 1)
+    },
+    # adsnt
+    'adsnt_sample_name': {
+        'text': ('sample name:', ),
+        'type': 'string',
+        'xl_ref': (0, 1)  # row, column
+    },
+    'adsnt_material_name': {
+        'text': [],
+        'type': 'string',
+    },
+    'adsnt_sample_mass': {
+        'text': ('ref. mass', ),
+        'type': 'numeric',
+        'xl_ref': (0, 1)
+    },
+    'adsnt_sample_mass_before_degas': {
+        'text': ('initial mass [mg]:', ),  # TODO not only mg?
+        'type': 'numeric',
+        'xl_ref': (0, 1)
+    },
+    'adsnt_info': {
+        'text': ('sample description:', ),
+        'type': 'string',
+        'xl_ref': (0, 1)
+    },
+    'adsnt_basis': {
+        'text': [],
+        'type': 'string',
+    },
+    # adsorptive
+    'adsorptive_name': {
+        'text': ('vapour:', ),
+        'type': 'string',
+        'xl_ref': (0, 1)
+    },
+    'adsorptive_pressure_saturation': {
+        'text': ('vapour pressure [torr]:', ),
+        'type': 'numeric',
+        'xl_ref': (0, 1)
+    },
+    # instrument
     'instrument_file_version': {
         'text': ('file version:', ),
         'type': 'string',
@@ -77,16 +109,6 @@ _META_DICT = {
         'type': 'numeric',
         'xl_ref': (0, 1)
     },
-    'adsnt_info': {
-        'text': ('sample description:', ),
-        'type': 'string',
-        'xl_ref': (0, 1)
-    },
-    'exptl_data_save_interval': {
-        'text': ('data saving interval [seconds]:', ),
-        'type': 'numeric',
-        'xl_ref': (0, 1)
-    },
     'instrument_control_mode': {
         'text': ('control mode', ),
         'type': 'string',
@@ -102,9 +124,60 @@ _META_DICT = {
         'type': 'string',
         'xl_ref': (0, 1)
     },
+    # units
+    'units_temperature': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_mass': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_pressure': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_sorbed_amount': {
+        'text': [],
+        'type': 'string',
+    },
+    # parser-internal
+    'pressure_mode': {
+        'text': [],
+        'type': 'string',
+    },
+    'sorbed_amount_basis': {
+        'text': [],
+        'type': 'string',
+    },
 }
 
-_DATA_DICT = {}
+_DATA_DICT = {
+    'branch': {
+        'text': (),
+    },
+    'pressure_target': {
+        'text': (),
+    },
+    'pressure_actual_ads': {
+        'text': (),
+    },
+    'amount_ads': {
+        'text': (),
+    },
+    'pressure_actual_des': {
+        'text': (),
+    },
+    'amount_des': {
+        'text': (),
+    },
+    'pressure': {
+        'text': (),
+    },
+    'amount': {
+        'text': (),
+    },
+}
 
 
 def parse(path):
@@ -209,6 +282,10 @@ def parse(path):
     meta['adsnt_basis'] = 'mass'
     meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
     meta['exptl_method'] = 'gravimetric'
+
+    # Manufacturer-specific keys are namespaced at parse time; the writer
+    # stays agnostic of manufacturer key provenance.
+    util.namespace_unknown_keys(meta, _META_DICT, '_smsdvs_')
 
     return meta, data
 

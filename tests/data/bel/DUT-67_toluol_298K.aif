@@ -1,5 +1,8 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_creation_date              '2020-01-01T00:00:00+00:00'
+_audit_creation_method            'parsed from source file'
+_audit_creation_software          'adsorption-file-parser 0.3.1.dev10+dirty'
 
 _exptl_date                       '2017-05-16T00:00:00'
 _exptl_equilibration_time         '0'
@@ -14,10 +17,12 @@ _exptl_volume_void_intercept      18.014
 _exptl_volume_void_slope          -6.5047e-08
 
 _adsnt_material_name              'unknown'
+_adsnt_molar_mass                 0.0
 _adsnt_sample_mass                0.0857
 _adsnt_sample_name                'DUT-67Zr_toluol'
 
 _adsorptive_cross_sectional_area  '0.0'
+_adsorptive_molecular_weight      0.0
 _adsorptive_name                  'Toluene'
 
 _units_mass                       'g'
@@ -32,38 +37,39 @@ _analysis_bet_area                0.0
 _instrument_comment4              'Leak amount : 0.381Pa/Min  Vacuum degree before measurement:6.545E-5Pa'
 _instrument_serialnumber          '00348'
 
-_measurement_mode                 '1'
-
-_molecular_weight_of_adsorbate    '0.00'
-_molecular_weight_of_adsorbent    '0.00'
+_bel_measurement_mode             '1'
 
 loop_
 _adsorp_index
 _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
-1.0 0.043789 3.77 32.921
-2.0 0.077712 3.77 65.779
-3.0 0.1243   3.77 76.696
-4.0 0.38996  3.77 86.911
-5.0 1.5119   3.77 93.993
-6.0 3.1195   3.77 97.431
-7.0 3.8192   3.77 101.56
+_adsorp_dose
+_adsorp_volume_dead
+1.0 0.043789 3.77 32.921 1.0 18.006
+2.0 0.077712 3.77 65.779 2.0 18.008
+3.0 0.1243   3.77 76.696 3.0 18.01
+4.0 0.38996  3.77 86.911 4.0 18.012
+5.0 1.5119   3.77 93.993 5.0 18.015
+6.0 3.1195   3.77 97.431 6.0 18.016
+7.0 3.8192   3.77 101.56 7.0 18.017
 
 loop_
 _desorp_index
 _desorp_pressure
 _desorp_p0
 _desorp_amount
-1.0  2.815    3.77 97.416
-2.0  1.7481   3.77 95.584
-3.0  1.1799   3.77 94.264
-4.0  0.86457  3.77 93.233
-5.0  0.68076  3.77 92.395
-6.0  0.57957  3.77 91.662
-7.0  0.51286  3.77 91.005
-8.0  0.40266  3.77 89.938
-9.0  0.30668  3.77 88.683
-10.0 0.22481  3.77 87.124
-11.0 0.13455  3.77 84.494
-12.0 0.042601 3.77 76.625
+_desorp_dose
+_desorp_volume_dead
+1.0  2.815    3.77 97.416 1.0  18.017
+2.0  1.7481   3.77 95.584 2.0  18.018
+3.0  1.1799   3.77 94.264 3.0  18.019
+4.0  0.86457  3.77 93.233 4.0  18.02
+5.0  0.68076  3.77 92.395 5.0  18.021
+6.0  0.57957  3.77 91.662 6.0  18.021
+7.0  0.51286  3.77 91.005 7.0  18.022
+8.0  0.40266  3.77 89.938 8.0  18.023
+9.0  0.30668  3.77 88.683 9.0  18.024
+10.0 0.22481  3.77 87.124 10.0 18.025
+11.0 0.13455  3.77 84.494 11.0 18.027
+12.0 0.042601 3.77 76.625 12.0 18.038

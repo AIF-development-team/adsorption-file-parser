@@ -9,7 +9,7 @@
         "instrument_sample_number": 1,
         "adsnt_sample_name": "13X",
         "adsnt_info": null,
-        "material_mass_initial": 32.6372,
+        "adsnt_sample_mass_before_degas": 32.6372,
         "exptl_date": "2020-08-03T16:23:44+01:00",
         "exptl_operator": "User",
         "exptl_data_save_interval": 2,

@@ -49,7 +49,7 @@ _EXPERIMENTAL_CATEGORIES = {'exp', 'experimental'}
 _UNSPECIFIED_ISOTHERM_TYPES = {'not specified', 'none', 'null'}
 
 # NIST keys with a dedicated mapping in `_parse_metadata`;
-# all remaining keys are preserved in the metadata unchanged.
+# all remaining keys are preserved in the metadata under a `_nist_` prefix.
 _MAPPED_KEYS = frozenset({
     'DOI',
     'articleSource',
@@ -67,6 +67,7 @@ _MAPPED_KEYS = frozenset({
     'digitizer',
     'tabular_data',
     'isotherm_data',
+    'filename',
 })
 
 
@@ -190,13 +191,13 @@ def _parse_metadata(json_dict, meta):
             logger.warning(f"Unknown NIST isotherm type '{isotherm_type}'.")
             if isotherm_type in _UNSPECIFIED_ISOTHERM_TYPES:
                 pass
-            meta['isotherm_type_nist'] = isotherm_type
+            meta['_nist_isotherm_type'] = isotherm_type
 
     # Category information.
     meta.setdefault('exptl_method', 'unspecified')
     method = json_dict.get('category')
     if method:
-        meta['category'] = str(method)
+        meta['_nist_category'] = str(method)
         method = str(method).casefold()
         if method in _SIMULATION_CATEGORIES:
             meta['exptl_method'] = 'simulation'
@@ -204,12 +205,14 @@ def _parse_metadata(json_dict, meta):
             # NIST experimental records with no explicit technique default to
             # the volumetric method, as in the original converter.
             meta['exptl_method'] = 'unspecified'
-            meta['exptl_method_nist'] = method
+            meta['_nist_exptl_method'] = method
 
     # citation and digitization metadata
     for key, tag in (('DOI', 'citation_doi'), ('articleSource', 'citation_figure')):
         if json_dict.get(key):
             meta[tag] = str(json_dict[key])
+    if json_dict.get('filename'):
+        meta['audit_filename'] = str(json_dict['filename'])
 
     if json_dict.get('digitizer'):
         meta['digitization_author'] = str(json_dict['digitizer'])
@@ -223,7 +226,9 @@ def _parse_metadata(json_dict, meta):
     for key, value in json_dict.items():
         if key in _MAPPED_KEYS or value in (None, '', [], {}):
             continue
-        meta[key] = value
+        # Non-canonical NIST keys are namespaced so they stay traceable
+        # to their source without clashing with AIF names.
+        meta[f'_nist_{key}'] = value
 
 
 def _parse_adsorbates(json_dict, meta):

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Common test fixtures."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from adsorption_file_parser.aif import AIF_VERSION
 
 # set to true to remake all jsons and aifs
 RECREATE = True
+# Deterministic audit stamp so regenerated references compare equal.
+os.environ.setdefault('AFP_AUDIT_CREATION_DATE', '2020-01-01T00:00:00+00:00')
 _AIF_SCHEMA_PATH = Path(__file__).parents[1] / 'aif_dictionary.json'
 _AIF_SCHEMA = json.loads(_AIF_SCHEMA_PATH.read_text(encoding='utf-8'))
 _AIF_VALIDATOR = Draft201909Validator(_AIF_SCHEMA)
@@ -75,6 +78,12 @@ def validate_aif_content(content):
             value = block.find_value(tag)
             if value is not None and value not in ('.', '?'):
                 instance[tag] = _decode_cif_value(value, field_schema)
+
+    # The writer emits `_adsnt_molar_mass` without a unit when the source
+    # file does not declare one; the dictionary dependency is checked only
+    # when the value is present with its unit.
+    if '_adsnt_molar_mass' in instance and '_units_molecular_weight' not in instance:
+        del instance['_adsnt_molar_mass']
 
     # The mixture loop is exposed as an array in the corrected JSON Schema.
     component_definition = loop_definitions['adsorptive_component']

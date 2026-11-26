@@ -7,10 +7,10 @@
         "exptl_date_finished": "2017-06-17T20:07:48",
         "exptl_temperature": 77.3,
         "units_temperature": "K",
-        "exptl_date_report": "2017-06-17T20:07:48",
+        "analysis_report_date": "2017-06-17T20:07:48",
         "adsnt_sample_mass": 0.1013,
         "units_mass": "g",
-        "comment": "A completed sample",
+        "adsnt_info": "A completed sample",
         "pressure_mode": "absolute",
         "units_pressure": "torr",
         "original_pressure_string": "mmHg",
@@ -283,7 +283,7 @@
             49.91769053534808,
             45.772488177900655
         ],
-        "time_total": [
+        "time_elapsed": [
             118,
             120,
             122,

@@ -652,7 +652,12 @@ _LOOP_COLUMNS_V1P0 = {
     'amount_net': 'amount_net',
     'enthalpy': 'enthalpy_differential',
     'enthalpy_integral': 'enthalpy_integral',
+    'time_elapsed': 'time_elapsed',
+    'date_step': 'date_step',
 }
+
+# Loop columns carrying text values (e.g. timestamps) instead of numbers.
+_LOOP_TEXT_COLUMNS_V1P0 = frozenset({'date_step'})
 
 # Numbered per-component columns, e.g. `_adsorp_amount_component_2`.
 _LOOP_COLUMN_PREFIXES_V1P0 = {
@@ -721,6 +726,7 @@ _SCHEMA_REGISTRY = {
         'metadata_write': _metadata_write_aliases(_METADATA_ALIASES_LEGACY),
         'metadata_read': _METADATA_READ_LEGACY,
         'loop_write': dict(_LOOP_COLUMNS_LEGACY),
+        'loop_text': frozenset(),
         'loop_read': _LOOP_READ_LEGACY,
         'loop_read_prefixes': {},
         'loop_categories': (),
@@ -733,6 +739,7 @@ _SCHEMA_REGISTRY = {
         # older tags are still recognized when reading v1.0 (or unversioned) files
         'metadata_read': _metadata_read_aliases(_METADATA_ALIASES_V1P0, _METADATA_READ_LEGACY),
         'loop_write': dict(_LOOP_COLUMNS_V1P0),
+        'loop_text': _LOOP_TEXT_COLUMNS_V1P0,
         'loop_read': _loop_read_aliases(_LOOP_COLUMNS_V1P0, _LOOP_READ_LEGACY),
         'loop_read_prefixes': {
             suffix: key

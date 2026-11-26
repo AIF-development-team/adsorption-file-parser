@@ -41,7 +41,7 @@ _META_DICT = {
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'exptl_date_report': {
+    'analysis_report_date': {
         'text': ('report time', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
@@ -51,7 +51,7 @@ _META_DICT = {
         'type': 'numeric',
         'xl_ref': (0, 1),
     },
-    'comment': {
+    'adsnt_info': {
         'text': ('comments', ),
         'type': 'string',
         'xl_ref': (0, 0),
@@ -61,9 +61,45 @@ _META_DICT = {
         'type': 'error',
         'xl_ref': (1, 0),
     },
+    # Derived by the parser, not captured from the file.
+    'instrument_errors': {
+        'text': [],
+        'type': 'string',
+    },
+    'instrument_details': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_instrument': {
+        'text': [],
+        'type': 'string',
+    },
+    'adsnt_material_name': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_method': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_mass': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_sorbed_amount': {
+        'text': [],
+        'type': 'string',
+    },
 }
 
+# The 'error' entry is a capture directive, not a metadata key: its parsed
+# rows land in `instrument_errors` (see `parse`).
+_ERROR_CAPTURE_KEY = 'error'
+
 _DATA_DICT = {
+    'branch': {
+        'text': (),
+    },
     'pressure': {
         'text': ('absolute', ),
     },
@@ -73,7 +109,7 @@ _DATA_DICT = {
     'pressure_relative': {
         'text': ('relative', ),
     },
-    'time_total': {
+    'time_elapsed': {
         'text': ('elapsed time', ),
     },
     'amount': {
@@ -170,7 +206,7 @@ def parse(path):
             for i, h in enumerate(head[1:]):
                 points = _parse_data(sheet, row, col + i)
 
-                if h == 'time_total':
+                if h == 'time_elapsed':
                     data[h] = list(map(util.handle_string_time_minutes, points[1:]))
                 elif h == 'pressure_saturation':
                     data[h] = [float(x) for x in points[1:]]
@@ -180,13 +216,13 @@ def parse(path):
                     data[h] = points
 
     if errors:
-        meta['errors'] = errors
+        meta['instrument_errors'] = errors
 
     _check(meta, data, path)
 
     # Set extra metadata
-    if meta.get('comment'):
-        meta['comment'] = meta['comment'].replace('Comments: ', '')
+    if meta.get('adsnt_info'):
+        meta['adsnt_info'] = meta['adsnt_info'].replace('Comments: ', '')
     if not meta.get('exptl_operator'):
         meta['exptl_operator'] = None
 
@@ -195,6 +231,10 @@ def parse(path):
     meta['instrument_details'] = str(sheet.cell(2, 1).value)
     meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
     meta['exptl_method'] = 'volumetric'
+
+    # Manufacturer-specific keys are namespaced at parse time; the writer
+    # stays agnostic of manufacturer key provenance.
+    util.namespace_unknown_keys(meta, _META_DICT, '_mic_')
 
     return meta, data
 
@@ -340,6 +380,6 @@ def _check(meta, data, path):
         for d in dels:
             del data[d]
 
-    if 'errors' in meta:
+    if 'instrument_errors' in meta:
         logger.warning('Report file contains warnings:')
-        logger.warning('\n'.join(meta['errors']))
+        logger.warning('\n'.join(meta['instrument_errors']))

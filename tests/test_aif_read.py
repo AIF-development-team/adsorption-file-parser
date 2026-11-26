@@ -558,6 +558,8 @@ def test_read_aif_fixture_multicomponent_round_trips(tmp_path):
     validate_aif_content(output_path.read_text(encoding='utf-8'))
 
     meta2, data2 = read_aif(str(output_path))
+    meta.pop('audit_creation_date', None)
+    meta2.pop('audit_creation_date', None)
     assert meta2 == meta
     assert data2 == data
 

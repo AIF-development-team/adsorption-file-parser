@@ -9,7 +9,7 @@
         "instrument_sample_number": 1,
         "adsnt_sample_name": "Takeda 5A",
         "adsnt_info": null,
-        "material_mass_initial": 34.2528,
+        "adsnt_sample_mass_before_degas": 34.2528,
         "exptl_date": "2020-08-10T16:00:48+01:00",
         "exptl_operator": "User",
         "exptl_data_save_interval": 1,

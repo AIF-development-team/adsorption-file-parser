@@ -104,8 +104,8 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
     meta['exptl_instrument'] = 'BEL ' + meta['instrument_serialnumber']
     _normalise_bel_meta(meta)
     if not meta['adsnt_sample_name']:
-        meta['adsnt_material_name'] = meta['file_name']
-        meta['adsnt_sample_name'] = meta['file_name']
+        meta['adsnt_material_name'] = meta['audit_filename']
+        meta['adsnt_sample_name'] = meta['audit_filename']
     meta['exptl_method'] = 'volumetric'
 
     # Prepare data

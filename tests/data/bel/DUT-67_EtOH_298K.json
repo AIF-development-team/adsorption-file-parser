@@ -7,10 +7,9 @@
         "exptl_temperature": 298.0,
         "units_temperature": "K",
         "adsorptive_cross_sectional_area": 0.0,
-        "molecular_weight_of_adsorbate": "0.00",
+        "adsorptive_molecular_weight": "0.00",
         "exptl_equilibration_time": 0,
         "units_time": "sec",
-        "measurement_mode": "1",
         "adsnt_sample_mass": 0.0857,
         "units_mass": "g",
         "adsnt_sample_name": "DUT-67Zr_EtOH",
@@ -18,7 +17,7 @@
         "instrument_comment3": null,
         "instrument_comment4": "Leak amount : 0.180Pa/Min  Vacuum degree before measurement:8.370E-5Pa",
         "analysis_bet_area": 0.0,
-        "molecular_weight_of_adsorbent": "0.00",
+        "adsnt_molar_mass": 0.0,
         "exptl_date": "2017-05-18T00:00:00",
         "exptl_measurement_duration": "21:08:41",
         "exptl_volume_void_slope": 1.5163e-07,
@@ -33,6 +32,7 @@
         "original_loading_string": "ml(STP) g-1",
         "exptl_instrument": "BEL 00348",
         "exptl_method": "volumetric",
+        "_bel_measurement_mode": "1",
         "filetype": "bel"
     },
     "data": {

@@ -21,15 +21,61 @@ uptake is added in a latter manufacturer format change.
 
 import xml.etree.ElementTree as ET
 
+from adsorption_file_parser.utils import common_utils as util
+
+# Ordered by AIF tag group: exptl, adsnt, adsorptive, instrument, units, then
+# parser-internal keys.
 _DATA_DICT = {
-    'measurement': {
+    # exptl
+    'exptl_date': {
+        'text': (),
+    },
+    'exptl_temperature': {
+        'text': (),
+    },
+    'exptl_instrument': {
+        'text': (),
+    },
+    'exptl_method': {
+        'text': (),
+    },
+    'exptl_date_finished': {
+        'text': (),
+    },
+    'exptl_operator': {
+        'text': (),
+    },
+    # adsnt
+    'adsnt_material_name': {
+        'text': (),
+    },
+    'adsnt_sample_name': {
+        'text': (),
+    },
+    'adsnt_degas_summary': {
+        'text': (),
+    },
+    'adsnt_sample_mass': {
+        'text': (),
+    },
+    # adsorptive
+    'adsorptive_name': {
+        'text': (),
+    },
+    # instrument
+    'instrument_model': {
+        'text': (),
+    },
+    # units
+    'units_temperature': {
+        'text': (),
+    },
+    # data columns
+    'index': {
         'text': ('ID', ),
     },
     'pressure': {
         'text': ('Pd', ),
-    },
-    'reference_temperature': {
-        'text': ('PcdT', ),
     },
     'cell_temperature': {
         'text': ('PcdT', ),
@@ -40,7 +86,7 @@ _DATA_DICT = {
     'pressure_relative': {
         'text': ('p/p0', ),
     },
-    'experiment_time': {
+    'date_step': {
         'text': ('Time', ),
     },
     'experiment_date': {
@@ -111,6 +157,10 @@ def parse(path):
     meta['exptl_instrument'] = '3P'
     meta['exptl_method'] = 'volumetric'
 
+    # Manufacturer-specific keys are namespaced at parse time; the writer
+    # stays agnostic of manufacturer key provenance.
+    util.namespace_unknown_keys(meta, _DATA_DICT, '_3p_')
+
     return meta, data
 
 
@@ -132,9 +182,11 @@ def _parse_data(data_element, data_dict) -> dict[str:list]:
 
 
 def _process_data(data_dict):
-
-    # data does not contain incremental amount adsorbed
-
+    """Combine the separate Day and Time columns into one `date_step` column."""
+    if 'Day' in data_dict and 'Time' in data_dict:
+        data_dict['date_step'] = [
+            f'{day}T{time}' for day, time in zip(data_dict.pop('Day'), data_dict.pop('Time'))
+        ]
     return data_dict
 
 

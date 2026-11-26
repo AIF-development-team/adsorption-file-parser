@@ -2,12 +2,12 @@
     "meta": {
         "exptl_operator": "QC",
         "exptl_date": "2016-10-07T00:00:00",
-        "report_operator": "ir",
-        "report_date": "2020/05/06",
+        "analysis_report_operator": "ir",
+        "analysis_report_date": "2020/05/06",
         "adsnt_sample_name": "ih_DUT-60_183b",
         "adsnt_material_name": "ih_DUT-60_183b",
         "audit_filename": "ih_DUT-60_183b.qps",
-        "material_description": "",
+        "adsnt_info": "",
         "comment": "ih_DUT-60_183b",
         "adsnt_sample_mass": 0.0081,
         "exptl_instrument": "Autosorb iQ Station 1",
@@ -15,7 +15,7 @@
         "adsnt_degas_temperature": "30 \u00b0C",
         "exptl_extended_info": "Available",
         "adsorptive_name": "Nitrogen",
-        "adsorbate_non_ideality": "6.58e-05 1/Torr",
+        "adsorptive_non_ideality": "6.58e-05 1/Torr",
         "exptl_cell_type": "9mm w/o rod",
         "exptl_measurement_duration": "19:41 hr:min",
         "exptl_temperature": 77.35,
@@ -25,14 +25,14 @@
         "units_pressure": "Torr",
         "pressure_saturation_unit": "Torr",
         "units_sorbed_amount": "cc(STP)",
-        "measurement_time_unit": "min",
-        "pressure_tolerance_unit": null,
-        "equilibration_time_unit": null,
+        "units_time_elapsed": "min",
         "pressure_mode": "absolute",
         "original_pressure_string": "Torr",
         "original_loading_string": "cc",
         "sorbed_amount_basis": "molar",
         "exptl_method": "volumetric",
+        "_qnt_pressure_tolerance_unit": null,
+        "_qnt_equilibration_time_unit": null,
         "filetype": "qnt"
     },
     "data": {
@@ -522,7 +522,7 @@
             3.704,
             3.18704
         ],
-        "measurement_time": [
+        "time_elapsed": [
             24.4,
             29.7,
             34.8,

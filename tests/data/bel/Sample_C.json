@@ -1,5 +1,6 @@
 {
     "meta": {
+        "audit_filename": "Sample_C.DAT",
         "exptl_date": "2018-06-11T00:00:00",
         "exptl_measurement_duration": "19:42:27",
         "adsnt_sample_name": "Sample_C",

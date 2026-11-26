@@ -53,7 +53,7 @@ class TestNist():
         assert meta['adsnt_basis'] == 'mass'
         assert meta['digitization_author'] == 'Test Digitizer'
         assert meta['digitization_date'] == '2020-11-04T00:00:00'
-        assert meta['custom'] == 'Example isotherm for testing the digitizer.'
+        assert meta['_nist_custom'] == 'Example isotherm for testing the digitizer.'
         assert meta['adsorptive_inchikey'] == 'VNWKTOKETHGBQD-UHFFFAOYSA-N'
 
         assert data['pressure'] == [
@@ -81,7 +81,7 @@ class TestNist():
         assert meta['units_composition_type'] == 'mole_fraction'
         assert meta['isotherm_type'] == 'excess'
         assert meta['units_pressure'] == 'MPa'
-        assert meta['category'] == 'exp'
+        assert meta['_nist_category'] == 'exp'
 
         assert data['pressure'] == [1.0, 2.0, 3.0]
         assert data['amount'] == [1.0, 1.6, 2.0]

@@ -31,6 +31,67 @@ def search_key_starts_def_dict(key, def_dict):
     return next(k for k, v in def_dict.items() if any(key.startswith(n) for n in v.get('text', [])))
 
 
+def clean_key_text(text):
+    """Lower-case a raw file label and strip trailing `:`/`;`/`,`/`=` punctuation."""
+    return text.strip().lower().rstrip(':;,=')
+
+
+def search_key_clean_in_def_dict(text, def_dict):
+    """Find a dict key whose declared text matches the cleaned raw label.
+
+    Both sides are cleaned (lower-cased, trailing punctuation removed), so
+    file spellings like `BET surface area:` or `c:` map onto the declared
+    `bet surface area` / `c` entries.
+    """
+    cleaned = clean_key_text(text)
+    return next(
+        k for k, v in def_dict.items()
+        if any(cleaned == clean_key_text(n) for n in v.get('text', []))
+    )
+
+
+def namespace_unknown_keys(meta, known_keys, prefix):
+    """Prefix metadata keys outside the parser's known set with `_{prefix}_`.
+
+    Keys the parser explicitly defines (its `_META_DICT`) or derives itself
+    (the shared parser-internal keys in `PARSER_INTERNAL_KEYS`) pass through
+    unchanged; every other key is namespaced so it stays traceable to its
+    source without clashing with AIF names. Keys already carrying the prefix
+    or a leading underscore are left untouched.
+    """
+    known = set(known_keys) | PARSER_INTERNAL_KEYS
+    for key in list(meta):
+        if key in known or key.startswith('_') or key.startswith(prefix):
+            continue
+        meta[prefix + key] = meta.pop(key)
+
+
+# Keys the parsers derive themselves (units, method, sample identity, basis
+# bookkeeping). They are not file metadata and must never be namespaced.
+PARSER_INTERNAL_KEYS = frozenset({
+    'filetype',
+    'exptl_method',
+    'exptl_instrument',
+    'adsnt_material_name',
+    'units_pressure',
+    'units_temperature',
+    'units_mass',
+    'units_volume',
+    'units_time',
+    'units_sorbed_amount',
+    'units_surface_area',
+    'units_pore_volume',
+    'units_pore_size',
+    'units_molecular_weight',
+    'pressure_saturation_unit',
+    'pressure_mode',
+    'original_pressure_string',
+    'original_loading_string',
+    'sorbed_amount_basis',
+    'adsnt_basis',
+})
+
+
 def _is_none(s: str) -> bool:
     """Check if a value is a text None."""
     if not s:

@@ -9,7 +9,7 @@
         "instrument_sample_number": 1,
         "adsnt_sample_name": "MIL-101Cr",
         "adsnt_info": null,
-        "material_mass_initial": 4.3045,
+        "adsnt_sample_mass_before_degas": 4.3045,
         "exptl_date": "2021-02-03T16:00:55+01:00",
         "exptl_operator": "User",
         "exptl_data_save_interval": 1,

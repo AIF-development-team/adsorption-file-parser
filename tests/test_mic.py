@@ -107,7 +107,7 @@ class TestMicromeritics():
             time_count, pressure_count = mismatched_reports[path.name]
             with pytest.raises(
                 afp.ParsingError,
-                match=f"Column 'time_total' has {time_count} values but pressure has {pressure_count}",
+                match=f"Column 'time_elapsed' has {time_count} values but pressure has {pressure_count}",
             ):
                 afp.read(path=path, manufacturer='mic', fmt='xl')
             return

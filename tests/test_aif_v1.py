@@ -66,6 +66,17 @@ def test_make_aif_writes_dictionary_fields_and_typed_values(tmp_path, filetype, 
     assert cif.as_string(block.find_value('_exptl_method')) == method
     assert cif.as_string(block.find_value('_adsnt_material_name')) == 'sample "A"'
     assert cif.as_string(block.find_value('_adsnt_sample_name')) == 'sample "A"'
+    if filetype in ('generic', 'nist', 'aif'):
+        assert block.find_value('_audit_creation_method') is None
+        assert block.find_value('_audit_creation_software') is None
+    else:
+        assert cif.as_string(block.find_value('_audit_creation_method')) == (
+            'parsed from source file'
+        )
+        assert cif.as_string(block.find_value('_audit_creation_software')).startswith(
+            'adsorption-file-parser '
+        )
+    assert cif.as_string(block.find_value('_audit_creation_date'))
     assert cif.as_string(block.find_value('_adsorptive_name')) == 'carbon dioxide'
     assert cif.as_string(block.find_value('_units_sorbed_amount')) == 'mmol/g'
     assert cif.as_number(block.find_value('_exptl_temperature')) == 0.0
@@ -600,6 +611,7 @@ def test_metadata_rejects_conflicts_and_unknown_units(tmp_path, extra, message):
 def test_make_aif_writes_scalars_in_group_order(tmp_path):
     """Scalars are emitted grouped by tag namespace, with the mixture loop in place."""
     meta = {
+        'filetype': 'generic',
         'digitization_software': 'afp',
         'citation_doi': '10.1234/foo',
         'exptl_temperature': 77.0,

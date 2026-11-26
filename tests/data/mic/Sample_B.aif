@@ -1,13 +1,16 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_creation_date              '2020-01-01T00:00:00+00:00'
+_audit_creation_method            'parsed from source file'
+_audit_creation_software          'adsorption-file-parser 0.3.1.dev10+dirty'
 
 _exptl_date                       '2017-06-13T07:56:30'
 _exptl_date_finished              '2017-06-13T11:32:24'
-_exptl_date_report                '2017-06-13T11:32:24'
 _exptl_instrument                 'TriStar II 3020 3.02'
 _exptl_method                     'volumetric'
 _exptl_temperature                77.3
 
+_adsnt_info                       'Sample that was stopped during collection.'
 _adsnt_material_name              'Sample B'
 _adsnt_sample_mass                0.288
 _adsnt_sample_name                'Sample B'
@@ -19,11 +22,10 @@ _units_pressure                   'mmHg'
 _units_sorbed_amount              'cm³/g STP'
 _units_temperature                'K'
 
+_analysis_report_date             '2017-06-13T11:32:24'
+
 _instrument_details               'Serial # 1306  Unit 2  Port 2'
-
-_comment                          'Sample that was stopped during collection.'
-
-_errors
+_instrument_errors
 ;["BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", "1023-  Preparations failed in primary data.", "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", "1023-  Preparations failed in primary data.", "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", "1023-  Preparations failed in primary data."]
 ;
 
@@ -32,4 +34,5 @@ _adsorp_index
 _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
-1.0 0.26594552397727966 745.736328125 28.33484691613959
+_adsorp_time_elapsed
+1.0 0.26594552397727966 745.736328125 28.33484691613959 99.0

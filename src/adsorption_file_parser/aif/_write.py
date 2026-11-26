@@ -1,5 +1,6 @@
 """AIF 1.0.0 writer."""
 
+import datetime
 import json
 import math
 import os
@@ -8,16 +9,37 @@ from collections.abc import Mapping
 
 from gemmi import cif  # pylint: disable=no-name-in-module
 
+import adsorption_file_parser
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
-from adsorption_file_parser.aif._schema import AIF_VERSION, _SCHEMA_REGISTRY, _VALID_METHODS
+from adsorption_file_parser.aif._schema import AIF_VERSION
+from adsorption_file_parser.aif._schema import _SCHEMA_REGISTRY
+from adsorption_file_parser.aif._schema import _VALID_METHODS
 from adsorption_file_parser.utils.common_utils import parse_finite_number
 from adsorption_file_parser.utils.unit_parsing import temperature_scale
 from adsorption_file_parser.utils.unit_parsing import time_scale
 
+afp_version = adsorption_file_parser.__version__
+
 # The writer targets the v1.0 schema; its derived write table maps parser
 # metadata keys onto AIF 1.0.0 tags.
 _METADATA_WRITE = _SCHEMA_REGISTRY['v1.0']['metadata_write']
+
+# Loop columns carrying text values (e.g. timestamps) instead of numbers.
+_LOOP_TEXT_COLUMNS = _SCHEMA_REGISTRY['v1.0']['loop_text']
+
+# Data columns the writer handles explicitly; all others pass through as
+# extra loop columns.
+_KNOWN_DATA_COLUMNS = frozenset({
+    'pressure',
+    'pressure_relative',
+    'pressure_saturation',
+    'amount',
+    'loading',
+    'branch',
+    'time_elapsed',
+    'date_step',
+})
 
 # Numeric fields must be written as unquoted CIF numbers: every scalar tag
 # the schema declares as float. Data-loop columns are numeric by construction
@@ -175,6 +197,19 @@ def _extract_columns(meta, data):
     }
     branch = _as_values(data, 'branch')
 
+    # Cumulative time and per-step timestamps are transmitted as extra loop
+    # columns when present.
+    time_elapsed = _as_values(data, 'time_elapsed')
+    date_step = _as_values(data, 'date_step')
+
+    # Any remaining aligned column is passed through as an extra loop column.
+    extra_columns = {
+        key: _as_values(data, key)
+        for key in data
+        if isinstance(key, str) and key not in _KNOWN_DATA_COLUMNS
+        and key not in component_columns
+    }
+
     if loading is None and not component_columns:
         raise ParsingError(
             "Isotherm data must contain an 'amount' column or per-component "
@@ -207,6 +242,9 @@ def _extract_columns(meta, data):
         'loading': loading,
         'component_columns': component_columns,
         'branch': branch,
+        'time_elapsed': time_elapsed,
+        'date_step': date_step,
+        'extra_columns': extra_columns,
         'point_count': point_count,
     }
 
@@ -229,6 +267,17 @@ def _validate_column_lengths(columns):
         raise ParsingError(
             "Branch and isotherm columns must have equal lengths."
         )
+    for key in ('time_elapsed', 'date_step'):
+        values = columns[key]
+        if values is not None and len(values) != point_count:
+            raise ParsingError(
+                f"Pressure and '{key}' columns must have equal lengths."
+            )
+    for key, values in columns['extra_columns'].items():
+        if len(values) != point_count:
+            raise ParsingError(
+                f"Pressure and '{key}' columns must have equal lengths."
+            )
     saturation_pressure = columns['saturation_pressure']
     if saturation_pressure is not None:
         if columns['pressure'] is None and len(
@@ -297,6 +346,13 @@ def _filter_complete_points(columns):
         }
         if branch is not None:
             branch = [branch[index] for index in complete_points]
+        for key in ('time_elapsed', 'date_step'):
+            if columns[key] is not None:
+                columns[key] = [columns[key][index] for index in complete_points]
+        columns['extra_columns'] = {
+            key: [values[index] for index in complete_points]
+            for key, values in columns['extra_columns'].items()
+        }
 
     if loading is None and not component_columns:
         raise ParsingError(
@@ -408,6 +464,13 @@ def _split_columns(columns, turnp):
     if saturation_pressure is not None:
         adsorption['pressure_saturation'] = saturation_pressure[:turnp]
         desorption['pressure_saturation'] = saturation_pressure[turnp:]
+    for key in ('time_elapsed', 'date_step'):
+        if columns[key] is not None:
+            adsorption[key] = columns[key][:turnp]
+            desorption[key] = columns[key][turnp:]
+    for key, values in columns['extra_columns'].items():
+        adsorption[key] = values[:turnp]
+        desorption[key] = values[turnp:]
     return adsorption, desorption
 
 
@@ -429,9 +492,20 @@ def _write_data_loop(block, prefix, data):
         f'_{prefix}_', [write_columns.get(key, key) for key in ordered]
     )
     loop.set_all_values([[
+        _quote_text(value)
+        if key in _LOOP_TEXT_COLUMNS or _is_text_column(data[key]) else
         repr(_numeric_value(value, f'_{prefix}_{write_columns.get(key, key)}'))
         for value in data[key]
     ] for key in ordered])
+
+
+def _is_text_column(values):
+    """Return whether an extra loop column holds non-numeric (text) values."""
+    return any(
+        value is not None and not isinstance(value, (int, float))
+        and not _is_missing_numeric(value)
+        for value in values
+    )
 
 
 def _normalize_adsorptive_components(components):
@@ -574,15 +648,39 @@ def _normalize_temperature_time(meta):
 def _normalize_metadata(meta):
     """Normalize parser metadata into AIF 1.0.0 data names without writing."""
     meta = dict(meta)
+    filetype = meta.pop('filetype', None)
     # ensure these are dropped and not written to the AIF.
-    meta.pop('filetype', None)
     meta.pop('_audit_aif_version', None)
+    _stamp_audit(meta, filetype)
     mixture = _normalize_adsorptive(meta)
     _normalize_method(meta)
     _normalize_sample_identity(meta)
     _normalize_temperature_time(meta)
     _check_requirements(meta, mixture)
     return meta, mixture
+
+
+def _stamp_audit(meta, filetype):
+    """Stamp audit fields describing how this AIF was created.
+
+    Caller-supplied audit values are preserved; only missing fields are
+    filled in. The creation date is stamped for every filetype, while the
+    method/software describe the parser conversion itself.
+    """
+    if not meta.get('audit_creation_date'):
+        stamp = os.environ.get('AFP_AUDIT_CREATION_DATE')
+        if not stamp:
+            stamp = datetime.datetime.now(
+                datetime.timezone.utc
+            ).strftime('%Y-%m-%dT%H:%M:%S%z')[:22] + ':00'
+        meta['audit_creation_date'] = stamp
+    if filetype in ('aif', 'nist', 'generic'):
+        return
+    meta.setdefault('audit_creation_method', 'parsed from source file')
+    meta.setdefault(
+        'audit_creation_software',
+        f'adsorption-file-parser {afp_version}'
+    )
 
 
 def _normalize_adsorptive(meta):

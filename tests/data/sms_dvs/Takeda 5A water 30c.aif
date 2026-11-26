@@ -1,5 +1,8 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_creation_date              '2020-01-01T00:00:00+00:00'
+_audit_creation_method            'parsed from source file'
+_audit_creation_software          'adsorption-file-parser 0.3.1.dev10+dirty'
 
 _exptl_data_save_interval         '1'
 _exptl_date                       '2020-08-10T16:00:48+01:00'
@@ -9,6 +12,7 @@ _exptl_temperature                30.0
 
 _adsnt_material_name              'Takeda 5A'
 _adsnt_sample_mass                28.2279
+_adsnt_sample_mass_before_degas   '34.2528'
 _adsnt_sample_name                'Takeda 5A'
 
 _adsorptive_name                  'Water 30C'
@@ -26,8 +30,6 @@ _instrument_method_modified       'NO'
 _instrument_method_name           'Takeda 30c'
 _instrument_sample_number         '1'
 _instrument_sequence_name         'N/A'
-
-_material_mass_initial            '34.2528'
 
 loop_
 _adsorp_index

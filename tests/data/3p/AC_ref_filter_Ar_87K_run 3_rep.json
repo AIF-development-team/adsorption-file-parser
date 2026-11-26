@@ -1,6 +1,5 @@
 {
     "meta": {
-        "project": "CO2 Ads MOF",
         "adsnt_sample_name": "HM-172_25%_CO2-195K",
         "adsorptive_name": "N2",
         "adsnt_sample_mass": "0.1747(g)",
@@ -23,6 +22,10 @@
         "exptl_instrument": "3P",
         "adsnt_material_name": "HM-172_25%_CO2-195K",
         "exptl_method": "volumetric",
+        "units_surface_area": "m2/g",
+        "units_pore_volume": "cm3/g",
+        "units_pore_size": "nm",
+        "_3p_project": "CO2 Ads MOF",
         "filetype": "3p"
     },
     "data": {
@@ -147,7 +150,7 @@
             1,
             1
         ],
-        "measurement": [
+        "index": [
             1,
             2,
             3,
@@ -752,7 +755,7 @@
             101.3,
             101.3
         ],
-        "time_point": [
+        "date_step": [
             "14:05:12",
             "14:39:22",
             "15:13:32",

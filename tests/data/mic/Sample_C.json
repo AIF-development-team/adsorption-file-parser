@@ -7,7 +7,7 @@
         "exptl_date_finished": null,
         "exptl_temperature": 77.3,
         "units_temperature": "K",
-        "exptl_date_report": "2021-04-15T15:06:14",
+        "analysis_report_date": "2021-04-15T15:06:14",
         "adsnt_sample_mass": 1.0,
         "units_mass": "g",
         "sorbed_amount_basis": "molar",

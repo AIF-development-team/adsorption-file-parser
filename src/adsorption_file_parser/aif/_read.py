@@ -95,6 +95,7 @@ def _read_data_loop(block, loop, prefix, branch, schema):
         _read_loop_column(tag.lower()[len(prefix):], schema)
         for tag in loop.tags
     ]
+    text_columns = schema['loop_text']
 
     missing = [
         f"{prefix}{suffix}" for column, suffix in (('pressure', 'pressure'),
@@ -119,8 +120,10 @@ def _read_data_loop(block, loop, prefix, branch, schema):
     for row in rows:
         for column, value in zip(columns, row):
             data[column].append(
-                _numeric(value, f'{prefix}{column} value')
-                if value is not None else None
+                value
+                if column in text_columns else
+                (_numeric(value, f'{prefix}{column} value')
+                 if value is not None else None)
             )
 
     # v1.0 onwards: points are ordered by the index column

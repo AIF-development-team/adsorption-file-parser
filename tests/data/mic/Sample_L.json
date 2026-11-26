@@ -7,7 +7,7 @@
         "exptl_date_finished": "2021-12-17T08:54:19",
         "exptl_temperature": -195.85,
         "units_temperature": "\u00b0C",
-        "exptl_date_report": "2021-12-21T02:31:47",
+        "analysis_report_date": "2021-12-21T02:31:47",
         "adsnt_sample_mass": 0.0832,
         "units_mass": "g",
         "pressure_mode": "absolute",
@@ -17,8 +17,8 @@
         "units_sorbed_amount": "cm3(STP)",
         "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
-        "comment": "Comments:",
-        "errors": [
+        "adsnt_info": "Comments:",
+        "instrument_errors": [
             "Analysis temperature was adjusted by as much as -272.943 \u00b0C to find usable compressibility factors.\n"
         ],
         "exptl_instrument": "3Flex 5.02",
@@ -436,7 +436,7 @@
             366.73480447560274,
             366.8051158680364
         ],
-        "time_total": [
+        "time_elapsed": [
             318,
             333,
             347,

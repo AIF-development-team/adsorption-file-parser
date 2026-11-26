@@ -7,10 +7,10 @@
         "exptl_date_finished": "2012-06-09T07:04:32",
         "exptl_temperature": 298.15,
         "units_temperature": "K",
-        "exptl_date_report": "2023-02-02T17:49:45",
+        "analysis_report_date": "2023-02-02T17:49:45",
         "adsnt_sample_mass": 0.0269,
         "units_mass": "g",
-        "comment": "9 mm tube with filler rod, no isothermal jacket. Water bath at room temperature.",
+        "adsnt_info": "9 mm tube with filler rod, no isothermal jacket. Water bath at room temperature.",
         "pressure_mode": "absolute",
         "units_pressure": "torr",
         "original_pressure_string": "mmHg",
@@ -226,7 +226,7 @@
             66.53296399240585,
             57.518446837781184
         ],
-        "time_total": [
+        "time_elapsed": [
             343,
             359,
             379,

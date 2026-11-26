@@ -7,7 +7,7 @@
         "exptl_date_finished": "2019-06-18T16:36:00",
         "exptl_temperature": 77.5,
         "units_temperature": "K",
-        "exptl_date_report": "2019-06-09T10:57:41",
+        "analysis_report_date": "2019-06-09T10:57:41",
         "adsnt_sample_mass": 0.9813,
         "units_mass": "g",
         "pressure_mode": "absolute",
@@ -17,8 +17,8 @@
         "units_sorbed_amount": "cm3(STP)",
         "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
-        "comment": "Comments:",
-        "errors": [
+        "adsnt_info": "Comments:",
+        "instrument_errors": [
             "At least two points must be selected for this calculation."
         ],
         "exptl_instrument": "3Flex 5.00",
@@ -178,7 +178,7 @@
             0.032487990854020155,
             0.023437838705852712
         ],
-        "time_total": [
+        "time_elapsed": [
             126,
             129,
             132,

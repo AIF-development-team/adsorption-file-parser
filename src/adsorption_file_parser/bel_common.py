@@ -7,71 +7,57 @@ import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import unit_parsing
 
+# Ordered by AIF tag group: audit, exptl, adsnt, adsorptive, analysis,
+# instrument, units, then parser-internal keys.
 _META_DICT = {
-    'adsnt_sample_name': {
-        'text': ('comment1', 'コメント１'),
+    # audit
+    'audit_filename': {
+        'text': ['ファイル名', 'file name', 'file_name'],
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'adsorptive_name': {
-        'text': ('adsorptive', '吸着質名称'),
+    # exptl
+    'exptl_operator': {
+        'text': ('comment2', 'コメント２', 'コメント２：'),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'exptl_date': {
+        'text': ('date of measurement', '測定日', '測定開始日', '測定開始日：'),
+        'type': 'datetime',
+        'xl_ref': (0, 2),
+    },
+    'exptl_instrument': {
+        'text': [],
         'type': 'string',
         'xl_ref': (0, 2),
     },
     'exptl_temperature': {
         'text': (
             'adsorption temperature',
-            'adsorption temperature',
             'meas. temp.',
             '吸着温度',
+            '吸着温度／Ｋ：',
         ),
         'type': 'numeric',
         'unit': 'units_temperature',
         'xl_ref': (0, 2),
     },
-    'exptl_operator': {
-        'text': ('comment2', 'コメント２'),
+    'exptl_method': {
+        'text': [],
         'type': 'string',
-        'xl_ref': (0, 2),
-    },
-    'exptl_date': {
-        'text': ('date of measurement', '測定日', '測定開始日'),
-        'type': 'datetime',
-        'xl_ref': (0, 2),
-    },
-    'adsnt_sample_mass': {
-        'text': ('sample weight', 'サンプル質量', '試料重量'),
-        'unit': 'units_mass',
-        'type': 'numeric',
         'xl_ref': (0, 2),
     },
     'exptl_measurement_duration': {
-        'text': ('time of measurement', '測定時間'),
+        'text': ('time of measurement', '測定時間', '測定時間：'),
         'type': 'timedelta',
         'xl_ref': (0, 2),
     },
-    'instrument_serialnumber': {
-        'text': ('serial number', 's/n', 'instrument', 'シリアルナンバー', '装置ｓ／ｎ'),
-        'type': 'string',
-        'xl_ref': (0, 2),
-    },
-    'instrument_errors': {
-        'text': ('primary data', ),
-        'type': 'error',
-        'xl_ref': (0, 2),
-    },
-    'instrument_comment3': {
-        'text': ('comment3', 'コメント３'),
-        'type': 'string',
-        'xl_ref': (0, 2),
-    },
-    'instrument_comment4': {
-        'text': ('comment4', 'コメント４'),
-        'type': 'string',
-        'xl_ref': (0, 2),
-    },
     'exptl_volume_sample_cell': {
-        'text': ('vs/', 'standard volume', '基準容積', '装置本体基準容積'),
+        'text': (
+            'vs/', 'standard volume', '基準容積', '装置本体基準容積',
+            '基準容積／ml：',
+        ),
         'type': 'numeric',
         'unit': 'units_volume',
         'xl_ref': (0, 2),
@@ -89,18 +75,95 @@ _META_DICT = {
         'xl_ref': (0, 2),
     },
     'exptl_volume_void_average': {
-        'text': ('average dead volume', '死容積平均'),
+        'text': ('average dead volume', '死容積平均', '死容積平均：'),
         'type': 'numeric',
+        'unit': 'units_volume',
         'xl_ref': (0, 2),
     },
     'exptl_volume_void_slope': {
-        'text': ('slope of dead volume', '死容積傾き'),
+        'text': ('slope of dead volume', '死容積傾き', '死容積傾き：'),
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
     'exptl_volume_void_intercept': {
-        'text': ('intercept of dead volume', '死容積切片'),
+        'text': ('intercept of dead volume', '死容積切片', '死容積切片：'),
         'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    'exptl_equilibration_time': {
+        'text': ('equilibrium time', '平衡時間', '平衡時間／sec：'),
+        'type': 'numeric',
+        'unit': 'units_time',
+        'xl_ref': (0, 2),
+    },
+    'exptl_file_name_of_wall_adsorption': {
+        'text': ['壁面吸着補正ファイル名'],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'exptl_wall_adsorption_correction_value1': {
+        'text': ['壁面吸着補正値１'],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'exptl_wall_adsorption_correction_value2': {
+        'text': ['壁面吸着補正値２'],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'exptl_number_of_adsorp_points': {
+        'text': ['吸着データ数'],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'exptl_number_of_desorp_points': {
+        'text': ['脱着データ数'],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    # adsnt
+    'adsnt_material_name': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'adsnt_sample_name': {
+        'text': ('comment1', 'コメント１', 'コメント１：'),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'adsnt_sample_mass': {
+        'text': (
+            'sample weight', 'サンプル質量', '試料重量', '試料重量／g：',
+        ),
+        'unit': 'units_mass',
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    'adsnt_molar_mass': {
+        'text': (
+            'sample molecular weight', '試料分子量', '試料分子量：',
+            'molecular weight of adsorbent:',
+        ),
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    'adsnt_basis': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    # adsorptive
+    'adsorptive_name': {
+        'text': ('adsorptive', '吸着質名称', '吸着質名称：'),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'adsorptive_molecular_weight': {
+        'text': [
+            '吸着分子量', '吸着分子量：', 'molecular weight of adsorbate:',
+        ],
+        'type': 'string',
         'xl_ref': (0, 2),
     },
     'adsorptive_cross_sectional_area': {
@@ -110,6 +173,7 @@ _META_DICT = {
             'adsorptive cross-sectional area',
             'adsorptive surface area',
             '吸着断面積',
+            '吸着断面積／nm2：',
         ),
         'type': 'string',
         'xl_ref': (0, 2),
@@ -120,36 +184,95 @@ _META_DICT = {
         'unit': 'pressure_saturation_unit',
         'xl_ref': (0, 2),
     },
+    # analysis
     'analysis_bet_area': {
-        'text': ('as/', 'sample surface area',),
+        'text': ('as/', 'sample surface area', '試料比表面積／m2 g-1：'),
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
+    # instrument
+    'instrument_serialnumber': {
+        'text': (
+            'serial number', 's/n', 'instrument', 'シリアルナンバー',
+            '装置ｓ／ｎ', '装置Ｓ／Ｎ：',
+        ),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'instrument_errors': {
+        'text': ('primary data', ),
+        'type': 'error',
+        'xl_ref': (0, 2),
+    },
+    'instrument_comment3': {
+        'text': ('comment3', 'コメント３', 'コメント３：'),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'instrument_comment4': {
+        'text': ('comment4', 'コメント４', 'コメント４：'),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
     'instrument_software_version': {
-        'text': ('software version', ),
+        'text': ('software version', 'バージョン'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
     'instrument_temperature_manifold': {
-        'text': ('apparatus temperature', ),
+        'text': ('apparatus temperature', '空気恒温槽温度'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'adsnt_molecular_weight': {
-        'text': ('sample molecular weight', ),
-        'type': 'numeric',
+    'instrument_measurement_mode': {
+        'text': ['測定モード', '測定モード：'],
+        'type': 'string',
         'xl_ref': (0, 2),
     },
-    'exptl_equilibration_time': {
-        'text': ('equilibrium time', '平衡時間'),
-        'type': 'numeric',
-        'unit': 'units_time',
+    # units
+    'units_mass': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'units_volume': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'units_sorbed_amount': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'pressure_saturation_unit': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    # parser-internal
+    'original_pressure_string': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'original_loading_string': {
+        'text': [],
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'sorbed_amount_basis': {
+        'text': [],
+        'type': 'string',
         'xl_ref': (0, 2),
     },
 }
 
 
 _DATA_DICT = {
+    'branch': {
+        'text': (),
+    },
     'dose': {
         'text': ('no', ),
     },
@@ -210,6 +333,8 @@ def _normalise_bel_meta(meta):
             except ValueError:
                 return
             meta[key] = number
+    # Manufacturer-specific keys are namespaced at parse time
+    util.namespace_unknown_keys(meta, _META_DICT, '_bel_')
 
 
 def _parse_header(header_split):
