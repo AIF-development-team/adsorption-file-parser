@@ -14,7 +14,7 @@
         "exptl_operator": "User",
         "exptl_data_save_interval": 2,
         "adsorptive_name": "Water 30C",
-        "_adsorptive_pressure_saturation": 31.8,
+        "adsorptive_pressure_saturation": 31.8,
         "instrument_material_mass_determination": "Mass at end of first 0.0 P/Po stage",
         "adsnt_sample_mass": 31.7852,
         "instrument_imported_by_dll": "S2 (v1.1.0.0)",
@@ -22,11 +22,12 @@
         "units_temperature": "\u00b0C",
         "pressure_mode": "relative%",
         "units_pressure": null,
-        "loading_basis": "percent",
+        "sorbed_amount_basis": "percent",
         "units_sorbed_amount": null,
         "units_mass": "mg",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "adsnt_material_name": "13X",
+        "exptl_method": "gravimetric",
         "filetype": "smsdvs"
     },
     "data": {

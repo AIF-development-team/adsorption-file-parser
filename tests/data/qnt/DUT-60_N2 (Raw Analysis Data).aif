@@ -1,8 +1,12 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_filename                   'ih_DUT-60_183b.qps'
 
+_exptl_cell_type                  '9mm w/o rod'
 _exptl_date                       '2016-10-07T00:00:00'
+_exptl_extended_info              'Available'
 _exptl_instrument                 'Autosorb iQ Station 1'
+_exptl_measurement_duration       '19:41 hr:min'
 _exptl_method                     'volumetric'
 _exptl_operator                   'QC'
 _exptl_temperature                77.35
@@ -21,16 +25,16 @@ _units_sorbed_amount              'cc'
 _units_temperature                'K'
 _units_time                       'hrs'
 
-_qnt_adsorbate_non_ideality       '6.58e-05 1/Torr'
-_qnt_comment                      'ih_DUT-60_183b'
-_qnt_exptl_cell_type              '9mm w/o rod'
-_qnt_exptl_extended_info          'Available'
-_qnt_exptl_measurement_duration   '19:41 hr:min'
-_qnt_filename                     'ih_DUT-60_183b.qps'
-_qnt_measurement_time_unit        'min'
-_qnt_outgas_time_note             'Final'
-_qnt_report_date                  '2020/05/06'
-_qnt_report_operator              'ir'
+_adsorbate_non_ideality           '6.58e-05 1/Torr'
+
+_comment                          'ih_DUT-60_183b'
+
+_measurement_time_unit            'min'
+
+_outgas_time_note                 'Final'
+
+_report_date                      '2020/05/06'
+_report_operator                  'ir'
 
 loop_
 _adsorp_index

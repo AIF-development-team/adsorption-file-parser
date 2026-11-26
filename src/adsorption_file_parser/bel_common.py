@@ -45,86 +45,102 @@ _META_DICT = {
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
-    '_exptl_measurement_duration': {
+    'exptl_measurement_duration': {
         'text': ('time of measurement', '測定時間'),
         'type': 'timedelta',
         'xl_ref': (0, 2),
     },
-    '_instrument_serialnumber': {
+    'instrument_serialnumber': {
         'text': ('serial number', 's/n', 'instrument', 'シリアルナンバー', '装置ｓ／ｎ'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    '_instrument_errors': {
+    'instrument_errors': {
         'text': ('primary data', ),
         'type': 'error',
         'xl_ref': (0, 2),
     },
-    '_instrument_comment3': {
+    'instrument_comment3': {
         'text': ('comment3', 'コメント３'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    '_instrument_comment4': {
+    'instrument_comment4': {
         'text': ('comment4', 'コメント４'),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    '_exptl_volume_sample_cell': {
+    'exptl_volume_sample_cell': {
         'text': ('vs/', 'standard volume', '基準容積', '装置本体基準容積'),
         'type': 'numeric',
         'unit': 'units_volume',
         'xl_ref': (0, 2),
     },
-    '_exptl_volume_void': {
+    'exptl_volume_void': {
         'text': ('dead volume', 'サンプル部死容積'),
         'type': 'numeric',
         'unit': 'units_volume',
         'xl_ref': (0, 2),
     },
-    '_exptl_volume_void_initial': {
+    'exptl_volume_void_initial': {
         'text': ('initial dead volume', '初期死容積'),
         'type': 'numeric',
         'unit': 'units_volume',
         'xl_ref': (0, 2),
     },
-    '_exptl_volume_void_average': {
+    'exptl_volume_void_average': {
         'text': ('average dead volume', '死容積平均'),
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
-    '_exptl_volume_void_slope': {
+    'exptl_volume_void_slope': {
         'text': ('slope of dead volume', '死容積傾き'),
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
-    '_exptl_volume_void_intercept': {
+    'exptl_volume_void_intercept': {
         'text': ('intercept of dead volume', '死容積切片'),
         'type': 'numeric',
         'xl_ref': (0, 2),
     },
-    '_adsorptive_cross_sectional_area': {
+    'adsorptive_cross_sectional_area': {
         'text': (
             'molecular cross-sectional area',
             'adsorptive cross section area',
             'adsorptive cross-sectional area',
+            'adsorptive surface area',
             '吸着断面積',
         ),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    '_adsorptive_pressure_saturation': {
+    'adsorptive_pressure_saturation': {
         'text': ('saturated vapor pressure', '飽和蒸気圧'),
         'type': 'numeric',
         'unit': 'pressure_saturation_unit',
         'xl_ref': (0, 2),
     },
-    '_analysis_surface_area': {
-        'text': ('as/', ),
+    'analysis_bet_area': {
+        'text': ('as/', 'sample surface area',),
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    'instrument_software_version': {
+        'text': ('software version', ),
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    '_exptl_equilibration_time': {
+    'instrument_temperature_manifold': {
+        'text': ('apparatus temperature', ),
+        'type': 'string',
+        'xl_ref': (0, 2),
+    },
+    'adsnt_molecular_weight': {
+        'text': ('sample molecular weight', ),
+        'type': 'numeric',
+        'xl_ref': (0, 2),
+    },
+    'exptl_equilibration_time': {
         'text': ('equilibrium time', '平衡時間'),
         'type': 'numeric',
         'unit': 'units_time',
@@ -132,17 +148,6 @@ _META_DICT = {
     },
 }
 
-
-def _assign_unit(meta, unit_key, unit):
-    """Assign a shared unit, warning instead of clobbering an existing value."""
-    existing = meta.get(unit_key)
-    if existing is not None and str(existing).casefold() != str(unit).casefold():
-        logger.warning(
-            "Conflicting units for '%s': keeping '%s' and ignoring '%s'.",
-            unit_key, existing, unit,
-        )
-        return
-    meta[unit_key] = unit
 
 _DATA_DICT = {
     'dose': {
@@ -170,6 +175,41 @@ _DATA_DICT = {
         'text': ('v/', 'va/', 'n/', 'na/'),
     },
 }
+
+
+def _assign_unit(meta, unit_key, unit):
+    """Assign a shared unit, warning instead of clobbering an existing value."""
+    existing = meta.get(unit_key)
+    if existing is not None and str(existing).casefold() != str(unit).casefold():
+        logger.warning(
+            "Conflicting units for '%s': keeping '%s' and ignoring '%s'.",
+            unit_key, existing, unit,
+        )
+        return
+    meta[unit_key] = unit
+
+
+# Unknown-key metadata whose raw file spellings map to canonical keys.
+# These rows carry their unit inside the value, so they are captured through
+# the unknown-key path (which appends the unit) and aliased at capture time.
+_BEL_PROCESS_UNITS = {
+    'instrument_temperature_manifold',
+    'adsorptive_cross_sectional_area',
+    'analysis_bet_area',
+}
+
+
+def _normalise_bel_meta(meta):
+    """Normalise unit-bearing BEL metadata values after parsing."""
+    for key in _BEL_PROCESS_UNITS:
+        if key in meta:
+            value = meta[key]
+            try:
+                number_text, _, unit = str(value).partition(' ')
+                number = float(number_text.replace(',', '.'))
+            except ValueError:
+                return
+            meta[key] = number
 
 
 def _parse_header(header_split):
@@ -217,5 +257,5 @@ def _check(meta, data, path):
         empties = (k for k, v in data.items() if not v)
         for empty in empties:
             logger.info(f'No data collected for {empty} in file {path}.')
-    if '_instrument_errors' in meta:
-        logger.warning('\n'.join(meta['_instrument_errors']))
+    if 'instrument_errors' in meta:
+        logger.warning('\n'.join(meta['instrument_errors']))

@@ -11,13 +11,15 @@ _exptl_volume_sample_cell         24.847
 _exptl_volume_void                15.669
 
 _adsnt_material_name              'BF-010-DUT-13-CH4-190K-run1.DAT'
+_adsnt_molecular_weight           '0.0'
 _adsnt_sample_mass                0.0289
 _adsnt_sample_name                'BF-010-DUT-13-CH4-190K-run1.DAT'
 
-_adsorptive_cross_sectional_area  '0.0000'
+_adsorptive_cross_sectional_area  '0.0'
 _adsorptive_molecular_weight      0.0
 _adsorptive_name                  'CH4'
 _adsorptive_pressure_saturation   4518.6
+_adsorptive_surface_area          '0.0000 nm^2'
 
 _units_mass                       'g'
 _units_pressure                   'kPa'
@@ -26,18 +28,19 @@ _units_temperature                'K'
 _units_time                       'SEC'
 _units_volume                     'cm^3'
 
-_bel_adsorptive_surface_area      '0.0000 nm^2'
-_bel_apparatus_temperature        '25.000 C'
-_bel_file_name                    'BF-010-DUT-13-CH4-190K-run1.DAT'
-_bel_number_of_adsorption_data_point__u003A_ '46'
-_bel_number_of_desorption_data_point__u003A_ '43'
-_bel_sample_molecular_weight      '0.0000'
-_bel_sample_surface_area          '0.0000 m^2 g^-1'
-_bel_software_version             '1.4.7a-Bessy'
-_bel_wall_adsorption_correction_value1 '0'
-_bel_wall_adsorption_correction_value2 '0'
+_analysis_bet_area                0.0
 
 _instrument_serialnumber          'HP-102'
+_instrument_software_version      '1.4.7a-Bessy'
+_instrument_temperature_manifold  '25.0'
+
+_file_name                        'BF-010-DUT-13-CH4-190K-run1.DAT'
+
+_number_of_adsorption_data_point__u003A_ '46'
+_number_of_desorption_data_point__u003A_ '43'
+
+_wall_adsorption_correction_value1 '0'
+_wall_adsorption_correction_value2 '0'
 
 loop_
 _adsorp_index

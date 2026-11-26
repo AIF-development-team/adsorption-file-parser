@@ -15,7 +15,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0184
 _adsnt_sample_name                'RGE-343_DUT-32-7d'
 
-_adsorptive_cross_sectional_area  '0.1620'
+_adsorptive_cross_sectional_area  '0.162'
 _adsorptive_name                  'N2'
 _adsorptive_pressure_saturation   101.33
 
@@ -26,12 +26,13 @@ _units_temperature                'K'
 _units_time                       'SEC'
 _units_volume                     'cm^3'
 
-_bel_apparatus_temperature        '0.0000 C'
-_bel_file_name                    'RGE-343-DUT32-7dCO2_Nitrogen.DAT'
-_bel_number_of_adsorption_data_point__u003A_ '293'
-_bel_number_of_desorption_data_point__u003A_ '4'
-
 _instrument_serialnumber          '00218'
+_instrument_temperature_manifold  '0.0'
+
+_file_name                        'RGE-343-DUT32-7dCO2_Nitrogen.DAT'
+
+_number_of_adsorption_data_point__u003A_ '293'
+_number_of_desorption_data_point__u003A_ '4'
 
 loop_
 _adsorp_index

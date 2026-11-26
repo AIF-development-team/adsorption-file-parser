@@ -2,6 +2,8 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 
 _exptl_date                       '2017-06-13T07:56:30'
+_exptl_date_finished              '2017-06-13T11:32:24'
+_exptl_date_report                '2017-06-13T11:32:24'
 _exptl_instrument                 'TriStar II 3020 3.02'
 _exptl_method                     'volumetric'
 _exptl_temperature                77.3
@@ -17,13 +19,13 @@ _units_pressure                   'mmHg'
 _units_sorbed_amount              'cm³/g STP'
 _units_temperature                'K'
 
-_mic_comment                      'Sample that was stopped during collection.'
-_mic_errors
-;["BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", '1023-  Preparations failed in primary data.', "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", '1023-  Preparations failed in primary data.', "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", '1023-  Preparations failed in primary data.']
+_instrument_details               'Serial # 1306  Unit 2  Port 2'
+
+_comment                          'Sample that was stopped during collection.'
+
+_errors
+;["BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", "1023-  Preparations failed in primary data.", "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", "1023-  Preparations failed in primary data.", "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit", "1023-  Preparations failed in primary data."]
 ;
-_mic_exptl_date_finished          '2017-06-13T11:32:24'
-_mic_exptl_date_report            '2017-06-13T11:32:24'
-_mic_instrument_details           'Serial # 1306  Unit 2  Port 2'
 
 loop_
 _adsorp_index

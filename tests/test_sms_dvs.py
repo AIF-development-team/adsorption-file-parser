@@ -34,7 +34,7 @@ class TestSMS_DVS():
         if (
             meta.get('pressure_mode') in ('relative', 'relative%')
             and not data.get('pressure_saturation')
-            and meta.get('_adsorptive_pressure_saturation') is None
+            and meta.get('adsorptive_pressure_saturation') is None
         ):
             with pytest.raises(afp.ParsingError, match='requires saturation pressure'):
                 afp.write_aif(tmp_path / path.with_suffix('.aif').name, meta, data)

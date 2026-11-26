@@ -17,7 +17,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0352
 _adsnt_sample_name                'DUT-67Zr_Methanol'
 
-_adsorptive_cross_sectional_area  '0'
+_adsorptive_cross_sectional_area  '0.0'
 _adsorptive_name                  'MeOH'
 
 _units_mass                       'g'
@@ -27,14 +27,15 @@ _units_temperature                'K'
 _units_time                       'sec'
 _units_volume                     'ml'
 
-_analysis_surface_area            '0.0000'
-
-_bel_measurement_mode             '1'
-_bel_molecular_weight_of_adsorbate '0.00'
-_bel_molecular_weight_of_adsorbent '0.00'
+_analysis_bet_area                0.0
 
 _instrument_comment4              'Leak amount : 0.198Pa/Min  Vacuum degree before measurement:8.768E-5Pa'
 _instrument_serialnumber          '00348'
+
+_measurement_mode                 '1'
+
+_molecular_weight_of_adsorbate    '0.00'
+_molecular_weight_of_adsorbent    '0.00'
 
 loop_
 _adsorp_index

@@ -12,6 +12,7 @@ from which an AIF file can be written using
 import json
 
 import adsorption_file_parser.utils.common_utils as util
+from adsorption_file_parser.aif._schema import _ISOTHERM_TYPES_v1p0
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import unit_parsing
@@ -41,8 +42,8 @@ _COMPOSITION_TYPE_ALIASES = {
 # NIST measurement categories which correspond to the AIF 'simulation' method.
 _SIMULATION_CATEGORIES = {'sim', 'simulation', 'qua', 'quantum/ab initio/dft'}
 
-# Isotherm types accepted by the AIF 1.0.0 dictionary.
-_ISOTHERM_TYPES = {'absolute', 'excess', 'net'}
+# NIST categories describing real experiments.
+_EXPERIMENTAL_CATEGORIES = {'exp', 'experimental'}
 
 # NIST isotherm type values which carry no information.
 _UNSPECIFIED_ISOTHERM_TYPES = {'not specified', 'none', 'null'}
@@ -154,7 +155,7 @@ def _parse_metadata(json_dict, meta):
     if adsorbent.get('name'):
         meta['adsnt_material_name'] = str(adsorbent['name'])
     if adsorbent.get('hashkey'):
-        meta['_adsnt_hashkey'] = str(adsorbent['hashkey'])
+        meta['adsnt_hashkey'] = str(adsorbent['hashkey'])
 
     # adsorbates
     names = _parse_adsorbates(json_dict, meta)
@@ -163,13 +164,13 @@ def _parse_metadata(json_dict, meta):
     if len(names) > 1:
         composition = json_dict.get('compositionType')
         if composition:
-            meta['_units_composition_type'] = _COMPOSITION_TYPE_ALIASES.get(
+            meta['units_composition_type'] = _COMPOSITION_TYPE_ALIASES.get(
                 str(composition).casefold(), str(composition)
             )
         concentration = json_dict.get('concentrationUnits')
         if concentration:
-            meta['_units_concentration'] = str(concentration)
-            meta.setdefault('_units_composition_type', 'concentration')
+            meta['units_concentration'] = str(concentration)
+            meta.setdefault('units_composition_type', 'concentration')
 
     # units
     if json_dict.get('temperature') is not None:
@@ -183,32 +184,40 @@ def _parse_metadata(json_dict, meta):
     isotherm_type = json_dict.get('isotherm_type')
     if isotherm_type:
         isotherm_type = str(isotherm_type).casefold()
-        if isotherm_type in _UNSPECIFIED_ISOTHERM_TYPES:
-            pass
-        elif isotherm_type in _ISOTHERM_TYPES:
+        if isotherm_type in _ISOTHERM_TYPES_v1p0:
             meta['isotherm_type'] = isotherm_type
         else:
             logger.warning(f"Unknown NIST isotherm type '{isotherm_type}'.")
-            meta['_nist_isotherm_type'] = isotherm_type
+            if isotherm_type in _UNSPECIFIED_ISOTHERM_TYPES:
+                pass
+            meta['isotherm_type_nist'] = isotherm_type
 
-    category = json_dict.get('category')
-    if category:
-        meta['category'] = str(category)
-        if str(category).casefold() in _SIMULATION_CATEGORIES:
+    # Category information.
+    meta.setdefault('exptl_method', 'unspecified')
+    method = json_dict.get('category')
+    if method:
+        meta['category'] = str(method)
+        method = str(method).casefold()
+        if method in _SIMULATION_CATEGORIES:
             meta['exptl_method'] = 'simulation'
+        elif method in _EXPERIMENTAL_CATEGORIES:
+            # NIST experimental records with no explicit technique default to
+            # the volumetric method, as in the original converter.
+            meta['exptl_method'] = 'unspecified'
+            meta['exptl_method_nist'] = method
 
     # citation and digitization metadata
-    for key, tag in (('DOI', '_citation_doi'), ('articleSource', '_citation_figure')):
+    for key, tag in (('DOI', 'citation_doi'), ('articleSource', 'citation_figure')):
         if json_dict.get(key):
             meta[tag] = str(json_dict[key])
 
     if json_dict.get('digitizer'):
-        meta['_digitization_author'] = str(json_dict['digitizer'])
+        meta['digitization_author'] = str(json_dict['digitizer'])
     if json_dict.get('date'):
-        meta['_digitization_date'] = util.handle_string_date(str(json_dict['date']))
+        meta['digitization_date'] = util.handle_string_date(str(json_dict['date']))
     if json_dict.get('tabular_data') is not None:
-        meta['_digitization_source_type'] = (
-            'tabular' if json_dict['tabular_data'] else 'graphical'
+        meta['digitization_notes'] = (
+            'tabular data' if json_dict['tabular_data'] else 'graphical extraction'
         )
 
     for key, value in json_dict.items():
@@ -240,7 +249,7 @@ def _parse_adsorbates(json_dict, meta):
     if len(names) == 1:
         meta['adsorptive_name'] = names[0]
         if components[0].get('inchikey'):
-            meta['_adsorptive_inchikey'] = components[0]['inchikey']
+            meta['adsorptive_inchikey'] = components[0]['inchikey']
     else:
         meta['adsorptive_components'] = components
     return names
@@ -255,7 +264,7 @@ def _parse_pressure_units(json_dict, meta):
 
     saturation = json_dict.get('saturationPressure')
     if saturation is not None:
-        meta['_adsorptive_pressure_saturation'] = _numeric(saturation, 'saturationPressure')
+        meta['adsorptive_pressure_saturation'] = _numeric(saturation, 'saturationPressure')
 
     if p_units.casefold().startswith('relative'):
         meta['pressure_mode'] = 'relative'

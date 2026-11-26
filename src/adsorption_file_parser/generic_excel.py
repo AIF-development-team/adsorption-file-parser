@@ -122,5 +122,10 @@ def parse(path):
 
             meta[namec.value] = val
             row_index += 1
+    # Generic formats should have underscore removed.
+    for key in list(meta.keys()):
+        if key.startswith('_'):
+            new_key = key[1:]
+            meta[new_key] = meta.pop(key)
 
-    return util.normalize_metadata(meta), data
+    return meta, data

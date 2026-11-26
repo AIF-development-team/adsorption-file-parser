@@ -1,5 +1,6 @@
 """AIF 1.0.0 writer."""
 
+import json
 import math
 import os
 import re
@@ -9,8 +10,7 @@ from gemmi import cif  # pylint: disable=no-name-in-module
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
-from adsorption_file_parser.aif._schema import AIF_VERSION, _SCHEMA_REGISTRY
-from adsorption_file_parser.utils.common_utils import normalize_metadata
+from adsorption_file_parser.aif._schema import AIF_VERSION, _SCHEMA_REGISTRY, _VALID_METHODS
 from adsorption_file_parser.utils.common_utils import parse_finite_number
 from adsorption_file_parser.utils.unit_parsing import temperature_scale
 from adsorption_file_parser.utils.unit_parsing import time_scale
@@ -29,6 +29,20 @@ _NUMERIC_AIF_TAGS = {
     if value_type is float
 }
 
+# Scalar tag groups in display order; tags are grouped by their second underscore segment.
+_TAG_GROUP_ORDER = (
+    'audit',
+    'exptl',
+    'adsnt',
+    'adsorptive',
+    'units',
+    'citation',
+    'digitization',
+    'analysis',
+    'instrument',
+    'simltn',
+)
+
 # Normalize legacy parser representations before writing typed AIF values.
 _MASS_WITH_UNIT = re.compile(
     r'^\s*([-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?)\s*'
@@ -39,33 +53,11 @@ _VALUE_WITH_UNIT = re.compile(
     r'([^\s]+)(?:\s+(.*?))?\s*$'
 )
 
+# Valid adsorptive_component fields
 _ADSORPTIVE_COMPONENT_FIELDS = (
     'name', 'info', 'inchi', 'inchikey', 'cas', 'smiles', 'formula'
 )
 
-# Infer the experimental method when the source does not provide one.
-_METHOD_BY_FILETYPE = {
-    '3p': 'volumetric',
-    'bel': 'volumetric',
-    'generic': 'unspecified',
-    'mic': 'volumetric',
-    'qnt': 'volumetric',
-    'smsdvs': 'gravimetric',
-}
-_METHOD_ALIASES = {
-    'calorimetrie': 'other',
-    'isotherm': 'unspecified',
-}
-
-# Values accepted by the AIF 1.0.0 experimental-method field.
-_VALID_METHODS = {
-    'volumetric',
-    'gravimetric',
-    'chromatographic',
-    'simulation',
-    'other',
-    'unspecified',
-}
 
 
 def _numeric_value(value, tag):
@@ -150,6 +142,7 @@ def _split_branches(meta, data):
 
 def _extract_columns(meta, data):
     """Extract and align the isotherm columns from the caller's data."""
+
     # Use absolute pressure, deriving it from relative pressure when possible.
     pressure = _as_values(data, 'pressure')
     relative_pressure = _as_values(data, 'pressure_relative')
@@ -160,10 +153,20 @@ def _extract_columns(meta, data):
     ) and pressure is not None and relative_pressure is None:
         relative_pressure = pressure
         pressure = None
+
+    if pressure is None:
+        if relative_pressure is None:
+            raise ParsingError(
+                "Isotherm data must contain 'pressure' or 'pressure_relative'."
+            )
+        point_count = len(relative_pressure)
+    else:
+        point_count = len(pressure)
+
+    # Multicomponent isotherms carry per-component amounts instead of a total.
     loading = _as_values(data, 'amount')
     if loading is None:
         loading = _as_values(data, 'loading')
-    # Multicomponent isotherms carry per-component amounts instead of a total.
     component_columns = {
         key: _as_values(data, key)
         for key in data
@@ -177,15 +180,8 @@ def _extract_columns(meta, data):
             "Isotherm data must contain an 'amount' column or per-component "
             "'amount_component_N' columns."
         )
-    if pressure is None:
-        if relative_pressure is None:
-            raise ParsingError(
-                "Isotherm data must contain 'pressure' or 'pressure_relative'."
-            )
-        point_count = len(relative_pressure)
-    else:
-        point_count = len(pressure)
 
+    # units
     saturation_unit = meta.pop('pressure_saturation_unit', None)
     source_pressure_unit = meta.get('units_pressure')
     if (
@@ -198,7 +194,7 @@ def _extract_columns(meta, data):
         )
     if saturation_pressure is None:
         # A single source saturation pressure applies to every loop point.
-        scalar_saturation = meta.pop('_adsorptive_pressure_saturation', None)
+        scalar_saturation = meta.pop('adsorptive_pressure_saturation', None)
         if scalar_saturation is not None:
             saturation_pressure = [scalar_saturation] * point_count
 
@@ -340,12 +336,12 @@ def _resolve_pressure_units(meta, columns):
         meta['units_pressure'] = 'unknown'
 
     if not meta.get('units_sorbed_amount'
-                    ) and meta.get('loading_basis') == 'percent':
+                    ) and meta.get('sorbed_amount_basis') == 'percent':
         meta['units_sorbed_amount'] = 'wt%'
 
     meta.pop('pressure_mode', None)
-    meta.pop('loading_basis', None)
-    meta.pop('material_basis', None)
+    meta.pop('sorbed_amount_basis', None)
+    meta.pop('adsnt_basis', None)
 
 
 def _derive_pressures(meta, columns):
@@ -439,7 +435,9 @@ def _write_data_loop(block, prefix, data):
 
 
 def _normalize_adsorptive_components(components):
-    """Validate component mappings and normalize their supported fields."""
+    """Validate component mappings and normalize their fields.
+
+    """
     if isinstance(components, (str, bytes, Mapping)):
         raise ParsingError(
             "'adsorptive_components' must be a sequence of mappings."
@@ -454,25 +452,28 @@ def _normalize_adsorptive_components(components):
         raise ParsingError("'adsorptive_components' cannot be empty.")
 
     normalized = []
-    accepted_keys = {
-        key
-        for field in _ADSORPTIVE_COMPONENT_FIELDS
-        for key in (field, f'_adsorptive_component_{field}')
-    } | {'index', '_adsorptive_component_index'}
+    extra_fields = []
+    prefix = '_adsorptive_component_'
     for index, component in enumerate(components, start=1):
         if not isinstance(component, Mapping):
             raise ParsingError(
                 f"Adsorptive component {index} must be a mapping."
             )
-        unexpected_keys = set(component) - accepted_keys
-        if unexpected_keys:
-            raise ParsingError(
-                f"Unsupported field(s) in adsorptive component {index}: "
-                f"{', '.join(sorted(unexpected_keys))}."
-            )
-        values = {}
+        extras = {}
+        for key, value in component.items():
+            field = key[len(prefix):] if key.startswith(prefix) else key
+            if field in _ADSORPTIVE_COMPONENT_FIELDS or field == 'index':
+                continue
+            if field in extras and extras[field] != value:
+                raise ParsingError(
+                    f"Conflicting values for adsorptive component field '{field}'."
+                )
+            extras[field] = _stringify_component_value(value)
+            if field not in extra_fields:
+                extra_fields.append(field)
+        values = dict(extras)
         for field in _ADSORPTIVE_COMPONENT_FIELDS:
-            tag = f'_adsorptive_component_{field}'
+            tag = f'{prefix}{field}'
             conflicting = (
                 field in component and tag in component
                 and component[field] != component[tag]
@@ -494,22 +495,36 @@ def _normalize_adsorptive_components(components):
                 f"Adsorptive component {index} requires a name."
             )
         normalized.append(values)
-    return normalized
+    # `extra_fields` carries the ordered union of extra field names so
+    # callers can build stable loop/scalar output columns.
+    return normalized, extra_fields
 
 
-def _write_adsorptive_components(block, components):
+def _stringify_component_value(value):
+    """Render an extra component field as text the AIF reader round-trips."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value.strip()
+    # Non-strings (numbers, lists, dicts) are serialized as JSON; the reader's
+    # `_from_text` decodes them back into Python values on the next read.
+    return json.dumps(value)
+
+
+def _write_adsorptive_components(block, components, extra_fields):
     """Write a multicomponent adsorptive as an indexed STAR loop."""
     fields = ['index', 'name']
     fields.extend(
         field for field in _ADSORPTIVE_COMPONENT_FIELDS[1:]
-        if any(component[field] is not None for component in components)
+        if any(component.get(field) is not None for component in components)
     )
+    fields.extend(extra_fields)
     loop = block.init_loop('_adsorptive_component_', fields)
     columns = [[str(index) for index in range(1, len(components) + 1)]]
     for field in fields[1:]:
         columns.append([
-            cif.quote(component[field])
-            if component[field] is not None else '.'
+            cif.quote(component.get(field))
+            if component.get(field) is not None else '.'
             for component in components
         ])
     loop.set_all_values(columns)
@@ -556,20 +571,22 @@ def _normalize_temperature_time(meta):
         meta[key] = _numeric_value(number, f'_{key}')
 
 
-def _write_metadata(block, meta):
-    """Map parser metadata to AIF 1.0.0 data names."""
+def _normalize_metadata(meta):
+    """Normalize parser metadata into AIF 1.0.0 data names without writing."""
     meta = dict(meta)
-    filetype = str(meta.pop('filetype', 'afp')).lower()
-    has_mixture = _write_adsorptive(block, meta)
-    _write_method(block, meta, filetype)
+    # ensure these are dropped and not written to the AIF.
+    meta.pop('filetype', None)
+    meta.pop('_audit_aif_version', None)
+    mixture = _normalize_adsorptive(meta)
+    _normalize_method(meta)
     _normalize_sample_identity(meta)
     _normalize_temperature_time(meta)
-    _check_requirements(meta, has_mixture)
-    _write_scalar_metadata(block, meta, filetype)
+    _check_requirements(meta, mixture)
+    return meta, mixture
 
 
-def _write_adsorptive(block, meta):
-    """Write the adsorptive metadata; return whether a mixture loop was written."""
+def _normalize_adsorptive(meta):
+    """Normalize the adsorptive metadata; return mixture components or None."""
     components = meta.pop('adsorptive_components', None)
     if components is None:
         # The reader stores the component loop under `adsorptive_component`;
@@ -583,9 +600,9 @@ def _write_adsorptive(block, meta):
             }
                           for row in read_rows]
     if components is None:
-        return False
+        return None
 
-    components = _normalize_adsorptive_components(components)
+    components, extra_fields = _normalize_adsorptive_components(components)
     if len(components) == 1:
         # Keep one-component inputs on the existing scalar adsorptive representation.
         component = components[0]
@@ -604,27 +621,34 @@ def _write_adsorptive(block, meta):
                         f"Single-component field '{tag}' conflicts with supplied metadata."
                     )
                 meta[tag] = value
-        return False
+        # Store extra fields as scalar `_adsorptive_<field>` tags
+        for field in extra_fields:
+            value = component.get(field)
+            if value is not None:
+                tag = _safe_aif_tag(f'_adsorptive_{field}')
+                existing = meta.get(tag)
+                if existing is not None and existing != value:
+                    raise ParsingError(
+                        f"Single-component field '{tag}' conflicts with supplied metadata."
+                    )
+                meta[tag] = value
+        return None
 
     if meta.get('adsorptive_name'):
         raise ParsingError(
-            "Specify either 'adsorbate' or 'adsorptive_components', not both."
+            "Specify either 'adsorptive_name' or 'adsorptive_components', not both."
         )
-    _write_adsorptive_components(block, components)
-    return True
+    return components, extra_fields
 
 
-def _write_method(block, meta, filetype):
-    """Use an explicit method when supplied; otherwise infer it from the parser."""
-    method = meta.pop('exptl_method', None) or _METHOD_BY_FILETYPE.get(
-        filetype, 'unspecified'
-    )
-    if isinstance(method, str):
-        method = method.strip().lower()
-        method = _METHOD_ALIASES.get(method, method)
+def _normalize_method(meta):
+    """Use an explicit method when supplied; otherwise write 'unspecified'."""
+    method = meta.pop('exptl_method', None)
+    if not method:
+        method = 'unspecified'
     if method not in _VALID_METHODS:
         raise ParsingError(f"Unsupported AIF experimental method: {method!r}.")
-    _set_pair(block, '_exptl_method', method)
+    meta['exptl_method'] = method
 
 
 def _normalize_sample_identity(meta):
@@ -670,39 +694,47 @@ def _check_requirements(meta, has_mixture):
         )
 
 
-def _write_scalar_metadata(block, meta, filetype):
-    """Write recognized parser metadata under canonical AIF tags."""
-    _set_pair(block, '_adsnt_material_name', meta.pop('adsnt_material_name'))
-    _set_pair(block, '_adsnt_sample_name', meta.pop('adsnt_sample_name'))
+def _write_scalar_metadata(block, meta, mixture):
+    """Write recognized parser metadata under canonical AIF tags, in group order."""
+    # Build the tag -> value map in today's precedence order so that later
+    # keys override earlier ones (gemmi keeps the last value for a tag).
+    pairs = {}
+    for key in ('adsnt_material_name', 'adsnt_sample_name'):
+        value = meta.pop(key, None)
+        if value is not None:
+            pairs[_METADATA_WRITE[key]] = value
 
     for key, tag in _METADATA_WRITE.items():
         if key in ('adsnt_material_name', 'adsnt_sample_name'):
             continue
         value = meta.pop(key, None)
         if value is not None:
-            _set_pair(block, tag, value)
+            pairs[tag] = value
 
     # Preserve other pre-mapped AIF tags and namespace remaining parser metadata.
+    # Non-string values are JSON-encoded so the reader's `_from_text` restores
+    # them on the next read.
     for key in list(meta):
-        if key.startswith('_') and key != '_audit_aif_version':
-            _set_pair(block, key, meta.pop(key))
+        if key.startswith('_'):
+            pairs[_safe_aif_tag(key)] = _stringify_component_value(meta.pop(key))
 
+    # Write remaining parser metadata as `_key` tags, keeping the key reversible.
     for key, value in meta.items():
-        if key == 'pressure_saturation_unit':
-            continue
-        _set_pair(block, f'_{filetype}_{key}', value)
+        pairs[_safe_aif_tag('_' + key)] = _stringify_component_value(value)
 
+    # Emit pairs in display order: known tag groups first, then the rest.
+    # The mixture component loop belongs to the adsorptive group, so it is
+    # written once the iteration crosses past that group.
+    adsorptive_rank = _TAG_GROUP_ORDER.index('adsorptive')
+    loop_written = mixture is None
+    for tag in sorted(pairs, key=lambda tag: (_group_rank(tag), tag)):
+        if not loop_written and _group_rank(tag) > adsorptive_rank:
+            _write_adsorptive_components(block, *mixture)
+            loop_written = True
+        _set_pair(block, tag, pairs[tag])
+    if not loop_written:
+        _write_adsorptive_components(block, *mixture)
 
-# Scalar tag groups in display order; tags are grouped by their second underscore segment.
-_TAG_GROUP_ORDER = (
-    'audit',
-    'exptl',
-    'adsnt',
-    'adsorptive',
-    'units',
-    'citation',
-    'digitization',
-)
 
 
 def _tag_group(tag):
@@ -722,14 +754,6 @@ def _group_rank(tag):
 
 def _format_aif_text(document, block):
     """Serialize the AIF document with grouped, aligned scalar metadata."""
-    # Reorder scalar items into group order, sorted alphabetically within each group.
-    # Items are moved one at a time to their target position, since each move shifts
-    # the positions of the remaining items.
-    scalars = [item.pair[0] for item in block if item.pair is not None]
-    desired = sorted(scalars, key=lambda tag: (_group_rank(tag), tag))
-    for target, tag in enumerate(desired):
-        block.move_item(block.get_index(tag), target)
-
     # Insert a blank line whenever the tag group changes between scalar lines.
     lines = document.as_string(cif.Style.Aligned).splitlines(keepends=True)
     output = []
@@ -749,16 +773,15 @@ def _format_aif_text(document, block):
 
 def make_aif(filename, meta, data):
     """Compose an AIF file from parser metadata and isotherm data."""
-    meta, (data_ads, data_des) = _split_branches(
-        normalize_metadata(meta), data
-    )
+    meta, (data_ads, data_des) = _split_branches(meta, data)
+    meta, mixture = _normalize_metadata(meta)
 
     # Initialize the AIF data block, then write metadata and branch loops.
     aif = cif.Document()
     aif.add_new_block('afp_aif')
     block = aif.sole_block()
     _set_pair(block, '_audit_aif_version', AIF_VERSION)
-    _write_metadata(block, meta)
+    _write_scalar_metadata(block, meta, mixture)
     _write_data_loop(block, 'adsorp', data_ads)
     _write_data_loop(block, 'desorp', data_des)
 

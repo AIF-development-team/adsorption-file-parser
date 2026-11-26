@@ -2,6 +2,8 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 
 _exptl_date                       '2012-05-09T14:53:01'
+_exptl_date_finished              '2012-06-09T07:04:32'
+_exptl_date_report                '2023-02-02T17:49:45'
 _exptl_instrument                 'Flex 6.01'
 _exptl_method                     'volumetric'
 _exptl_operator                   'XXX'
@@ -18,10 +20,9 @@ _units_pressure                   'mmHg'
 _units_sorbed_amount              'cm³/g STP'
 _units_temperature                'K'
 
-_mic_comment                      '9 mm tube with filler rod, no isothermal jacket. Water bath at room temperature.'
-_mic_exptl_date_finished          '2012-06-09T07:04:32'
-_mic_exptl_date_report            '2023-02-02T17:49:45'
-_mic_instrument_details           'Serial # 104  Unit 2  Port 1'
+_instrument_details               'Serial # 104  Unit 2  Port 1'
+
+_comment                          '9 mm tube with filler rod, no isothermal jacket. Water bath at room temperature.'
 
 loop_
 _adsorp_index

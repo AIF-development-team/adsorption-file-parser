@@ -8,11 +8,13 @@ and is used to check for any deprecations.
 
 from io import StringIO
 
+from adsorption_file_parser.aif._schema import _ISOTHERM_TYPES_v1p0
+from adsorption_file_parser.aif._schema import _VALID_METHODS
 import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 
-_parser_version = "1.0"
+_parser_version = "2.0"
 
 _META_DICT = {
     'adsorptive_name': {
@@ -24,7 +26,7 @@ _META_DICT = {
         'type': 'string',
     },
     'adsnt_sample_name': {
-        'text': ('_adsnt_sample_name', ),
+        'text': ('_adsnt_sample_name', '_adsnt_sample_id'),
         'type': 'string',
     },
     'exptl_temperature': {
@@ -59,16 +61,32 @@ _META_DICT = {
         'text': ('_units_sorbed_amount', '_units_loading'),
         'type': 'string',
     },
-    'loading_basis': {
+    'sorbed_amount_basis': {
         'text': ('_basis_loading', ),
         'type': 'string',
     },
-    'material_basis': {
+    'adsnt_basis': {
         'text': ('_basis_material', ),
         'type': 'string',
     },
     'pressure_mode': {
         'text': ('_mode_pressure', ),
+        'type': 'string',
+    },
+    'citation_institution': {
+        'text': ('_exptl_source_laboratory', '_citation_institution'),
+        'type': 'string',
+    },
+    'digitization_author': {
+        'text': ('_exptl_digitizer', '_digitization_author'),
+        'type': 'string',
+    },
+    'exptl_operator': {
+        'text': ('_exptl_operator', ),
+        'type': 'string',
+    },
+    'exptl_method': {
+        'text': ('_exptl_method', ),
         'type': 'string',
     },
 }
@@ -154,6 +172,15 @@ def parse(str_or_path, separator=','):
             "Strange things might happen, so double check your data."
         )
 
+    # check method
+    method = meta.get('exptl_method', None)
+    if method is not None and method not in _VALID_METHODS:
+        meta['exptl_method'] = 'unspecified'
+        logger.warning(
+            f"Invalid method '{method}' specified in the metadata. "
+            "Setting it to 'unspecified'."
+        )
+
     # data section
     #
     # data headers
@@ -176,4 +203,11 @@ def parse(str_or_path, separator=','):
         else:
             data[col] = [float(s) for s in data[col]]
 
-    return util.normalize_metadata(meta), data
+
+    # Generic formats should have underscore removed.
+    for key in list(meta.keys()):
+        if key.startswith('_'):
+            new_key = key[1:]
+            meta[new_key] = meta.pop(key)
+
+    return meta, data

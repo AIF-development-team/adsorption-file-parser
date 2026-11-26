@@ -14,7 +14,7 @@
         "exptl_operator": "User",
         "exptl_data_save_interval": 1,
         "adsorptive_name": "Bubbler",
-        "_adsorptive_pressure_saturation": 760,
+        "adsorptive_pressure_saturation": 760,
         "instrument_material_mass_determination": "Mass at end of first 0.0 P/Po stage",
         "adsnt_sample_mass": 8.3332,
         "instrument_imported_by_dll": "S2 (v1.1.0.0)",
@@ -22,11 +22,12 @@
         "units_temperature": "\u00b0C",
         "pressure_mode": "absolute",
         "units_pressure": "torr",
-        "loading_basis": "percent",
+        "sorbed_amount_basis": "percent",
         "units_sorbed_amount": null,
         "units_mass": "mg",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "adsnt_material_name": "MIL-101Cr",
+        "exptl_method": "gravimetric",
         "filetype": "smsdvs"
     },
     "data": {

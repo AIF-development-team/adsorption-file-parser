@@ -2,6 +2,8 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 
 _exptl_date                       '2020-08-20T15:25:51'
+_exptl_date_finished              '2020-08-23T08:11:14'
+_exptl_date_report                '2020-01-09T13:47:56'
 _exptl_instrument                 '3Flex 5.02'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Scott'
@@ -18,9 +20,7 @@ _units_pressure                   'mmHg'
 _units_sorbed_amount              'cm³/g STP'
 _units_temperature                'K'
 
-_mic_exptl_date_finished          '2020-08-23T08:11:14'
-_mic_exptl_date_report            '2020-01-09T13:47:56'
-_mic_instrument_details           'Serial # 367  Unit 1  Port 1'
+_instrument_details               'Serial # 367  Unit 1  Port 1'
 
 loop_
 _adsorp_index

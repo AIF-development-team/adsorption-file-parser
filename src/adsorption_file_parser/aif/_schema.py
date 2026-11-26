@@ -488,10 +488,6 @@ _METADATA_ALIASES_V1P0 = {
         'tag': '_analysis_method',
         'type': str
     },
-    'analysis_surface_area': {
-        'tag': '_analysis_surface_area',
-        'type': str
-    },
     'analysis_bet_area': {
         'tag': '_analysis_bet_area',
         'type': float
@@ -612,6 +608,20 @@ _METADATA_ALIASES_V1P0 = {
     },
 }
 
+# Isotherm types accepted by the AIF 1.0.0 dictionary.
+_ISOTHERM_TYPES_v1p0 = {'absolute', 'excess', 'net'}
+
+
+# Values accepted by the AIF 1.0.0 experimental-method field.
+_VALID_METHODS = {
+    'volumetric',
+    'gravimetric',
+    'chromatographic',
+    'simulation',
+    'other',
+    'unspecified',
+}
+
 # --- Data loop columns --------------------------------------------------
 #
 # `afp_column -> aif_suffix`, where the full AIF tag is
@@ -700,7 +710,9 @@ def _loop_read_aliases(table, fallback=None):
     return aliases
 
 
-_METADATA_READ_LEGACY = _metadata_read_aliases(_METADATA_ALIASES_LEGACY, _METADATA_READ_PRERELEASE)
+_METADATA_READ_LEGACY = _metadata_read_aliases(
+    _METADATA_ALIASES_LEGACY, _METADATA_READ_PRERELEASE
+)
 _LOOP_READ_LEGACY = _loop_read_aliases(_LOOP_COLUMNS_LEGACY)
 
 _SCHEMA_REGISTRY = {

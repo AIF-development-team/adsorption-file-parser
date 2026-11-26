@@ -15,7 +15,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0827
 _adsnt_sample_name                'Asch065B'
 
-_adsorptive_cross_sectional_area  '0.0000'
+_adsorptive_cross_sectional_area  '0.0'
 _adsorptive_name                  'C2H6'
 _adsorptive_pressure_saturation   6098.0
 
@@ -26,14 +26,14 @@ _units_temperature                'K'
 _units_time                       'SEC'
 _units_volume                     'cm^3'
 
-_bel__u30D5__u30A1__u30A4__u30EB__u540D_ 'Asch065B_C2H6_298K_Exp190327.DAT'
-_bel__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '79'
-_bel__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '0.0000 ℃'
-_bel__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '73'
-
 _instrument_comment3              '120℃24時間真空乾燥'
 _instrument_comment4              '試料管リーク量：0.098Pa/min'
 _instrument_serialnumber          '00508'
+
+__u30D5__u30A1__u30A4__u30EB__u540D_ 'Asch065B_C2H6_298K_Exp190327.DAT'
+__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '79'
+__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '0.0000 ℃'
+__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '73'
 
 loop_
 _adsorp_index

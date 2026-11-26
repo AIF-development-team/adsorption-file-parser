@@ -40,21 +40,21 @@ class TestNist():
 
         assert meta['adsorptive_name'] == 'Methane'
         assert meta['adsnt_material_name'] == 'Zeolite 5A'
-        assert meta['_adsnt_hashkey'] == 'NIST-MATDB-035dc75dddd00241bd76627f78cbef2d'
-        assert meta['_citation_doi'] == '10.1021/jacs.9b01891'
-        assert meta['_citation_figure'] == 'Figure 1a'
+        assert meta['adsnt_hashkey'] == 'NIST-MATDB-035dc75dddd00241bd76627f78cbef2d'
+        assert meta['citation_doi'] == '10.1021/jacs.9b01891'
+        assert meta['citation_figure'] == 'Figure 1a'
         assert meta['exptl_temperature'] == 303.0
         assert meta['units_temperature'] == 'K'
         assert meta['units_pressure'] == 'bar'
         assert meta['pressure_mode'] == 'absolute'
         assert meta['units_sorbed_amount'] == 'mmol'
         assert meta['units_mass'] == 'g'
-        assert meta['loading_basis'] == 'molar'
-        assert meta['material_basis'] == 'mass'
-        assert meta['_digitization_author'] == 'Test Digitizer'
-        assert meta['_digitization_date'] == '2020-11-04T00:00:00'
+        assert meta['sorbed_amount_basis'] == 'molar'
+        assert meta['adsnt_basis'] == 'mass'
+        assert meta['digitization_author'] == 'Test Digitizer'
+        assert meta['digitization_date'] == '2020-11-04T00:00:00'
         assert meta['custom'] == 'Example isotherm for testing the digitizer.'
-        assert meta['_adsorptive_inchikey'] == 'VNWKTOKETHGBQD-UHFFFAOYSA-N'
+        assert meta['adsorptive_inchikey'] == 'VNWKTOKETHGBQD-UHFFFAOYSA-N'
 
         assert data['pressure'] == [
             0.310676, 5.13617, 7.9371100000000006, 12.4495, 30.0339,
@@ -78,7 +78,7 @@ class TestNist():
             {'name': 'Methane', 'inchikey': 'VNWKTOKETHGBQD-UHFFFAOYSA-N'},
             {'name': 'Carbon dioxide', 'inchikey': 'RQQRAHKODFPBAC-UHFFFAOYSA-N'},
         ]
-        assert meta['_units_composition_type'] == 'mole_fraction'
+        assert meta['units_composition_type'] == 'mole_fraction'
         assert meta['isotherm_type'] == 'excess'
         assert meta['units_pressure'] == 'MPa'
         assert meta['category'] == 'exp'
@@ -119,7 +119,7 @@ class TestNist():
         })
 
         assert meta['pressure_mode'] == 'relative'
-        assert meta['_adsorptive_pressure_saturation'] == 101.325
+        assert meta['adsorptive_pressure_saturation'] == 101.325
         assert data['pressure'] == [0.1, 0.2]
         assert data['amount'] == [1.0, 2.0]
 
@@ -173,8 +173,8 @@ class TestNist():
         tabular_meta, _ = nist_json.parse_dict({**base, 'tabular_data': 1})
         graphical_meta, _ = nist_json.parse_dict({**base, 'tabular_data': 0})
 
-        assert tabular_meta['_digitization_source_type'] == 'tabular'
-        assert graphical_meta['_digitization_source_type'] == 'graphical'
+        assert tabular_meta['digitization_notes'] == 'tabular data'
+        assert graphical_meta['digitization_notes'] == 'graphical extraction'
 
     def test_missing_adsorption_raises(self):
         """Reject isotherm points without any adsorption value."""

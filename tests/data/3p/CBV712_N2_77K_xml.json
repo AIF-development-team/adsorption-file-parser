@@ -9,9 +9,10 @@
         "exptl_date_finished": "2022-07-06 16:08:23",
         "adsnt_material_name": "CBV712",
         "adsnt_sample_name": "ICC-00064",
-        "_adsnt_degas_summary": "vac 250",
+        "adsnt_degas_summary": "vac 250",
         "adsnt_sample_mass": "0.030400",
         "exptl_operator": "Sebastian",
+        "exptl_method": "volumetric",
         "filetype": "3p"
     },
     "data": {

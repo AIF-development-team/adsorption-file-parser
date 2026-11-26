@@ -216,8 +216,7 @@ def _read_metadata(block, schema):
             info = metadata_read[lkey]
             raw_dict[info['key']] = _cast_value(val, info['type'])
 
-        # Handle other keys by saving them verbatim (with the leading
-        # underscore), so a read-write-read round trip preserves the tag.
+        # Handle other keys by saving them verbatim
         else:
             raw_dict[key] = _from_text(val)
 
@@ -228,7 +227,7 @@ def read_aif(str_or_path, version=None, **options):
     """
     Get the isotherm and sample data from an AIF file or string.
 
-    Both the legacy (d546195) and the v1.0 schema are read; the version is
+    Both legacy (d546195) and v1.0 schema are read. The version is
     taken from the `_audit_aif_version` tag unless explicitly overridden.
 
     Parameters
@@ -254,8 +253,7 @@ def read_aif(str_or_path, version=None, **options):
         If the AIF document does not contain exactly one data block, or a
         data loop lacks the pressure or amount column needed by the parser.
     """
-    del options
-
+    # Get the contents from either a filepath or a string containing the AIF data.
     isfile = False
     try:
         if pathlib.Path(str_or_path).is_file():
@@ -273,6 +271,7 @@ def read_aif(str_or_path, version=None, **options):
                 "Could not parse AIF isotherm. The `path/string` is invalid or does not exist. "
             ) from ex
 
+    # Check for a single block #TODO may need to change in the future
     if len(aif) != 1:
         raise ParsingError(
             f"The AIF file should have a single block; found {len(aif)}."
@@ -345,6 +344,7 @@ def read_aif(str_or_path, version=None, **options):
         )
 
     # Relative pressure is recorded in the pressure column with a pressure mode.
+    # This section is to address non-compliant AIF files.
     units_pressure = meta.get('units_pressure')
     if units_pressure and str(units_pressure
                               ).casefold() in ('relative', 'p/p0'):

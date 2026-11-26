@@ -6,7 +6,7 @@
         "report_date": "2020/05/06",
         "adsnt_sample_name": "ih_DUT-60_183b",
         "adsnt_material_name": "ih_DUT-60_183b",
-        "filename": "ih_DUT-60_183b.qps",
+        "audit_filename": "ih_DUT-60_183b.qps",
         "material_description": "",
         "comment": "ih_DUT-60_183b",
         "adsnt_sample_mass": 0.0081,
@@ -20,7 +20,7 @@
         "exptl_measurement_duration": "19:41 hr:min",
         "exptl_temperature": 77.35,
         "units_mass": "g",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "units_temperature": "K",
         "units_pressure": "Torr",
         "pressure_saturation_unit": "Torr",
@@ -31,7 +31,8 @@
         "pressure_mode": "absolute",
         "original_pressure_string": "Torr",
         "original_loading_string": "cc",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
+        "exptl_method": "volumetric",
         "filetype": "qnt"
     },
     "data": {

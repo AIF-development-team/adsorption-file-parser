@@ -16,7 +16,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.33383
 _adsnt_sample_name                'CEP 3XX-2B'
 
-_adsorptive_cross_sectional_area  '0'
+_adsorptive_cross_sectional_area  '0.0'
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
@@ -26,15 +26,16 @@ _units_temperature                'K'
 _units_time                       'sec'
 _units_volume                     'ml'
 
-_analysis_surface_area            '0.0000'
-
-_bel_measurement_mode             '2'
-_bel_molecular_weight_of_adsorbate '0.00'
-_bel_molecular_weight_of_adsorbent '0.00'
+_analysis_bet_area                0.0
 
 _instrument_comment3              '30mn à 140°C sous vide'
 _instrument_comment4              '120201'
 _instrument_serialnumber          '00203'
+
+_measurement_mode                 '2'
+
+_molecular_weight_of_adsorbate    '0.00'
+_molecular_weight_of_adsorbent    '0.00'
 
 loop_
 _adsorp_index

@@ -5,6 +5,7 @@ from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
 from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
+from adsorption_file_parser.bel_common import _normalise_bel_meta
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
@@ -128,7 +129,9 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                 raise ParsingError(f'Unknown line format: {line}')
 
     # Format extra metadata
-    meta['exptl_instrument'] = 'BEL ' + meta['_instrument_serialnumber']
+    meta['exptl_instrument'] = 'BEL ' + meta['instrument_serialnumber']
+    meta['exptl_method'] = 'volumetric'
+    _normalise_bel_meta(meta)
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

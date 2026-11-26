@@ -1,12 +1,11 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_author                     'PI'
 
 _exptl_date                       '21/05/2010 00:00'
-_exptl_digitizer                  'PI'
 _exptl_instrument                 'CV'
-_exptl_method                     'other'
+_exptl_method                     'volumetric'
 _exptl_operator                   'ADW'
-_exptl_source_laboratory          'MADIREL'
 _exptl_temperature                303.0
 
 _adsnt_degas_temperature          423.15
@@ -19,6 +18,8 @@ _units_mass                       'g'
 _units_pressure                   'bar'
 _units_sorbed_amount              'mmol'
 _units_temperature                'K'
+
+_citation_institution             'MADIREL'
 
 loop_
 _adsorp_index

@@ -309,12 +309,12 @@ def test_read_aif_round_trips_through_writer(tmp_path):
     original_meta = {
         'filetype': 'generic',
         'material': 'sample-1',
-        'adsorbate': 'nitrogen',
-        'temperature': 298.0,
-        'temperature_unit': 'K',
-        'pressure_unit': 'kPa',
-        'loading_unit': 'mmol/g',
-        'method': 'volumetric',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 298.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
+        'exptl_method': 'volumetric',
     }
     original_data = {
         'pressure': [1.0, 50.0, 25.0],
@@ -344,12 +344,12 @@ def test_read_aif_round_trips_relative_pressure(tmp_path):
     original_meta = {
         'filetype': 'generic',
         'material': 'sample-1',
-        'adsorbate': 'nitrogen',
-        'temperature': 77.0,
-        'temperature_unit': 'K',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
         'pressure_mode': 'relative',
         'pressure_saturation_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'units_sorbed_amount': 'mmol/g',
     }
     original_data = {
         'pressure': [0.1, 0.5],
@@ -386,13 +386,13 @@ def test_read_aif_round_trips_mixture_components(tmp_path):
                 'formula': 'CO2'
             },
         ],
-        'temperature':
+        'exptl_temperature':
         298.0,
-        'temperature_unit':
+        'units_temperature':
         'K',
-        'pressure_unit':
+        'units_pressure':
         'kPa',
-        'loading_unit':
+        'units_sorbed_amount':
         'mmol/g',
     }
     original_data = {
@@ -419,6 +419,53 @@ def test_read_aif_round_trips_mixture_components(tmp_path):
     assert 'adsorptive_name' not in meta
     assert data['pressure'] == [1.0]
     assert data['amount'] == [2.0]
+
+
+def test_read_aif_round_trips_unknown_component_fields(tmp_path):
+    """Unknown component fields survive a write-read-write cycle."""
+    original_meta = {
+        'filetype': 'generic',
+        'material': 'sample-1',
+        'exptl_method': 'volumetric',
+        'adsorptive_components': [
+            {'name': 'nitrogen', 'molar_mass': '28.0134', 'tags': ['a', 'b']},
+            {'name': 'carbon dioxide', 'molar_mass': '44.0095'},
+        ],
+        'exptl_temperature': 298.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
+    }
+    original_data = {
+        'pressure': [1.0],
+        'loading': [2.0],
+    }
+
+    output_path = tmp_path / 'mixture-extra.aif'
+    write_aif(output_path, original_meta, original_data)
+    meta, data = read_aif(str(output_path))
+
+    assert meta['adsorptive_component'] == [
+        {
+            'index': 1,
+            'name': 'nitrogen',
+            'molar_mass': 28.0134,
+            'tags': ['a', 'b'],
+        },
+        {
+            'index': 2,
+            'name': 'carbon dioxide',
+            'molar_mass': 44.0095,
+            'tags': None,
+        },
+    ]
+
+    # Writing the parsed output back preserves the extra columns.
+    meta.pop('filetype', None)
+    output_path2 = tmp_path / 'mixture-extra-2.aif'
+    write_aif(output_path2, meta, {'pressure': data['pressure'], 'loading': data['amount']})
+    meta2, _ = read_aif(str(output_path2))
+    assert meta2['adsorptive_component'] == meta['adsorptive_component']
 
 
 @pytest.mark.parametrize('path', DATA_AIF_FIXTURES)
@@ -524,10 +571,10 @@ def test_write_aif_multicomponent_data_columns(tmp_path):
             {'name': 'CO2', 'cas': '124-38-9'},
             {'name': 'N2', 'cas': '7727-37-9'},
         ],
-        'temperature': 298.0,
-        'temperature_unit': 'K',
-        'pressure_unit': 'Pa',
-        'loading_unit': 'mmol/g',
+        'exptl_temperature': 298.0,
+        'units_temperature': 'K',
+        'units_pressure': 'Pa',
+        'units_sorbed_amount': 'mmol/g',
         'units_composition_type': 'mole_fraction',
     }
     data = {
@@ -558,11 +605,11 @@ def test_write_aif_rejects_misaligned_component_columns(tmp_path):
     meta = {
         'filetype': 'generic',
         'material': 'sample-1',
-        'adsorbate': 'nitrogen',
-        'temperature': 77.0,
-        'temperature_unit': 'K',
-        'pressure_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
     }
     data = {
         'pressure': [1.0, 2.0],

@@ -6,7 +6,7 @@
         "adsorptive_name": "carbon dioxide",
         "exptl_temperature": 303.0,
         "exptl_method": "volumetric",
-        "_exptl_digitizer": "JDE",
+        "audit_author": "JDE",
         "units_pressure": "bar",
         "units_sorbed_amount": "mmol/g",
         "units_mass": "g",

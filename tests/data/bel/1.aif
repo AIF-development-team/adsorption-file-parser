@@ -16,7 +16,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.1432
 _adsnt_sample_name                'aus der BOX'
 
-_adsorptive_cross_sectional_area  '0'
+_adsorptive_cross_sectional_area  '0.0'
 _adsorptive_name                  'Ar'
 
 _units_mass                       'g'
@@ -26,16 +26,18 @@ _units_temperature                'K'
 _units_time                       'sec'
 _units_volume                     'ml'
 
-_analysis_surface_area            '0.0000'
-
-_bel_measurement_mode             '1'
-_bel_molecular_weight_of_adsorbate '0.00'
-_bel_molecular_weight_of_adsorbent '0.00'
-_bel_not_used                     '0.0000E+0'
+_analysis_bet_area                0.0
 
 _instrument_comment3              '170 degree C 5 h'
-_instrument_comment4              '  Vacuum degree before measurement:5.692E-6Pa'
+_instrument_comment4              'Vacuum degree before measurement:5.692E-6Pa'
 _instrument_serialnumber          '00218'
+
+_measurement_mode                 '1'
+
+_molecular_weight_of_adsorbate    '0.00'
+_molecular_weight_of_adsorbent    '0.00'
+
+_not_used                         '0.0000E+0'
 
 loop_
 _adsorp_index

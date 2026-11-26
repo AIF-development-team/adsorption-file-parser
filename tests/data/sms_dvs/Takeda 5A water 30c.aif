@@ -1,6 +1,7 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
 
+_exptl_data_save_interval         '1'
 _exptl_date                       '2020-08-10T16:00:48+01:00'
 _exptl_method                     'gravimetric'
 _exptl_operator                   'User'
@@ -17,16 +18,16 @@ _units_pressure                   'unknown'
 _units_sorbed_amount              'wt%'
 _units_temperature                '°C'
 
-_smsdvs_exptl_data_save_interval  '1'
-_smsdvs_instrument_file_version   '1.2'
-_smsdvs_instrument_imported_by_dll 'S2 (v1.1.0.0)'
-_smsdvs_instrument_material_mass_determination 'Mass at end of first 0.0 P/Po stage'
-_smsdvs_instrument_method_creation_date '2020-08-07T15:43:34+01:00'
-_smsdvs_instrument_method_modified 'NO'
-_smsdvs_instrument_method_name    'Takeda 30c'
-_smsdvs_instrument_sample_number  '1'
-_smsdvs_instrument_sequence_name  'N/A'
-_smsdvs_material_mass_initial     '34.2528'
+_instrument_file_version          '1.2'
+_instrument_imported_by_dll       'S2 (v1.1.0.0)'
+_instrument_material_mass_determination 'Mass at end of first 0.0 P/Po stage'
+_instrument_method_creation_date  '2020-08-07T15:43:34+01:00'
+_instrument_method_modified       'NO'
+_instrument_method_name           'Takeda 30c'
+_instrument_sample_number         '1'
+_instrument_sequence_name         'N/A'
+
+_material_mass_initial            '34.2528'
 
 loop_
 _adsorp_index

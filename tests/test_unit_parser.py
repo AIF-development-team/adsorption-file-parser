@@ -8,10 +8,6 @@ import pytest
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.utils import common_utils
 from adsorption_file_parser.utils import unit_parsing
-from adsorption_file_parser.utils.common_utils import METADATA_ALIASES
-from adsorption_file_parser.utils.common_utils import REVERT_ALIASES
-from adsorption_file_parser.utils.common_utils import normalize_metadata
-from adsorption_file_parser.utils.common_utils import revert_metadata
 
 
 @pytest.mark.parametrize(
@@ -114,66 +110,6 @@ def test_parse_pressure_string(test, res):
 def test_parse_loading_string(test, res):
     out = unit_parsing.parse_loading_string(test)
     assert list(out.values()) == res
-
-
-@pytest.mark.parametrize('legacy, canonical', METADATA_ALIASES.items())
-def test_metadata_aliases_return_canonical_names(legacy, canonical):
-    """Canonicalize each supported alias without changing the source dictionary."""
-    meta = {legacy: 0}
-    assert normalize_metadata(meta) == {canonical: 0}
-    assert meta == {legacy: 0}
-
-
-def test_metadata_keeps_unknown_fields_and_rejects_conflicts():
-    """Keep manufacturer metadata separate and reject conflicting aliases."""
-    assert normalize_metadata(
-        {'temperature': 77.0, 'exptl_temperature': 77.0, 'material': 'sample'}
-    ) == {'exptl_temperature': 77.0, 'material': 'sample'}
-    with pytest.raises(ParsingError, match="Conflicting values.*exptl_temperature"):
-        normalize_metadata({'temperature': 77.0, '_exptl_temperature': 88.0})
-
-
-@pytest.mark.parametrize('aif, legacy', REVERT_ALIASES.items())
-def test_revert_metadata_returns_legacy_names(aif, legacy):
-    """Revert each AIF name to its legacy canonical name."""
-    meta = {aif: 0}
-    assert revert_metadata(meta) == {legacy: 0}
-    assert meta == {aif: 0}
-
-
-def test_revert_metadata_roundtrip_prefers_plain_names():
-    """Reverting AIF names round-trips through the plain canonical names."""
-    meta = {
-        'exptl_operator': 'User',
-        'exptl_date': '2020-01-01',
-        'exptl_temperature': 77.0,
-        'adsorptive_name': 'N2',
-        'adsnt_sample_mass': 0.1,
-        'units_temperature': 'K',
-        'units_mass': 'g',
-        'units_sorbed_amount': 'cm3(STP)',
-    }
-    reverted = revert_metadata(meta)
-    assert reverted == {
-        'operator': 'User',
-        'date': '2020-01-01',
-        'temperature': 77.0,
-        'adsorbate': 'N2',
-        'material_mass': 0.1,
-        'temperature_unit': 'K',
-        'material_unit': 'g',
-        'loading_unit': 'cm3(STP)',
-    }
-    assert normalize_metadata(reverted) == meta
-
-
-def test_revert_metadata_keeps_unknown_fields_and_rejects_conflicts():
-    """Pass unknown keys through unchanged and reject conflicting reverts."""
-    assert revert_metadata(
-        {'material': 'sample', 'filetype': 'bel', 'custom_key': 1}
-    ) == {'material': 'sample', 'filetype': 'bel', 'custom_key': 1}
-    with pytest.raises(ParsingError, match="Conflicting values.*operator"):
-        revert_metadata({'exptl_operator': 'A', 'operator': 'B'})
 
 
 @pytest.mark.parametrize(

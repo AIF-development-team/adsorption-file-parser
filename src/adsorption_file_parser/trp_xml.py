@@ -109,6 +109,7 @@ def parse(path):
 
     # Set extra metadata
     meta['exptl_instrument'] = '3P'
+    meta['exptl_method'] = 'volumetric'
 
     return meta, data
 

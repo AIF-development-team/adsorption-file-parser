@@ -6,7 +6,7 @@ The NIST converter was replaced by a reader-based `nist_json` module; the note a
 
 ## High-priority findings
 
-1. **[FIXED] The AIF writer uses the wrong version and obsolete fields.** The writer now emits `1.0.0` and canonical names, including `_adsorptive_name`, `_adsnt_material_name`, `_exptl_method`, and `_units_sorbed_amount`; legacy AIF-style aliases are normalized. Tests cover typed output and dictionary validation.
+1. **[FIXED] The AIF writer uses the wrong version and obsolete fields.** The writer now emits `1.0.0` and canonical names, including `_adsorptive_name`, `_adsnt_material_name`, `_exptl_method`, and `_units_sorbed_amount`. Tests cover typed output and dictionary validation.
 
 2. **[FIXED] Scalar serialization corrupts values and can produce unreadable CIF.** Zero-valued numeric metadata is preserved, numeric values are written as numeric CIF tokens, and text values are quoted safely. Tests cover zero, embedded quotes, and punctuation-bearing metadata.
 
@@ -46,7 +46,7 @@ The NIST converter was replaced by a reader-based `nist_json` module; the note a
 
 ## Verification and release work
 
-- **Current local pytest after metadata migration:** 216 passed on Python 3.14.3. All 56 migrated JSON snapshots were checked to preserve metadata values and measurement data, changing names only. Prior clean-install checks also passed on Python 3.8 and 3.14.
+- **Current local pytest after metadata migration:** 274 passed on Python 3.14.3. All JSON and AIF snapshots were regenerated with the canonical metadata names, manufacturer mappings, and underscore-free parser keys. Prior clean-install checks also passed on Python 3.8 and 3.14.
 - **Coverage after adding the missing tests:** 87.3% total. `trp_xml.py` is now 100% covered (was 0%) via the restored `test_read_xml_3p` and a new `CBV712_N2_77K_xml.json` snapshot; `common_utils.py` rose to 96.7% (was 79.5%) with tests for `cast_string` type branches, `handle_string_date` (including the Chinese AM/PM fallback and unparseable-text warning), and the `handle_xlrd_*` cell helpers. Remaining `common_utils` gaps (lines 111, 130, 171, 180) are defensive raises inside helpers that earlier branches shadow.
 - **BEL parser regression tests after fixing item 12:** 30 passed, including truncated adsorption and desorption sections.
 - The CI workflow tests Python 3.8–3.14 and installs the built package rather than relying on an editable checkout.
@@ -57,7 +57,38 @@ Before release, fix the remaining parser data-integrity issues. Then add focused
 
 ## Metadata naming migration
 
-The parser return dictionaries now use AIF names without the leading underscore for unambiguous metadata. Parse output is AIF-native and a `revert_metadata` utility maps it back to legacy canonical names on demand; `normalize_metadata` remains at the generic reader boundaries and inside the writer as legacy-input tolerance. Temperature and degassing-time conversion happens in the writer, preserving declared output units and reader source values.
+The parser return dictionaries now use AIF names without the leading underscore for unambiguous metadata. Parse output is AIF-native; the legacy parser-facing key layer (`normalize_metadata`, `revert_metadata` and their alias tables) has been removed — callers must use the canonical keys directly. Temperature and degassing-time conversion happens in the writer, preserving declared output units and reader source values.
+
+All remaining underscore-prefixed parser keys have been renamed to their
+underscore-free forms (`_exptl_volume_*` → `exptl_volume_*`,
+`_instrument_serialnumber` → `instrument_serialnumber`,
+`_adsorptive_pressure_saturation` → `adsorptive_pressure_saturation`,
+`_adsnt_hashkey` → `adsnt_hashkey`, `_citation_*` → `citation_*`,
+`_digitization_*` → `digitization_*`, `_adsorptive_inchikey` →
+`adsorptive_inchikey`, `_units_composition_type`/`_units_concentration` →
+`units_composition_type`/`units_concentration`, and BEL/NIST-specific keys
+likewise). Keys present in the AIF schema table write the same tags as
+before; keys outside the schema table are written by the writer under the
+bare `_key` tag (e.g. `_exptl_date_finished`, `_project`), with invalid tag
+characters encoded reversibly as `_uXXXX_` sequences.
+The NIST unknown-isotherm-type key was renamed from `_nist_isotherm_type` to
+`isotherm_type_unrecognized` to avoid a doubled prefix.
+
+The AIF writer no longer infers `exptl_method` from the source `filetype`.
+Manufacturer parsers set `exptl_method` at parse time (volumetric for
+3P/BEL/mic/QNT, gravimetric for DVS, simulation for NIST simulation
+categories); generic formats and NIST records without a technique category
+default to `unspecified`. Known parser spellings such as `calorimetrie` map
+onto the AIF method vocabulary (`other`); other free-text values are
+rejected with `ParsingError` rather than silently rewritten.
+
+`adsorptive_components` is extensible: component fields outside the
+dictionary set (`name`, `info`, `inchi`, `inchikey`, `cas`, `smiles`,
+`formula`) are accepted in both bare and `_adsorptive_component_`-prefixed
+forms and written as extra `_adsorptive_component_<field>` loop columns
+(mixtures) or scalar `_adsorptive_component_<field>` tags (single
+component). Non-string values are JSON-encoded so the reader's
+`_from_text` restores them on the next read.
 
 | Previous name | Canonical returned name |
 |---|---|
@@ -68,6 +99,44 @@ The parser return dictionaries now use AIF names without the leading underscore 
 | `temperature_unit`, `pressure_unit`, `loading_unit` | `units_temperature`, `units_pressure`, `units_sorbed_amount` |
 | `material_unit`, `material_mass_unit`, `outgas_time_unit` | `units_mass`, `units_mass`, `units_time` |
 | `method` (experimental technique) | `exptl_method` |
+| `loading_basis` | `sorbed_amount_basis` |
+| `adsnt_basis` | `adsnt_basis` |
+
+The legacy names above are no longer accepted anywhere: the alias layer that
+mapped them onto canonical keys (`normalize_metadata`/`revert_metadata` in
+`common_utils`) was removed. All parser-facing code and tests use the
+canonical names directly.
+
+### Manufacturer-specific metadata mappings
+
+Manufacturer-specific keys are mapped to canonical AIF keys at parse time,
+directly in each manufacturer reader's `_META_DICT` (3P Excel, BEL
+DAT/CSV/Excel, mic Excel). The AIF schema layer contains no
+manufacturer-specific entries. Keys that exist in the v1p0 schema table
+(e.g. `analysis_bet_area`, `analysis_total_pore_volume`,
+`adsorptive_cross_sectional_area`) are written under their canonical tags;
+keys outside the schema table are written under the bare `_key` tag
+(e.g. `_exptl_date_finished`, `_instrument_software_version`,
+`_analysis_bet_area_point`, `_analysis_average_pore_size`,
+`_adsnt_molecular_weight`, `_instrument_temperature_manifold`).
+
+| Previous key | Canonical key | Notes |
+|---|---|---|
+| `bet_surface_area` (3P), `sample_surface_area` (BEL) | `analysis_bet_area` | Numeric; comma decimals converted; BEL unit suffix stripped. |
+| `analysis_surface_area` (BEL `as/`) | `analysis_bet_area` | Numeric. |
+| `total_pore_volume_at_p/p0_=_0.99000` (3P) | `analysis_total_pore_volume` | Numeric; dot and comma variants mapped. |
+| `single_point_bet_surface_area_at_p/p0=0.20000` (3P) | `analysis_bet_area_point` | Numeric. |
+| `average_pore_diameter_(4v/a)` (3P) | `analysis_average_pore_size` | Numeric. |
+| `stoped_time` (3P) | `exptl_date_finished` | Parsed as date, ISO format. |
+| `software_version` (BEL) | `instrument_software_version` | String. |
+| `apparatus_temperature` (BEL) | `instrument_temperature_manifold` | String, unit suffix retained (`'25.000 C'`). |
+| `sample_molecular_weight` (BEL) | `adsnt_molecular_weight` | Numeric. |
+| `adsorptive_surface_area` (BEL) | `adsorptive_cross_sectional_area` | String, unit suffix retained. |
+
+Note: `aif_dictionary.json` has no `analysis` or `instrument` sections; the
+canonical tags that are in the v1p0 schema table pass validation only because
+the dictionary root allows additional properties. Adding these sections
+upstream remains an open item.
 
 ### Other possible renamings (deferred)
 
@@ -77,7 +146,7 @@ The parser return dictionaries now use AIF names without the leading underscore 
 | `material_description`, `dvs_sample_description` | `adsnt_info` | Confirm these describe the adsorbent, not the experiment; define conflict/merge policy if both exist. |
 | `comment`, `comment3`, `comment4` | `adsnt_info` or `adsnt_degas_summary` | Free text may contain experiment notes or degassing conditions; content cannot be inferred from the key. |
 | `isotherm_type`, `isotherm_data` | `exptl_isotherm_type` | AIF means absolute/excess/net; generic formats may mean point/model. Different concepts. |
-| `date_report`, `date_finished`, DVS file/sequence/method dates | `audit_creation_date` or other date fields | Report creation, experiment completion, and AIF creation differ. Preserve provenance; also verify the source meaning of existing `exptl_date`. |
+| `date_report`, DVS file/sequence/method dates | `audit_creation_date` or other date fields | Report creation, experiment completion, and AIF creation differ. Preserve provenance; also verify the source meaning of existing `exptl_date`. `exptl_date_finished` is now implemented for 3P `stoped_time`. |
 | `dvs_method_name`, `run_mode` | `exptl_method` | Instrument program names and run modes are not volumetric/gravimetric/etc. |
 | `adsorptive_components` | `adsorptive_component` | Collection name can align with schema, but nested `name`/`formula` keys and compatibility require a separate migration. |
 | `pressure`, `loading`, `pressure_saturation` | `adsorp_pressure`/`desorp_pressure`, `adsorp_amount`/`desorp_amount`, `adsorp_p0`/`desorp_p0` | Combined reader data would need branch-specific structures. Conversion to absolute pressure stays in the writer. |

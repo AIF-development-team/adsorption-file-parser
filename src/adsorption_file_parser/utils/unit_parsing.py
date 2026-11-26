@@ -151,32 +151,32 @@ def clean_string(text: str, patterns: 'list[str]') -> str:
     return text.lower().strip()
 
 
-def find_loading_basis(loading_unit):
+def find_sorbed_amount_basis(sorbed_amount_unit):
     """Find the loading basis from the unit"""
-    if loading_unit in _MOLAR_UNITS:
+    if sorbed_amount_unit in _MOLAR_UNITS:
         return 'molar'
-    if loading_unit in _MASS_UNITS:
+    if sorbed_amount_unit in _MASS_UNITS:
         return 'mass'
-    if loading_unit in _VOLUME_UNITS:
+    if sorbed_amount_unit in _VOLUME_UNITS:
         logger.warning(
-            f"The loading unit '{loading_unit}' is ambiguous. "
+            f"The loading unit '{sorbed_amount_unit}' is ambiguous. "
             'It can mean either gas at STP, gas at isotherm temperature '
             'or liquid volume. Here we assumed it is gas at isotherm temperature. '
             'DOUBLE CHECK if this is the case !!!'
         )
         return 'volume_gas'
-    raise ParsingError(f"Cannot understand loading units in '{loading_unit}'.")
+    raise ParsingError(f"Cannot understand loading units in '{sorbed_amount_unit}'.")
 
 
-def find_material_basis(material_unit):
+def find_adsorbent_basis(adsorbent_unit):
     """Find the material basis from the unit"""
-    if material_unit in _MASS_UNITS:
+    if adsorbent_unit in _MASS_UNITS:
         return 'mass'
-    if material_unit in _VOLUME_UNITS:
+    if adsorbent_unit in _VOLUME_UNITS:
         return 'volume'
-    if material_unit in _MOLAR_UNITS:
+    if adsorbent_unit in _MOLAR_UNITS:
         return 'molar'
-    raise ParsingError(f"Cannot understand material units in '{material_unit}'.")
+    raise ParsingError(f"Cannot understand material units in '{adsorbent_unit}'.")
 
 
 def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tuple[str, str]':
@@ -191,9 +191,9 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     or in a fractional/percentage amount adsorbed.
     """
     final_units = {
-        'loading_basis': None,
+        'sorbed_amount_basis': None,
         'units_sorbed_amount': None,
-        'material_basis': None,
+        'adsnt_basis': None,
         'units_mass': None,
     }
     if missing_units:
@@ -206,11 +206,11 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     # the string can be a single descriptor like "wt%" or "fractional volume"
     for lbasis, lbtext in ALIAS_FRACTION.items():
         if any(text in loading_string_clean for text in lbtext):
-            final_units['loading_basis'] = lbasis
+            final_units['sorbed_amount_basis'] = lbasis
 
             for mbasis, mbtext in ALIAS_BASIS.items():
                 if any(text in loading_string_clean for text in mbtext):
-                    final_units['material_basis'] = mbasis
+                    final_units['adsnt_basis'] = mbasis
 
                     return final_units
             raise ParsingError(error_text)
@@ -221,7 +221,7 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     stp = False
     if 'stp' in loading_string_clean:
         stp = True
-        final_units['loading_basis'] = 'molar'
+        final_units['sorbed_amount_basis'] = 'molar'
         loading_string_clean = re.sub(r'stp', '', loading_string_clean)
         loading_string_clean = re.sub(r'\s+', ' ', loading_string_clean).strip()
 
@@ -242,10 +242,10 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     if stp:
         loading_unit = loading_unit + '(STP)'
 
-    final_units['loading_basis'] = find_loading_basis(loading_unit)
+    final_units['sorbed_amount_basis'] = find_sorbed_amount_basis(loading_unit)
     final_units['units_sorbed_amount'] = loading_unit
 
-    final_units['material_basis'] = find_material_basis(material_unit)
+    final_units['adsnt_basis'] = find_adsorbent_basis(material_unit)
     final_units['units_mass'] = material_unit
 
     return final_units

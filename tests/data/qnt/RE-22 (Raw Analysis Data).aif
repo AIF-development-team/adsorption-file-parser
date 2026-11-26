@@ -1,10 +1,17 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_filename                   'RE-22.qps'
 
+_exptl_cell_id                    '0'
 _exptl_date                       '2020-07-01T00:00:00'
+_exptl_end_of_run                 '2020/07/01 4:16:54'
+_exptl_equilibration_time         '120/120 sec (ads/des)'
+_exptl_equilibration_timeout      '240/240 sec (ads/des)'
 _exptl_instrument                 'Nova Station C'
+_exptl_measurement_duration       '748.4 min'
 _exptl_method                     'volumetric'
 _exptl_operator                   'TU DD'
+_exptl_pressure_tolerance         '0.100/0.100 (ads/des)'
 _exptl_temperature                273.0
 
 _adsnt_degas_temperature          393.15
@@ -12,6 +19,7 @@ _adsnt_degas_time                 20.0
 _adsnt_material_name              'RE-22'
 _adsnt_sample_mass                0.032
 _adsnt_sample_name                'RE-22'
+_adsnt_volume                     '1 cc'
 
 _adsorptive_name                  'Nitrogen'
 
@@ -21,16 +29,8 @@ _units_sorbed_amount              'cc'
 _units_temperature                'K'
 _units_time                       'hrs'
 
-_qnt_adsnt_volume                 '1 cc'
-_qnt_exptl_cell_id                '0'
-_qnt_exptl_end_of_run             '2020/07/01 4:16:54'
-_qnt_exptl_equilibration_time     '120/120 sec (ads/des)'
-_qnt_exptl_equilibration_timeout  '240/240 sec (ads/des)'
-_qnt_exptl_measurement_duration   '748.4 min'
-_qnt_exptl_pressure_tolerance     '0.100/0.100 (ads/des)'
-_qnt_filename                     'RE-22.qps'
-_qnt_report_date                  '2021/02/18'
-_qnt_report_operator              'TU DD'
+_report_date                      '2021/02/18'
+_report_operator                  'TU DD'
 
 loop_
 _adsorp_index

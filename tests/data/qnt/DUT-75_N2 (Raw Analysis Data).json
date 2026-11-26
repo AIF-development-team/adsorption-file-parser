@@ -6,7 +6,7 @@
         "report_date": "2020/05/06",
         "adsnt_sample_name": "US_540_DUT75_N2",
         "adsnt_material_name": "US_540_DUT75_N2",
-        "filename": "US_540_DUT75_N2.raw",
+        "audit_filename": "US_540_DUT75_N2.raw",
         "material_description": "US_540_DUT75_N2",
         "comment": "",
         "adsnt_degas_time": "17.5 hrs",
@@ -19,7 +19,7 @@
         "exptl_instrument": "Autosorb Station 1",
         "exptl_temperature": 77.3,
         "units_mass": "g",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "units_temperature": "K",
         "units_pressure": "Torr",
         "pressure_saturation_unit": "Torr",
@@ -30,7 +30,8 @@
         "pressure_mode": "absolute",
         "original_pressure_string": "Torr",
         "original_loading_string": "cc",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
+        "exptl_method": "volumetric",
         "filetype": "qnt"
     },
     "data": {

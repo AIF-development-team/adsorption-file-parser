@@ -29,15 +29,16 @@ def test_make_aif_writes_dictionary_fields_and_typed_values(tmp_path, filetype, 
     meta = {
         'filetype': filetype,
         'material': 'sample "A"',
-        'adsorbate': 'carbon dioxide',
-        'temperature': 0.0,
-        'temperature_unit': 'K',
-        'operator': 'Jane "Lead" Scientist',
-        'date': '2024-01-02T03:04:05',
-        'material_mass': 0.0,
-        'material_unit': 'g',
-        'pressure_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'adsorptive_name': 'carbon dioxide',
+        'exptl_temperature': 0.0,
+        'units_temperature': 'K',
+        'exptl_operator': 'Jane "Lead" Scientist',
+        'exptl_date': '2024-01-02T03:04:05',
+        'adsnt_sample_mass': 0.0,
+        'units_mass': 'g',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
+        'exptl_method': method,
     }
     data = {
         'pressure': [0.0, 1.0, 0.5],
@@ -89,13 +90,13 @@ def test_make_aif_uses_explicit_method_and_material_name(tmp_path):
         {
             'filetype': 'smsdvs',
             'material': 'sample-1',
-            'material_name': 'zeolite',
-            'adsorbate': 'water',
-            'temperature': 298.0,
-            'temperature_unit': 'K',
-            'pressure_unit': 'kPa',
-            'loading_unit': 'wt%',
-            'method': 'gravimetric',
+            'adsnt_material_name': 'zeolite',
+            'adsorptive_name': 'water',
+            'exptl_temperature': 298.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'wt%',
+            'exptl_method': 'gravimetric',
         },
         {'pressure': [1.0], 'loading': [2.0]},
     )
@@ -119,10 +120,10 @@ def test_make_aif_writes_mixture_components_as_indexed_loop(tmp_path):
                 {'name': 'nitrogen', 'formula': 'N2'},
                 {'name': 'carbon dioxide', 'formula': 'CO2', 'cas': '124-38-9'},
             ],
-            'temperature': 77.0,
-            'temperature_unit': 'K',
-            'pressure_unit': 'kPa',
-            'loading_unit': 'mmol/g',
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'mmol/g',
         },
         {'pressure': [1.0], 'loading': [2.0]},
     )
@@ -140,6 +141,65 @@ def test_make_aif_writes_mixture_components_as_indexed_loop(tmp_path):
     assert block.find_value('_adsorptive_name') is None
 
 
+def test_make_aif_writes_unknown_component_fields_as_loop_columns(tmp_path):
+    """Unknown component fields are preserved as extra loop columns."""
+    output_path = tmp_path / 'mixture-extra.aif'
+    make_aif(
+        output_path,
+        {
+            'filetype': 'generic',
+            'material': 'sample-1',
+            'adsorptive_components': [
+                {
+                    'name': 'nitrogen',
+                    'molar_mass': '28.0134',
+                    'boiling_point_k': 77.35,
+                },
+                {'name': 'carbon dioxide', 'molar_mass': '44.0095'},
+            ],
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'mmol/g',
+        },
+        {'pressure': [1.0], 'loading': [2.0]},
+    )
+    block = cif.read(str(output_path)).sole_block()
+    validate_aif_content(output_path.read_text(encoding='utf-8'))
+
+    assert [
+        cif.as_string(value)
+        for value in block.find_values('_adsorptive_component_molar_mass')
+    ] == ['28.0134', '44.0095']
+    assert [
+        value for value in block.find_values('_adsorptive_component_boiling_point_k')
+    ] == ['77.35', '.']
+
+
+def test_make_aif_keeps_unknown_single_component_fields_as_scalars(tmp_path):
+    """Unknown fields of a single component are written as scalar tags."""
+    output_path = tmp_path / 'single-extra.aif'
+    make_aif(
+        output_path,
+        {
+            'filetype': 'generic',
+            'material': 'sample-1',
+            'adsorptive_components': [
+                {'name': 'nitrogen', 'molar_mass': '28.0134'},
+            ],
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'mmol/g',
+        },
+        {'pressure': [1.0], 'loading': [2.0]},
+    )
+    block = cif.read(str(output_path)).sole_block()
+    validate_aif_content(output_path.read_text(encoding='utf-8'))
+
+    assert cif.as_string(block.find_value('_adsorptive_molar_mass')) == '28.0134'
+
+
 def test_make_aif_keeps_single_component_as_scalar_adsorptive(tmp_path):
     """Represent one listed component using the existing scalar adsorptive tags."""
     output_path = tmp_path / 'single-component.aif'
@@ -149,10 +209,10 @@ def test_make_aif_keeps_single_component_as_scalar_adsorptive(tmp_path):
             'filetype': 'generic',
             'material': 'sample-1',
             'adsorptive_components': [{'name': 'nitrogen', 'formula': 'N2'}],
-            'temperature': 77.0,
-            'temperature_unit': 'K',
-            'pressure_unit': 'kPa',
-            'loading_unit': 'mmol/g',
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'mmol/g',
         },
         {'pressure': [1.0], 'loading': [2.0]},
     )
@@ -172,11 +232,11 @@ def test_make_aif_quotes_punctuation_and_encodes_non_ascii_metadata_tags(tmp_pat
         {
             'filetype': 'bel',
             'material': 'sample-1',
-            'adsorbate': 'nitrogen',
-            'temperature': 77.0,
-            'temperature_unit': 'K',
-            'pressure_unit': 'kPa',
-            'loading_unit': 'mmol/g',
+            'adsorptive_name': 'nitrogen',
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'mmol/g',
             'measurement_duration': '32:21:22',
             '\u30d5\u3041\u3044\u308b\u540d': '\u8a66\u6599.dat',
         },
@@ -184,9 +244,9 @@ def test_make_aif_quotes_punctuation_and_encodes_non_ascii_metadata_tags(tmp_pat
     )
     block = cif.read(str(output_path)).sole_block()
 
-    assert cif.as_string(block.find_value('_bel_measurement_duration')) == '32:21:22'
+    assert cif.as_string(block.find_value('_measurement_duration')) == '32:21:22'
     assert cif.as_string(
-        block.find_value('_bel__u30D5__u3041__u3044__u308B__u540D_')
+        block.find_value('__u30D5__u3041__u3044__u308B__u540D_')
     ) == '\u8a66\u6599.dat'
     assert all(
         tag.isascii() for item in block for tag in (
@@ -234,7 +294,7 @@ def test_dictionary_declares_mixture_components_as_array_of_rows():
         ([{}], {}, 'requires a name'),
         (
             [{'name': 'nitrogen'}, {'name': 'carbon dioxide'}],
-            {'adsorbate': 'nitrogen'},
+            {'adsorptive_name': 'nitrogen'},
             "not both",
         ),
     ],
@@ -245,10 +305,10 @@ def test_make_aif_rejects_invalid_mixture_metadata(tmp_path, components, meta, e
         'filetype': 'generic',
         'material': 'sample-1',
         'adsorptive_components': components,
-        'temperature': 77.0,
-        'temperature_unit': 'K',
-        'pressure_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
         **meta,
     }
 
@@ -272,13 +332,13 @@ def test_make_aif_parses_legacy_mass_with_unit(tmp_path, mass, expected_mass):
     meta = {
         'filetype': '3p',
         'material': 'sample-1',
-        'adsorbate': 'nitrogen',
-        'temperature': 77.0,
-        'temperature_unit': 'K',
-        'material_mass': mass,
-        'material_unit': 'g',
-        'pressure_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        'adsnt_sample_mass': mass,
+        'units_mass': 'g',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
     }
 
     output_path = tmp_path / 'legacy-mass.aif'
@@ -287,7 +347,7 @@ def test_make_aif_parses_legacy_mass_with_unit(tmp_path, mass, expected_mass):
 
     assert cif.as_number(block.find_value('_adsnt_sample_mass')) == expected_mass
     assert cif.as_string(block.find_value('_units_mass')) == 'g'
-    assert meta['material_mass'] == mass
+    assert meta['adsnt_sample_mass'] == mass
 
 
 def test_make_aif_parses_quantachrome_degas_metadata(tmp_path):
@@ -298,13 +358,13 @@ def test_make_aif_parses_quantachrome_degas_metadata(tmp_path):
         {
             'filetype': 'qnt',
             'material': 'sample-1',
-            'adsorbate': 'nitrogen',
-            'temperature': 77.0,
-            'temperature_unit': 'K',
-            'pressure_unit': 'mmHg',
-            'loading_unit': 'cc',
-            'outgas_time': '12.0 hrs       Final',
-            'outgas_temperature': '100.0 \ufffdC',
+            'adsorptive_name': 'nitrogen',
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'mmHg',
+            'units_sorbed_amount': 'cc',
+            'adsnt_degas_time': '12.0 hrs       Final',
+            'adsnt_degas_temperature': '100.0 \ufffdC',
         },
         {'pressure': [1.0], 'loading': [2.0]},
     )
@@ -313,7 +373,7 @@ def test_make_aif_parses_quantachrome_degas_metadata(tmp_path):
     assert cif.as_number(block.find_value('_adsnt_degas_time')) == 12.0
     assert cif.as_string(block.find_value('_units_time')) == 'hrs'
     assert cif.as_number(block.find_value('_adsnt_degas_temperature')) == 373.15
-    assert cif.as_string(block.find_value('_qnt_outgas_time_note')) == 'Final'
+    assert cif.as_string(block.find_value('_outgas_time_note')) == 'Final'
 
 
 def test_make_aif_omits_incomplete_points_from_aligned_branches(tmp_path, caplog):
@@ -324,11 +384,11 @@ def test_make_aif_omits_incomplete_points_from_aligned_branches(tmp_path, caplog
         {
             'filetype': 'generic',
             'material': 'sample-1',
-            'adsorbate': 'nitrogen',
-            'temperature': 77.0,
-            'temperature_unit': 'K',
-            'pressure_unit': 'kPa',
-            'loading_unit': 'mmol/g',
+            'adsorptive_name': 'nitrogen',
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+            'units_pressure': 'kPa',
+            'units_sorbed_amount': 'mmol/g',
         },
         {
             'pressure': [1.0, 2.0, 3.0, 4.0],
@@ -366,12 +426,12 @@ def test_make_aif_converts_relative_pressure_to_absolute(tmp_path, data):
     meta = {
         'filetype': 'generic',
         'material': 'sample-1',
-        'adsorbate': 'nitrogen',
-        'temperature': 77.0,
-        'temperature_unit': 'K',
-        'pressure_unit': 'kPa',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
         'pressure_saturation_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'units_sorbed_amount': 'mmol/g',
     }
     if relative_pressure_in_pressure_column:
         meta['pressure_mode'] = 'relative'
@@ -392,11 +452,11 @@ def test_make_aif_rejects_relative_pressure_without_saturation_pressure(tmp_path
             {
                 'filetype': 'generic',
                 'material': 'sample-1',
-                'adsorbate': 'nitrogen',
-                'temperature': 77.0,
-                'temperature_unit': 'K',
+                'adsorptive_name': 'nitrogen',
+                'exptl_temperature': 77.0,
+                'units_temperature': 'K',
                 'pressure_mode': 'relative',
-                'loading_unit': 'mmol/g',
+                'units_sorbed_amount': 'mmol/g',
             },
             {'pressure': [0.25, 0.5], 'loading': [1.0, 2.0]},
         )
@@ -422,14 +482,14 @@ def test_make_aif_expands_scalar_saturation_pressure(tmp_path, data):
     meta = {
         'filetype': 'generic',
         'material': 'sample-1',
-        'adsorbate': 'nitrogen',
-        'temperature': 77.0,
-        'temperature_unit': 'K',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
         'pressure_mode': 'relative',
-        'pressure_unit': 'kPa',
+        'units_pressure': 'kPa',
         'pressure_saturation_unit': 'kPa',
-        '_adsorptive_pressure_saturation': 100.0,
-        'loading_unit': 'mmol/g',
+        'adsorptive_pressure_saturation': 100.0,
+        'units_sorbed_amount': 'mmol/g',
     }
 
     output_path = tmp_path / 'scalar-saturation.aif'
@@ -448,13 +508,13 @@ def test_make_aif_rejects_mismatched_saturation_pressure_unit(tmp_path):
             {
                 'filetype': 'generic',
                 'material': 'sample-1',
-                'adsorbate': 'nitrogen',
-                'temperature': 77.0,
-                'temperature_unit': 'K',
-                'pressure_unit': 'kPa',
+                'adsorptive_name': 'nitrogen',
+                'exptl_temperature': 77.0,
+                'units_temperature': 'K',
+                'units_pressure': 'kPa',
                 'pressure_saturation_unit': 'torr',
-                '_adsorptive_pressure_saturation': 100.0,
-                'loading_unit': 'mmol/g',
+                'adsorptive_pressure_saturation': 100.0,
+                'units_sorbed_amount': 'mmol/g',
             },
             {'pressure': [25.0, 50.0], 'loading': [1.0, 2.0]},
         )
@@ -468,10 +528,10 @@ def test_make_aif_reports_missing_adsorptive(tmp_path):
             {
                 'filetype': 'generic',
                 'material': 'sample-1',
-                'temperature': 298.0,
-                'temperature_unit': 'K',
-                'pressure_unit': 'kPa',
-                'loading_unit': 'mmol/g',
+                'exptl_temperature': 298.0,
+                'units_temperature': 'K',
+                'units_pressure': 'kPa',
+                'units_sorbed_amount': 'mmol/g',
             },
             {'pressure': [1.0], 'loading': [2.0]},
         )
@@ -518,21 +578,63 @@ def test_canonical_metadata_converts_embedded_units(
 @pytest.mark.parametrize(
     'extra, message',
     [
-        ({'temperature': 77.0, 'exptl_temperature': 88.0}, 'Conflicting values'),
-        ({'temperature_unit': 'unknown'}, 'Unsupported temperature unit'),
-        ({'outgas_time': '2 fortnight', 'outgas_time_unit': 'h'}, 'Unsupported time unit'),
+        ({'units_temperature': 'unknown'}, 'Unsupported temperature unit'),
+        ({'adsnt_degas_time': '2 fortnight', 'units_time': 'h'}, 'Unsupported time unit'),
     ],
 )
 def test_metadata_rejects_conflicts_and_unknown_units(tmp_path, extra, message):
     """Do not silently prefer conflicting aliases or guess conversion factors."""
     meta = {
         'material': 'sample',
-        'adsorbate': 'nitrogen',
-        'temperature': 77.0,
-        'temperature_unit': 'K',
-        'pressure_unit': 'kPa',
-        'loading_unit': 'mmol/g',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
         **extra,
     }
     with pytest.raises(ParsingError, match=message):
         make_aif(tmp_path / 'invalid.aif', meta, {'pressure': [1.0], 'loading': [2.0]})
+
+
+def test_make_aif_writes_scalars_in_group_order(tmp_path):
+    """Scalars are emitted grouped by tag namespace, with the mixture loop in place."""
+    meta = {
+        'digitization_software': 'afp',
+        'citation_doi': '10.1234/foo',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        'units_pressure': 'kPa',
+        'units_sorbed_amount': 'mmol/g',
+        'material': 'sample-1',
+        'exptl_method': 'volumetric',
+        'analysis_bet_area': 1200.5,
+        'instrument_serialnumber': 'SN-1',
+        'adsorptive_components': [
+            {'name': 'nitrogen', 'inchi': 'inchi-1'},
+            {'name': 'oxygen', 'molar_fraction': 0.21},
+        ],
+    }
+    data = {'pressure': [1.0, 2.0, 1.5], 'loading': [2.0, 3.0, 1.5], 'branch': [0, 0, 1]}
+    output = tmp_path / 'ordered.aif'
+    make_aif(output, meta, data)
+
+    tags = [
+        item.pair[0].lower()
+        for item in cif.read(str(output)).sole_block()
+        if item.pair is not None
+    ]
+    groups = []
+    for tag in tags:
+        group = tag.split('_')[1]
+        if group not in groups:
+            groups.append(group)
+    assert groups == [
+        'audit', 'exptl', 'adsnt', 'units', 'citation', 'digitization',
+        'analysis', 'instrument',
+    ]
+    # The mixture loop belongs to the adsorptive group, between adsnt and units.
+    text = output.read_text(encoding='utf-8')
+    assert text.index('_adsnt_material_name') < text.index('loop_') < (
+        text.index('_units_temperature')
+    )

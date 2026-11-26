@@ -78,7 +78,7 @@ _META_DICT = {
         'text': ('run mode:', ),
         'type': 'string',
     },
-    'exptl_end_of_run': {
+    'exptl_date_finished': {
         'text': ('end of run:', ),
         'type': 'datetime',
     },
@@ -160,7 +160,7 @@ def parse(path):
         vals = find_key_vals_from_keys(line8, ['Sample ID:', 'Filename:'])
         meta['adsnt_sample_name'] = vals[0]
         meta['adsnt_material_name'] = vals[0]
-        meta['filename'] = vals[1]
+        meta['audit_filename'] = vals[1]
 
         line9 = file.readline()
         vals = find_key_vals_from_keys(line9, ['Sample Desc:', 'Comment:'])
@@ -234,7 +234,7 @@ def parse(path):
     # takes care of pressure, loading and other units
     meta['adsnt_sample_mass'] = mass
     meta['units_mass'] = mass_unit
-    meta['material_basis'] = unit_parsing.find_loading_basis(mass_unit)
+    meta['adsnt_basis'] = unit_parsing.find_sorbed_amount_basis(mass_unit)
     meta['exptl_temperature'] = temp
     meta['units_temperature'] = unit_parsing.parse_temperature_unit(temp_unit)
     for i, h in enumerate(head):
@@ -256,10 +256,12 @@ def parse(path):
 
     if meta['units_sorbed_amount'] in ['cc']:
         meta['units_sorbed_amount'] += '(STP)'
-    meta['loading_basis'] = unit_parsing.find_loading_basis(meta['units_sorbed_amount'])
+    meta['sorbed_amount_basis'] = unit_parsing.find_sorbed_amount_basis(meta['units_sorbed_amount'])
 
     if meta.get('exptl_date'):
         meta['exptl_date'] = util.handle_string_date(meta['exptl_date'])
+
+    meta['exptl_method'] = 'volumetric'
 
     # pack data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

@@ -35,6 +35,33 @@ _META_DICT = {
         'text': ['temperature unit', 'temperature_unit'],
         'type': 'string'
     },
+    'analysis_bet_area': {
+        'text': ['bet surface area', 'bet surface area:'],
+        'type': 'numeric'
+    },
+    'analysis_bet_area_point': {
+        'text': ['single point bet surface area at p/p0=0.20000'],
+        'type': 'numeric'
+    },
+    'analysis_total_pore_volume': {
+        'text': [
+            'total pore volume at p/p0 = 0.99000',
+            'total pore volume at p/p0 = 0.99000:',
+            'total pore volume at p/p0 = 0,99000:',
+        ],
+        'type': 'numeric'
+    },
+    'analysis_average_pore_size': {
+        'text': [
+            'average pore diameter (4v/a)',
+            'average pore diameter (4v/a):',
+        ],
+        'type': 'numeric'
+    },
+    'exptl_date_finished': {
+        'text': ['stoped time'],
+        'type': 'date'
+    },
 }
 
 _DATA_DICT = {
@@ -114,7 +141,13 @@ def parse(path):
         if val is None:
             meta[key] = None
         elif tp == 'numeric':
-            meta[key] = val
+            if isinstance(val, str):
+                val = val.replace(',', '.')
+            try:
+                meta[key] = util.handle_string_numeric(val)
+            except ValueError:
+                # values with a unit suffix (e.g. '0.1747(g)') are kept as-is
+                meta[key] = val
         elif tp == 'date':
             meta[key] = util.handle_string_date(val)
         elif tp == 'string':
@@ -155,6 +188,7 @@ def parse(path):
     # Set extra metadata
     meta['exptl_instrument'] = '3P'
     meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
+    meta['exptl_method'] = 'volumetric'
 
     return meta, data
 

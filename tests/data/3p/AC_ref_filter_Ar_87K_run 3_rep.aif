@@ -2,6 +2,7 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 
 _exptl_date                       '2021-09-01T13:28:14'
+_exptl_date_finished              '2021-09-02T13:44:10'
 _exptl_instrument                 '3P'
 _exptl_method                     'volumetric'
 _exptl_temperature                87.0
@@ -17,12 +18,12 @@ _units_pressure                   'kPa'
 _units_sorbed_amount              'cm³/g STP'
 _units_temperature                'K'
 
-_3p_average_pore_diameter__u0028_4v_u002F_a_u0029_ '2.121'
-_3p_bet_surface_area              '1534.746'
-_3p_project                       'CO2 Ads MOF'
-_3p_single_point_bet_surface_area_at_p_u002F_p0_u003D_0_u002E_20000 '1647.117'
-_3p_stoped_time                   '2021-09-02 13:44:10'
-_3p_total_pore_volume_at_p_u002F_p0__u003D__0_u002E_99000 '0.814'
+_analysis_average_pore_size       '2.121'
+_analysis_bet_area                1534.746
+_analysis_bet_area_point          '1647.117'
+_analysis_total_pore_volume       0.814
+
+_project                          'CO2 Ads MOF'
 
 loop_
 _adsorp_index

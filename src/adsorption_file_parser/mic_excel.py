@@ -194,6 +194,7 @@ def parse(path):
     meta['exptl_instrument'] = str(sheet.cell(1, 0).value)
     meta['instrument_details'] = str(sheet.cell(2, 1).value)
     meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
+    meta['exptl_method'] = 'volumetric'
 
     return meta, data
 

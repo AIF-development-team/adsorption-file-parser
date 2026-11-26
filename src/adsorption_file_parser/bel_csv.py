@@ -5,6 +5,7 @@ from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
 from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
+from adsorption_file_parser.bel_common import _normalise_bel_meta
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
 
@@ -100,10 +101,12 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
                     line = file.readline()
 
     # Format extra metadata
-    meta['exptl_instrument'] = 'BEL ' + meta['_instrument_serialnumber']
+    meta['exptl_instrument'] = 'BEL ' + meta['instrument_serialnumber']
+    _normalise_bel_meta(meta)
     if not meta['adsnt_sample_name']:
         meta['adsnt_material_name'] = meta['file_name']
         meta['adsnt_sample_name'] = meta['file_name']
+    meta['exptl_method'] = 'volumetric'
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

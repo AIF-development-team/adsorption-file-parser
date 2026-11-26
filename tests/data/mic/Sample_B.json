@@ -14,9 +14,9 @@
         "pressure_mode": "absolute",
         "units_pressure": "torr",
         "original_pressure_string": "mmHg",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
         "units_sorbed_amount": "cm3(STP)",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
         "errors": [
             "BET Calculation: At least 2 Points must be supplied for the BET Calculation's Least Squares Fit",
@@ -29,6 +29,7 @@
         "exptl_instrument": "TriStar II 3020 3.02",
         "instrument_details": "Serial # 1306  Unit 2  Port 2",
         "adsnt_material_name": "Sample B",
+        "exptl_method": "volumetric",
         "filetype": "mic"
     },
     "data": {

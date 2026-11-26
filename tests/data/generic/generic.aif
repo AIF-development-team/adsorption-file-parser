@@ -1,8 +1,8 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_author                     'JDE'
 
 _exptl_date                       '2023-03-12T00:00:00'
-_exptl_digitizer                  'JDE'
 _exptl_instrument                 'Test-instrument'
 _exptl_method                     'volumetric'
 _exptl_operator                   'JDE'

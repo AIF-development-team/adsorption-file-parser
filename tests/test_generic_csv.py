@@ -29,7 +29,11 @@ class TestGeneric():
         with open(json_path, 'r', encoding='utf8') as file:
             result_dict_json = json.load(file)
 
-        assert result_dict == result_dict_json
+        # Compare the JSON representation so values such as NaN (which are
+        # unequal to themselves) don't cause a false failure after round-trip.
+        assert json.dumps(result_dict, sort_keys=True) == json.dumps(
+            result_dict_json, sort_keys=True
+        )
 
         aif_path = path.with_suffix('.aif')
         if RECREATE:

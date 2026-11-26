@@ -26,14 +26,14 @@ _units_temperature                'K'
 _units_time                       'SEC'
 _units_volume                     'cm^3'
 
-_bel__u30D0__u30FC__u30B8__u30E7__u30F3_ '0.95'
-_bel__u30D5__u30A1__u30A4__u30EB__u540D_ 'ASch082C_Zntmbdcdabco_C2H6_Exp190819.DAT'
-_bel__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '85'
-_bel__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '25 ℃'
-_bel__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '0'
-
 _instrument_comment4              '20190819'
 _instrument_serialnumber          'VC-05'
+
+__u30D0__u30FC__u30B8__u30E7__u30F3_ '0.95'
+__u30D5__u30A1__u30A4__u30EB__u540D_ 'ASch082C_Zntmbdcdabco_C2H6_Exp190819.DAT'
+__u5438__u7740__u30C7__u30FC__u30BF__u6570_ '85'
+__u7A7A__u6C17__u6052__u6E29__u69FD__u6E29__u5EA6_ '25 ℃'
+__u8131__u7740__u30C7__u30FC__u30BF__u6570_ '0'
 
 loop_
 _adsorp_index

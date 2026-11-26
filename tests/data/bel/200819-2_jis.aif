@@ -17,7 +17,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.1874
 _adsnt_sample_name                '0.66K'
 
-_adsorptive_cross_sectional_area  '0'
+_adsorptive_cross_sectional_area  '0.0'
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
@@ -27,14 +27,14 @@ _units_temperature                'K'
 _units_time                       'sec'
 _units_volume                     'ml'
 
-_bel__u5438__u7740__u5206__u5B50__u91CF_ '0.00'
-_bel__u6E2C__u5B9A__u30E2__u30FC__u30C9_ '2'
-_bel__u8A66__u6599__u5206__u5B50__u91CF_ '0.00'
-_bel__u8A66__u6599__u6BD4__u8868__u9762__u7A4D_ '0.0000 m2_g-1'
-
 _instrument_comment3              'prevac. R.T. 24h'
 _instrument_comment4              'リーク量：0.105Pa/Min  測定前真空度：1.784E-4Pa'
 _instrument_serialnumber          '00356'
+
+__u5438__u7740__u5206__u5B50__u91CF_ '0.00'
+__u6E2C__u5B9A__u30E2__u30FC__u30C9_ '2'
+__u8A66__u6599__u5206__u5B50__u91CF_ '0.00'
+__u8A66__u6599__u6BD4__u8868__u9762__u7A4D_ '0.0000 m2_g-1'
 
 loop_
 _adsorp_index

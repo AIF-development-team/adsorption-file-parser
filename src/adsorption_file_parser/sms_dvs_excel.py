@@ -27,7 +27,7 @@ _META_DICT = {
         'type': 'string',
         'xl_ref': (0, 1)
     },
-    '_adsorptive_pressure_saturation': {
+    'adsorptive_pressure_saturation': {
         'text': ('vapour pressure [torr]:', ),
         'type': 'numeric',
         'xl_ref': (0, 1)
@@ -206,8 +206,9 @@ def parse(path):
 
     # Set extra metadata
     meta['units_mass'] = 'mg'
-    meta['material_basis'] = 'mass'
+    meta['adsnt_basis'] = 'mass'
     meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
+    meta['exptl_method'] = 'gravimetric'
 
     return meta, data
 
@@ -245,7 +246,7 @@ def _parse_header(sheet, row, col):
         headers['amount_des'] = col + 2
 
     # TODO does this change?
-    units['loading_basis'] = 'percent'
+    units['sorbed_amount_basis'] = 'percent'
     units['units_sorbed_amount'] = None
 
     return headers, units

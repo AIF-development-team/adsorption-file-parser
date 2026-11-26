@@ -6,7 +6,7 @@
         "report_date": "2021/02/12",
         "adsnt_sample_name": "BF001_80p_N2_77",
         "adsnt_material_name": "BF001_80p_N2_77",
-        "filename": "BF001.QPS",
+        "audit_filename": "BF001.QPS",
         "material_description": "",
         "comment": "",
         "adsnt_sample_mass": 0.0101,
@@ -24,7 +24,7 @@
         "exptl_equilibration_time": "300/300 sec (ads/des)",
         "exptl_equilibration_timeout": "600/600 sec (ads/des)",
         "units_mass": "g",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "units_temperature": "K",
         "units_pressure": "mmHg",
         "pressure_saturation_unit": "mmHg",
@@ -35,7 +35,8 @@
         "pressure_mode": "absolute",
         "original_pressure_string": "mmHg",
         "original_loading_string": "cc",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
+        "exptl_method": "volumetric",
         "filetype": "qnt"
     },
     "data": {

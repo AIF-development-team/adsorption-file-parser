@@ -10,15 +10,16 @@
         "exptl_date_report": "2021-04-15T15:06:14",
         "adsnt_sample_mass": 1.0,
         "units_mass": "g",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
         "units_sorbed_amount": "cm3(STP)",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
         "pressure_mode": "relative",
         "units_pressure": null,
         "exptl_instrument": "3Flex 5.02",
         "instrument_details": "Port 1",
         "adsnt_material_name": "default",
+        "exptl_method": "volumetric",
         "filetype": "mic"
     },
     "data": {

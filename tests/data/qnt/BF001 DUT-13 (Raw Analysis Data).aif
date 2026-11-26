@@ -1,11 +1,19 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_filename                   'BF001.QPS'
 
+_exptl_cell_type                  '9mm small bulbRun modeStandard'
 _exptl_date                       '2018-12-21T00:00:00'
+_exptl_end_of_run                 '12/21/2018 11:11:37'
+_exptl_equilibration_time         '300/300 sec (ads/des)'
+_exptl_equilibration_timeout      '600/600 sec (ads/des)'
 _exptl_instrument                 'QuadraSorb Station 1'
+_exptl_measurement_duration       '1056.9 min'
 _exptl_method                     'volumetric'
 _exptl_operator                   'service'
+_exptl_pressure_tolerance         'variable/variable (ads/des)'
 _exptl_temperature                77.3
+_exptl_volume_void_method         'He Mode.'
 
 _adsnt_degas_temperature          273.15
 _adsnt_degas_time                 0.0
@@ -21,18 +29,12 @@ _units_sorbed_amount              'cc'
 _units_temperature                'K'
 _units_time                       'hrs'
 
-_qnt_equilibration_timeout_unit   'sec'
-_qnt_exptl_cell_type              '9mm small bulbRun modeStandard'
-_qnt_exptl_end_of_run             '12/21/2018 11:11:37'
-_qnt_exptl_equilibration_time     '300/300 sec (ads/des)'
-_qnt_exptl_equilibration_timeout  '600/600 sec (ads/des)'
-_qnt_exptl_measurement_duration   '1056.9 min'
-_qnt_exptl_pressure_tolerance     'variable/variable (ads/des)'
-_qnt_exptl_volume_void_method     'He Mode.'
-_qnt_filename                     'BF001.QPS'
-_qnt_instrument_version           '5.04'
-_qnt_report_date                  '2021/02/12'
-_qnt_report_operator              'service'
+_instrument_version               '5.04'
+
+_equilibration_timeout_unit       'sec'
+
+_report_date                      '2021/02/12'
+_report_operator                  'service'
 
 loop_
 _adsorp_index

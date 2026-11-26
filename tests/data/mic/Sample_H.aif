@@ -2,6 +2,8 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 
 _exptl_date                       '2019-06-17T15:59:45'
+_exptl_date_finished              '2019-06-18T16:36:00'
+_exptl_date_report                '2019-06-09T10:57:41'
 _exptl_instrument                 '3Flex 5.00'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Troy'
@@ -18,11 +20,11 @@ _units_pressure                   'mmHg'
 _units_sorbed_amount              'cm³/g STP'
 _units_temperature                'K'
 
-_mic_comment                      'Comments:'
-_mic_errors                       "['At least two points must be selected for this calculation.']"
-_mic_exptl_date_finished          '2019-06-18T16:36:00'
-_mic_exptl_date_report            '2019-06-09T10:57:41'
-_mic_instrument_details           'Serial # 394  Unit 2  Port 3'
+_instrument_details               'Serial # 394  Unit 2  Port 3'
+
+_comment                          'Comments:'
+
+_errors                           '["At least two points must be selected for this calculation."]'
 
 loop_
 _adsorp_index

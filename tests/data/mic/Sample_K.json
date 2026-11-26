@@ -13,7 +13,7 @@
         "original_pressure_string": "mbar",
         "loading_basis": "molar",
         "units_sorbed_amount": "cm3(STP)",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "units_mass": "g",
         "original_loading_string": "cm\u00b3/g STP",
         "exptl_operator": null,

@@ -14,13 +14,14 @@
         "pressure_mode": "absolute",
         "units_pressure": "torr",
         "original_pressure_string": "mmHg",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
         "units_sorbed_amount": "cm3(STP)",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
         "exptl_instrument": "MicroActive 6.00",
         "instrument_details": "Serial # 902  Unit 1  Port 2",
         "adsnt_material_name": "(Al)MIL-53    TV4",
+        "exptl_method": "volumetric",
         "filetype": "mic"
     },
     "data": {

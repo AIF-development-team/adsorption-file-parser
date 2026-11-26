@@ -1,8 +1,10 @@
 data_afp_aif
 _audit_aif_version                '1.0.0'
+_audit_filename                   'US_540_DUT75_N2.raw'
 
 _exptl_date                       '2012-11-30T18:59:00'
 _exptl_instrument                 'Autosorb Station 1'
+_exptl_measurement_duration       'n/a'
 _exptl_method                     'volumetric'
 _exptl_operator                   'Uli'
 _exptl_temperature                77.3
@@ -21,14 +23,15 @@ _units_sorbed_amount              'cc'
 _units_temperature                'K'
 _units_time                       'hrs'
 
-_qnt_adsorbate_molecular_weight   '28.0134 g'
-_qnt_adsorbate_non_ideality       '6.58e-05 1/Torr'
-_qnt_exptl_measurement_duration   'n/a'
-_qnt_filename                     'US_540_DUT75_N2.raw'
-_qnt_material_description         'US_540_DUT75_N2'
-_qnt_measurement_time_unit        'min'
-_qnt_report_date                  '2020/05/06'
-_qnt_report_operator              'ir'
+_adsorbate_molecular_weight       '28.0134 g'
+_adsorbate_non_ideality           '6.58e-05 1/Torr'
+
+_material_description             'US_540_DUT75_N2'
+
+_measurement_time_unit            'min'
+
+_report_date                      '2020/05/06'
+_report_operator                  'ir'
 
 loop_
 _adsorp_index

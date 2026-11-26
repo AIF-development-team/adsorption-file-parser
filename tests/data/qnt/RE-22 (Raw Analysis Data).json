@@ -6,7 +6,7 @@
         "report_date": "2021/02/18",
         "adsnt_sample_name": "RE-22",
         "adsnt_material_name": "RE-22",
-        "filename": "RE-22.qps",
+        "audit_filename": "RE-22.qps",
         "material_description": "",
         "comment": "",
         "adsnt_sample_mass": 0.032,
@@ -23,7 +23,7 @@
         "exptl_instrument": "Nova Station C",
         "exptl_cell_id": "0",
         "units_mass": "g",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "units_temperature": "K",
         "units_pressure": null,
         "pressure_saturation_unit": "Torr",
@@ -31,7 +31,8 @@
         "pressure_mode": "relative",
         "original_pressure_string": null,
         "original_loading_string": "cc",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
+        "exptl_method": "volumetric",
         "filetype": "qnt"
     },
     "data": {

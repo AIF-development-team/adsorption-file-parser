@@ -6,7 +6,7 @@
         "report_date": "2020/05/06",
         "adsnt_sample_name": "nk_Cu(bipy)(btb)_10-11_DMF-EtOH_CO2_84Pkt_N2",
         "adsnt_material_name": "nk_Cu(bipy)(btb)_10-11_DMF-EtOH_CO2_84Pkt_N2",
-        "filename": "NK_CU(BIPY)(BTB)_10-11_DMF-ETOH_CO2_84PKT_N2_N2.drf",
+        "audit_filename": "NK_CU(BIPY)(BTB)_10-11_DMF-ETOH_CO2_84PKT_N2_N2.drf",
         "material_description": "nk_Cu(bipy)(btb)_10-11_DMF-EtOH_CO2_84Pkt",
         "comment": "",
         "adsnt_degas_time": "1.0 hrs",
@@ -19,7 +19,7 @@
         "exptl_instrument": "Autosorb Station 1",
         "exptl_temperature": 77.35,
         "units_mass": "g",
-        "material_basis": "mass",
+        "adsnt_basis": "mass",
         "units_temperature": "K",
         "units_pressure": "Torr",
         "pressure_saturation_unit": "Torr",
@@ -30,7 +30,8 @@
         "pressure_mode": "absolute",
         "original_pressure_string": "Torr",
         "original_loading_string": "cc",
-        "loading_basis": "molar",
+        "sorbed_amount_basis": "molar",
+        "exptl_method": "volumetric",
         "filetype": "qnt"
     },
     "data": {
