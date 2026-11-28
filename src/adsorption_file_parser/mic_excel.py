@@ -1,56 +1,58 @@
 # -*- coding: utf-8 -*-
 """Parse Micromeritics Excel(.xls) report files."""
+from __future__ import annotations
 
 from itertools import product
 
 import xlrd
 
+from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
 
 _META_DICT = {
-    'material': {
+    'adsnt_sample_name': {
         'text': ('sample:', 'echantillon:'),
         'type': 'string',
         'xl_ref': (0, 1),
     },
-    'adsorbate': {
+    'adsorptive_name': {
         'text': ('analysis ads', ),
         'type': 'string',
         'xl_ref': (0, 1),
     },
-    'temperature': {
+    'exptl_temperature': {
         'text': ('analysis bath', ),
         'type': 'numeric',
         'xl_ref': (0, 1),
     },
-    'operator': {
+    'exptl_operator': {
         'text': ('operator', 'analyste'),
         'type': 'string',
         'xl_ref': (0, 1),
     },
-    'date': {
+    'exptl_date': {
         'text': ('started', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'date_finished': {
+    'exptl_date_finished': {
         'text': ('completed', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'date_report': {
+    'analysis_report_date': {
         'text': ('report time', ),
         'type': 'datetime',
         'xl_ref': (0, 1),
     },
-    'material_mass': {
+    'adsnt_sample_mass': {
         'text': ('sample mass', ),
         'type': 'numeric',
         'xl_ref': (0, 1),
     },
-    'comment': {
+    'adsnt_info': {
         'text': ('comments', ),
         'type': 'string',
         'xl_ref': (0, 0),
@@ -60,9 +62,45 @@ _META_DICT = {
         'type': 'error',
         'xl_ref': (1, 0),
     },
+    # Derived by the parser, not captured from the file.
+    'instrument_errors': {
+        'text': [],
+        'type': 'string',
+    },
+    'instrument_details': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_instrument': {
+        'text': [],
+        'type': 'string',
+    },
+    'adsnt_material_name': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_method': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_mass': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_sorbed_amount': {
+        'text': [],
+        'type': 'string',
+    },
 }
 
+# The 'error' entry is a capture directive, not a metadata key: its parsed
+# rows land in `instrument_errors` (see `parse`).
+_ERROR_CAPTURE_KEY = 'error'
+
 _DATA_DICT = {
+    'branch': {
+        'text': (),
+    },
     'pressure': {
         'text': ('absolute', ),
     },
@@ -72,10 +110,10 @@ _DATA_DICT = {
     'pressure_relative': {
         'text': ('relative', ),
     },
-    'time_total': {
+    'time_elapsed': {
         'text': ('elapsed time', ),
     },
-    'loading': {
+    'amount': {
         'text': ('quantity', ),
     },
 }
@@ -137,9 +175,14 @@ def parse(path):
                 val = val.replace(',', '.')  # bad way of dealing with french locale
                 nb, unit = unit_parsing.parse_number_unit_string(val)
                 meta[key] = nb
-                meta[f'{key}_unit'] = unit
+                if key == 'adsnt_sample_mass':
+                    meta['units_mass'] = unit
+                elif key == 'exptl_temperature':
+                    meta['units_temperature'] = unit
+                else:
+                    meta[key + '_unit'] = unit
             elif tp == 'string':
-                if key == 'operator' and val == 'XXXX':
+                if key == 'exptl_operator' and val == 'XXXX':
                     continue
                 meta[key] = util.handle_excel_string(val)
             elif tp == 'datetime':
@@ -164,7 +207,7 @@ def parse(path):
             for i, h in enumerate(head[1:]):
                 points = _parse_data(sheet, row, col + i)
 
-                if h == 'time_total':
+                if h == 'time_elapsed':
                     data[h] = list(map(util.handle_string_time_minutes, points[1:]))
                 elif h == 'pressure_saturation':
                     data[h] = [float(x) for x in points[1:]]
@@ -174,19 +217,25 @@ def parse(path):
                     data[h] = points
 
     if errors:
-        meta['errors'] = errors
+        meta['instrument_errors'] = errors
 
     _check(meta, data, path)
 
     # Set extra metadata
-    if meta.get('comment'):
-        meta['comment'] = meta['comment'].replace('Comments: ', '')
-    if not meta.get('operator'):
-        meta['operator'] = None
+    if meta.get('adsnt_info'):
+        meta['adsnt_info'] = meta['adsnt_info'].replace('Comments: ', '')
+    if not meta.get('exptl_operator'):
+        meta['exptl_operator'] = None
 
     # Get instrument from absolute position
-    meta['apparatus'] = str(sheet.cell(1, 0).value)
-    meta['apparatus_details'] = str(sheet.cell(2, 1).value)
+    meta['exptl_instrument'] = str(sheet.cell(1, 0).value)
+    meta['instrument_details'] = str(sheet.cell(2, 1).value)
+    meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
+    meta['exptl_method'] = 'volumetric'
+
+    # Manufacturer-specific keys are namespaced at parse time; the writer
+    # stays agnostic of manufacturer key provenance.
+    util.namespace_unknown_keys(meta, _META_DICT, '_mic_')
 
     return meta, data
 
@@ -235,7 +284,7 @@ def _parse_header(header_split):
 
         headers.append(header)
 
-        if header == 'loading':
+        if header == 'amount':
             unit_string = util.RE_BETWEEN_BRACKETS.search(h).group().strip()
             unit_dict = unit_parsing.parse_loading_string(unit_string)
             units.update(unit_dict)
@@ -253,7 +302,7 @@ def _parse_header(header_split):
         if 'pressure_relative' in headers:
             headers[headers.index('pressure_relative')] = 'pressure'
             units['pressure_mode'] = 'relative'
-            units['pressure_unit'] = None
+            units['units_pressure'] = None
 
     return headers, units
 
@@ -262,26 +311,31 @@ def _parse_data(sheet, row, col):
     """Return all collected data points for a given column."""
     rowc = 3
     # Data can start on two different rows. Try first option and then next row.
-    if sheet.cell(row + rowc, col).value:
+    if row + rowc >= sheet.nrows:
+        return []
+    if sheet.cell(row + rowc, col).value not in ('', None):
         start_row = row + rowc
         final_row = row + rowc
     else:
         start_row = row + (rowc + 1)
         final_row = row + (rowc + 1)
+    if final_row >= sheet.nrows:
+        return []
     point = sheet.cell(final_row, col).value
-    while point:
+    while point not in ('', None):
         final_row += 1
         if final_row > sheet.nrows - 1:
             break
         point = sheet.cell(final_row, col).value
         # sometimes 1-row gaps are left for P0 measurement
-        if not point:
+        if point in ('', None):
             final_row += 1
             if final_row > sheet.nrows - 1:
                 break
             point = sheet.cell(final_row, col).value
     return [
-        sheet.cell(i, col).value for i in range(start_row, final_row) if sheet.cell(i, col).value
+        sheet.cell(i, col).value for i in range(start_row, final_row)
+        if sheet.cell(i, col).value not in ('', None)
     ]
 
 
@@ -307,21 +361,36 @@ def _check(meta, data, path):
     Check keys in data and logs a warning if a key is empty.
     Also logs a warning for errors found in file.
     """
-    if 'loading' in data:
+    if 'amount' in data:
 
-        # Some files use an odd format
-        # We instead remove unreadable values
+        if not data.get('pressure') or not data['amount']:
+            raise ParsingError(f'Missing pressure or loading data in file {path}.')
+
+        # Omit empty optional columns, but never discard nonempty measurements.
+        # A short optional column is padded with nulls rather than rejected:
+        # the missing readings are gaps, not a corrupt isotherm.
+        pressure_count = len(data['pressure'])
         dels = []
         for k, v in data.items():
             if not v:
-                logger.info(f'No data collected for {k} in file {path}.')
-
-            if len(v) != len(data['pressure']):
+                logger.warning(f'No data collected for {k} in file {path}; omitting column.')
                 dels.append(k)
+            elif len(v) < pressure_count:
+                logger.warning(
+                    f"Column '{k}' has {len(v)} values but pressure has "
+                    f"{pressure_count} in file {path}; padding with "
+                    f"{pressure_count - len(v)} missing value(s)."
+                )
+                data[k] = list(v) + [None] * (pressure_count - len(v))
+            elif len(v) > pressure_count:
+                raise ParsingError(
+                    f"Column '{k}' has {len(v)} values but pressure has "
+                    f"{pressure_count} values in file {path}."
+                )
 
         for d in dels:
             del data[d]
 
-    if 'errors' in meta:
+    if 'instrument_errors' in meta:
         logger.warning('Report file contains warnings:')
-        logger.warning('\n'.join(meta['errors']))
+        logger.warning('\n'.join(meta['instrument_errors']))

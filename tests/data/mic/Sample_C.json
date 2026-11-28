@@ -1,24 +1,26 @@
 {
     "meta": {
-        "material": "default",
-        "operator": "Scott",
-        "date": "1970-01-01T00:00:00",
-        "adsorbate": "N2",
-        "date_finished": null,
-        "temperature": 77.3,
-        "temperature_unit": "K",
-        "date_report": "2021-04-15T15:06:14",
-        "material_mass": 1.0,
-        "material_mass_unit": "g",
-        "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "adsnt_sample_name": "default",
+        "exptl_operator": "Scott",
+        "exptl_date": "1970-01-01T00:00:00",
+        "adsorptive_name": "N2",
+        "exptl_date_finished": null,
+        "exptl_temperature": 77.3,
+        "units_temperature": "K",
+        "analysis_report_date": "2021-04-15T15:06:14",
+        "adsnt_sample_mass": 1.0,
+        "units_mass": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "cm3(STP)",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
         "pressure_mode": "relative",
-        "pressure_unit": null,
-        "apparatus": "3Flex 5.02",
-        "apparatus_details": "Port 1"
+        "units_pressure": null,
+        "exptl_instrument": "3Flex 5.02",
+        "instrument_details": "Port 1",
+        "adsnt_material_name": "default",
+        "exptl_method": "volumetric",
+        "filetype": "mic"
     },
     "data": {
         "pressure": [
@@ -89,7 +91,7 @@
             0.155327,
             0.101583
         ],
-        "loading": [
+        "amount": [
             14.453500042511042,
             28.981000274608455,
             43.454701042474305,

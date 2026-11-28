@@ -1,0 +1,60 @@
+data_afp_aif
+_audit_aif_version                '1.0.0'
+_audit_author                     'PI'
+_audit_creation_date              '2020-01-01T00:00:00+00:00'
+
+_exptl_date                       '2010-05-21T00:00:00'
+_exptl_instrument                 'CV'
+_exptl_method                     'volumetric'
+_exptl_operator                   'ADW'
+_exptl_temperature                303.0
+
+_adsnt_degas_temperature          423.15
+_adsnt_material_name              'HKUST-1(Cu)'
+_adsnt_sample_name                'Test'
+
+_adsorptive_name                  'carbon dioxide'
+
+_units_mass                       'g'
+_units_pressure                   'bar'
+_units_sorbed_amount              'mmol'
+_units_temperature                'K'
+
+_citation_institution             'MADIREL'
+
+loop_
+_adsorp_index
+_adsorp_pressure
+_adsorp_amount
+1  0.15583871  0.76232824
+2  0.32593871  1.533349
+3  0.55443871  2.49757266
+4  0.80723871  3.47012103
+5  1.03393871  4.25550607
+6  1.25153871  4.9353678
+7  1.53033871  5.71257321
+8  1.80973871  6.39700776
+9  2.07673871  6.97389988
+10 3.45743871  9.12173999
+11 5.36133871  10.79642986
+12 6.74743871  11.52643908
+13 9.17463871  12.35645149
+14 10.66093871 12.65729851
+15 12.10943871 12.93102448
+16 15.14163871 13.47156886
+17 16.87383871 13.77872616
+18 18.41893871 14.05902229
+19 20.18763871 14.38641205
+20 24.67963871 15.00311515
+
+loop_
+_desorp_index
+_desorp_pressure
+_desorp_amount
+1 22.19723871 14.93801375
+2 18.27153871 14.71363696
+3 14.97453871 14.40434831
+4 12.23553871 14.023377
+5 9.30943871  13.40395204
+6 6.72593871  12.53110858
+7 4.49893871  11.19929331

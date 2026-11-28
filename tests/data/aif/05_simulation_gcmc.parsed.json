@@ -1,0 +1,62 @@
+{
+    "meta": {
+        "exptl_date": "2024-10-15T22:00:00Z",
+        "isotherm_type": "absolute",
+        "exptl_method": "simulation",
+        "exptl_temperature": 298.15,
+        "adsnt_composition": "Zn4O(BDC)3",
+        "adsnt_material_name": "MOF-5",
+        "adsnt_molar_mass": 769.87,
+        "adsnt_sample_name": "MOF5-GCMC-sim01",
+        "adsnt_structure_csd_refcode": "SAHYIK",
+        "adsnt_structure_topology": "pcu",
+        "adsorptive_info": "CO2",
+        "adsorptive_name": "Carbon Dioxide",
+        "units_pressure": "Pa",
+        "units_sorbed_amount": "mmol/g",
+        "units_temperature": "K",
+        "simltn_code": "RASPA-2.0.48",
+        "simltn_forcefield_adsorbent": "UFF with DDEC charges",
+        "simltn_forcefield_adsorptive": "TraPPE",
+        "simltn_input_files": "https://github.com/example/simulations/tree/main/gcmc_co2",
+        "simltn_lot": "classical",
+        "simltn_sampling": "Grand Canonical Monte Carlo",
+        "simltn_size": "2x2x2 unit cells",
+        "filetype": "aif"
+    },
+    "data": {
+        "pressure": [
+            100.0,
+            500.0,
+            1000.0,
+            5000.0,
+            10000.0,
+            25000.0,
+            50000.0,
+            75000.0,
+            100000.0
+        ],
+        "amount": [
+            0.012,
+            0.058,
+            0.115,
+            0.545,
+            1.023,
+            2.189,
+            3.456,
+            4.234,
+            4.789
+        ],
+        "branch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    }
+}

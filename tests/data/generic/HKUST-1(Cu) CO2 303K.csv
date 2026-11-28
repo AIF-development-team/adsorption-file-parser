@@ -1,14 +1,14 @@
-_parser_version,1.0
-_exptl_source_laboratory,MADIREL
+_parser_version,2.0
+_exptl_method,volumetric
+_adsnt_material_name,HKUST-1(Cu)
+_adsnt_sample_name,Test
 _exptl_operator,ADW
 _exptl_instrument,CV
 _exptl_date,21/05/2010 00:00
-_exptl_adsorptive,carbon dioxide
 _exptl_temperature,303.0
-_exptl_method,Calorimetrie
-_exptl_digitizer,PI
-_adsnt_material_id,HKUST-1(Cu)
-_adsnt_sample_id,Test
+_adsorptive_name,carbon dioxide
+_audit_author,PI
+_citation_institution,MADIREL
 _mode_pressure,absolute
 _basis_material,mass
 _units_pressure,bar

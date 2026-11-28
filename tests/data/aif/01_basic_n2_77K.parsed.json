@@ -1,0 +1,77 @@
+{
+    "meta": {
+        "exptl_date": "2024-03-15T09:30:00Z",
+        "exptl_instrument": "ASAP-2020-001",
+        "isotherm_type": "absolute",
+        "exptl_method": "volumetric",
+        "exptl_operator": "Alice Chen",
+        "exptl_temperature": 77.35,
+        "adsnt_material_name": "Zeolite-13X",
+        "adsnt_sample_mass": 0.1523,
+        "adsnt_sample_name": "Z13X-batch4-01",
+        "adsorptive_name": "Nitrogen",
+        "units_mass": "g",
+        "units_pressure": "Pa",
+        "units_sorbed_amount": "mmol/g",
+        "units_temperature": "K",
+        "filetype": "aif"
+    },
+    "data": {
+        "pressure": [
+            5.2,
+            15.8,
+            52.3,
+            158.0,
+            523.0,
+            1580.0,
+            5230.0,
+            15800.0,
+            30000.0,
+            50000.0,
+            75000.0,
+            95000.0
+        ],
+        "pressure_saturation": [
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0,
+            101325.0
+        ],
+        "amount": [
+            0.45,
+            1.12,
+            2.34,
+            3.56,
+            4.89,
+            5.67,
+            6.23,
+            6.78,
+            7.12,
+            7.45,
+            7.68,
+            7.82
+        ],
+        "branch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    }
+}

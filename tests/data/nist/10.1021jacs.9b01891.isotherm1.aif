@@ -1,0 +1,46 @@
+data_afp_aif
+_audit_aif_version                '1.0.0'
+
+_exptl_method                     'unspecified'
+_exptl_temperature                303.0
+
+_adsnt_hashkey                    'NIST-MATDB-035dc75dddd00241bd76627f78cbef2d'
+_adsnt_material_name              'Zeolite 5A'
+
+_adsorptive_inchikey              'VNWKTOKETHGBQD-UHFFFAOYSA-N'
+_adsorptive_name                  'Methane'
+
+_units_mass                       'g'
+_units_pressure                   'bar'
+_units_sorbed_amount              'mmol'
+_units_temperature                'K'
+
+_citation_doi                     '10.1021/jacs.9b01891'
+_citation_figure                  'Figure 1a'
+
+_digitization_author              'Test Digitizer'
+_digitization_date                '2020-11-04T00:00:00'
+
+_nist_associated_content          "['Figure_S5a.png']"
+_nist_custom                      'Example isotherm for testing the digitizer.'
+
+loop_
+_adsorp_index
+_adsorp_pressure
+_adsorp_amount
+1.0 0.310676           0.019531
+2.0 5.13617            0.000625751
+3.0 7.9371100000000006 0.0204602
+4.0 12.4495            0.06066
+5.0 30.0339            0.159605
+6.0 44.8187            0.200392
+7.0 58.3573            0.270268
+8.0 66.2941            0.300474
+9.0 72.9855            0.340276
+
+loop_
+_desorp_index
+_desorp_pressure
+_desorp_amount
+1.0 66.2941 0.320276
+2.0 44.8187 0.310392

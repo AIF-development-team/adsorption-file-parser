@@ -1,29 +1,31 @@
 {
     "meta": {
-        "material": "XXXXinXXXX",
-        "operator": null,
-        "date": "2021-12-16T06:50:16",
-        "adsorbate": "N2",
-        "date_finished": "2021-12-17T08:54:19",
-        "temperature": -195.85,
-        "temperature_unit": "\u00b0C",
-        "date_report": "2021-12-21T02:31:47",
-        "material_mass": 0.0832,
-        "material_mass_unit": "g",
+        "adsnt_sample_name": "XXXXinXXXX",
+        "exptl_operator": null,
+        "exptl_date": "2021-12-16T06:50:16",
+        "adsorptive_name": "N2",
+        "exptl_date_finished": "2021-12-17T08:54:19",
+        "exptl_temperature": -195.85,
+        "units_temperature": "\u00b0C",
+        "analysis_report_date": "2021-12-21T02:31:47",
+        "adsnt_sample_mass": 0.0832,
+        "units_mass": "g",
         "pressure_mode": "absolute",
-        "pressure_unit": "torr",
+        "units_pressure": "torr",
         "original_pressure_string": "mmHg",
-        "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "cm3(STP)",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
-        "comment": "Comments:",
-        "errors": [
+        "adsnt_info": "Comments:",
+        "instrument_errors": [
             "Analysis temperature was adjusted by as much as -272.943 \u00b0C to find usable compressibility factors.\n"
         ],
-        "apparatus": "3Flex 5.02",
-        "apparatus_details": "Serial # 1212  Unit 1  Port 1"
+        "exptl_instrument": "3Flex 5.02",
+        "instrument_details": "Serial # 1212  Unit 1  Port 1",
+        "adsnt_material_name": "XXXXinXXXX",
+        "exptl_method": "volumetric",
+        "filetype": "mic"
     },
     "data": {
         "pressure_relative": [
@@ -298,7 +300,7 @@
             8.088358879089355,
             7.831009387969971
         ],
-        "loading": [
+        "amount": [
             7.625048350657641,
             15.247500770807937,
             22.895337530241896,
@@ -434,7 +436,7 @@
             366.73480447560274,
             366.8051158680364
         ],
-        "time_total": [
+        "time_elapsed": [
             318,
             333,
             347,

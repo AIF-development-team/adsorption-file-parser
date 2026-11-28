@@ -1,38 +1,39 @@
 {
     "meta": {
-        "serialnumber": "00218",
-        "cell_volume": 27.698,
-        "cell_volume_unit": "ml",
-        "adsorbate": "N2",
-        "temperature": 77.4,
-        "temperature_unit": "K",
-        "molecular_cross-sectional_area": "0",
-        "molecular_weight_of_adsorbate": "0.00",
-        "equilibration_time": 0,
-        "equilibration_time_unit": "sec",
-        "measurement_mode": "2",
-        "material_mass": 0.017,
-        "material_mass_unit": "g",
-        "material": "SKDM017_SCD5dEtOH+act150C22h_N277K_run1",
-        "operator": "Simon",
-        "comment3": "SCD5dEtOH+act150C22h",
-        "comment4": "run1  Vacuum degree before measurement:1.063E-4Pa",
-        "as": "0.0000 m2_g-1",
-        "molecular_weight_of_adsorbent": "0.00",
-        "date": "2016-04-19T00:00:00",
-        "measurement_duration": "42:29:06",
-        "not_used": "0.0000E+0",
-        "average_dead_volume": "3.2058E+1",
-        "initial_dead_volume": "31.805 ml",
+        "instrument_serialnumber": "00218",
+        "exptl_volume_sample_cell": 27.698,
+        "units_volume": "ml",
+        "adsorptive_name": "N2",
+        "exptl_temperature": 77.4,
+        "units_temperature": "K",
+        "adsorptive_cross_sectional_area": "0",
+        "adsorptive_molar_mass": "0.00",
+        "exptl_equilibration_time": 0,
+        "units_time": "sec",
+        "adsnt_sample_mass": 0.017,
+        "units_mass": "g",
+        "adsnt_sample_name": "SKDM017_SCD5dEtOH+act150C22h_N277K_run1",
+        "exptl_operator": "Simon",
+        "instrument_comment3": "SCD5dEtOH+act150C22h",
+        "instrument_comment4": "run1  Vacuum degree before measurement:1.063E-4Pa",
+        "analysis_bet_area": "0.0",
+        "adsnt_molar_mass": 0.0,
+        "exptl_date": "2016-04-19T00:00:00",
+        "exptl_measurement_duration": "42:29:06",
+        "exptl_volume_void_average": 32.058,
+        "exptl_volume_void_initial": 31.805,
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
-        "loading_basis": "molar",
-        "loading_unit": "mL(STP)",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "mL(STP)",
+        "adsnt_basis": "mass",
         "original_loading_string": "ml(STP) g-1",
-        "apparatus": "BEL 00218"
+        "exptl_instrument": "BEL 00218",
+        "exptl_method": "volumetric",
+        "_bel_measurement_mode": "2",
+        "_bel_not_used": "0.0000E+0",
+        "filetype": "bel"
     },
     "data": {
         "branch": [
@@ -171,7 +172,7 @@
             1,
             1
         ],
-        "measurement": [
+        "dose": [
             1.0,
             2.0,
             3.0,
@@ -579,7 +580,7 @@
             102.02,
             102.07
         ],
-        "dead_volume": [
+        "volume_void": [
             31.724,
             31.649,
             31.591,
@@ -715,7 +716,7 @@
             29.967,
             29.771
         ],
-        "loading": [
+        "amount": [
             20.553,
             45.353,
             70.031,

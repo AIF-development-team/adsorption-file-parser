@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Parse BEL DAT files."""
+from __future__ import annotations
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
+from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
+from adsorption_file_parser.bel_common import _normalise_bel_meta
+from adsorption_file_parser.bel_common import _open_text
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
@@ -43,7 +47,7 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
     # local for efficiency
     meta_dict = _META_DICT.copy()
 
-    with open(path, 'r', encoding=encoding) as file:
+    with _open_text(path, encoding) as file:
         for line in file:
             values = line.strip().split(sep='\t')
             nvalues = len(values)
@@ -79,10 +83,10 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
 
                 if unit_key:
                     text, unit = _handle_bel_dat_string_units(text)
-                    if key == 'temperature':
+                    if key == 'exptl_temperature':
                         meta[unit_key] = unit_parsing.parse_temperature_unit(unit)
                     else:
-                        meta[unit_key] = unit
+                        _assign_unit(meta, unit_key, unit)
 
             elif nvalues < 2:  # If "section title"
                 title = values[0].strip().lower()
@@ -96,9 +100,14 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                     meta.update(units)
 
                     line = file.readline()  # first ads line
-                    while not line.startswith('0'):
+                    while line and not line.startswith('0'):
                         data.append([0] + list(map(float, line.split())))
                         line = file.readline()
+                    if not line:
+                        raise ParsingError(
+                            "Unexpected end of file while reading adsorption data; "
+                            "expected a '0' terminator."
+                        )
 
                 # read "desorption" section
                 elif title in ['desorption data', '脱着データ']:
@@ -106,9 +115,14 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                     file.readline()  # header - discard
 
                     line = file.readline()  # first des line
-                    while not line.startswith('0'):
+                    while line and not line.startswith('0'):
                         data.append([1] + list(map(float, line.split())))
                         line = file.readline()
+                    if not line:
+                        raise ParsingError(
+                            "Unexpected end of file while reading desorption data; "
+                            "expected a '0' terminator."
+                        )
 
                 else:  # other section titles
                     continue
@@ -117,7 +131,9 @@ def parse(path, lang='ENG') -> "tuple[dict, dict]":
                 raise ParsingError(f'Unknown line format: {line}')
 
     # Format extra metadata
-    meta['apparatus'] = 'BEL ' + meta['serialnumber']
+    meta['exptl_instrument'] = 'BEL ' + meta['instrument_serialnumber']
+    meta['exptl_method'] = 'volumetric'
+    _normalise_bel_meta(meta)
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

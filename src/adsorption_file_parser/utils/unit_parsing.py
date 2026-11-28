@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Parses the most common unit types."""
+from __future__ import annotations
 
+import math
 import re
 
 from adsorption_file_parser import ParsingError
@@ -52,19 +54,59 @@ ALIAS_VOLUME_UNIT = {
 
 
 def parse_number_unit_string(string):
-    """Split a string """
-    number, unit = string.strip().split()
-    number = float(util.RE_ONLY_NUMBERS.search(string.replace(',', '')).group())
+    """Parse a finite numeric token followed by a unit token."""
+    try:
+        number, unit = string.strip().split()
+        number = float(number.replace(',', '.'))
+    except ValueError as err:
+        raise ParsingError(f"Could not parse number and unit from {string!r}.") from err
+    if not math.isfinite(number):
+        raise ParsingError(f"Non-finite number in number and unit string {string!r}.")
     return number, unit
 
 
+def temperature_scale(unit):
+    """Return the scale and offset for conversion to Kelvin."""
+    normalized = str(unit).casefold().replace('\ufffd', '\N{DEGREE SIGN}')
+    if normalized in ('k', 'kelvin', 'degk'):
+        return 1.0, 0.0
+    if normalized in ('c', '\N{DEGREE SIGN}c', 'degc', 'celsius'):
+        return 1.0, 273.15
+    if normalized in (
+        'f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'
+    ):
+        return 5.0 / 9.0, 273.15 - 32.0 * 5.0 / 9.0
+    raise ParsingError(f"Unsupported temperature unit: {unit!r}.")
+
+
+def time_scale(unit):
+    """Return the number of seconds per declared duration unit."""
+    normalized = str(unit).casefold()
+    for aliases, scale in (
+        (('ms', 'millisecond', 'milliseconds'), 0.001),
+        (('s', 'sec', 'secs', 'second', 'seconds'), 1.0),
+        (('min', 'mins', 'minute', 'minutes'), 60.0),
+        (('h', 'hr', 'hrs', 'hour', 'hours'), 3600.0),
+        (('d', 'day', 'days'), 86400.0),
+    ):
+        if normalized in aliases:
+            return scale
+    raise ParsingError(f"Unsupported time unit: {unit!r}.")
+
+
 def parse_temperature_unit(text: str) -> str:
-    """Ensure celsius is correctly written."""
-    lower_text = text.lower()
-    if 'c' in lower_text:
-        return '°C'
-    if 'k' in lower_text:
+    """Return the canonical symbol for a temperature unit.
+
+    Matching is on whole aliases rather than substrings, so `Rankine` is not
+    mistaken for Kelvin and `F` is not silently left unconverted.
+    """
+    normalized = str(text).casefold().replace('\ufffd', '\N{DEGREE SIGN}')
+    if normalized in ('k', 'kelvin', 'degk'):
         return 'K'
+    if normalized in ('c', '\N{DEGREE SIGN}c', 'degc', 'celsius'):
+        return '°C'
+    if normalized in ('f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'):
+        return '°F'
     return text
 
 
@@ -84,7 +126,7 @@ def parse_pressure_string(pressure_string: str) -> str:
 
     final_units = {
         'pressure_mode': None,
-        'pressure_unit': None,
+        'units_pressure': None,
     }
 
     # first clean the string
@@ -98,9 +140,9 @@ def parse_pressure_string(pressure_string: str) -> str:
         final_units['pressure_mode'] = 'absolute'
         for p_unit, p_text in ALIAS_PRESSURE_UNIT.items():
             if any(text == pressure_string_clean for text in p_text):
-                final_units['pressure_unit'] = p_unit
+                final_units['units_pressure'] = p_unit
 
-        if not final_units['pressure_unit']:
+        if not final_units['units_pressure']:
             raise ParsingError(f'Cannot understand pressure units in {pressure_string}')
 
     return final_units
@@ -118,32 +160,32 @@ def clean_string(text: str, patterns: 'list[str]') -> str:
     return text.lower().strip()
 
 
-def find_loading_basis(loading_unit):
+def find_sorbed_amount_basis(sorbed_amount_unit):
     """Find the loading basis from the unit"""
-    if loading_unit in _MOLAR_UNITS:
+    if sorbed_amount_unit in _MOLAR_UNITS:
         return 'molar'
-    if loading_unit in _MASS_UNITS:
+    if sorbed_amount_unit in _MASS_UNITS:
         return 'mass'
-    if loading_unit in _VOLUME_UNITS:
+    if sorbed_amount_unit in _VOLUME_UNITS:
         logger.warning(
-            f"The loading unit '{loading_unit}' is ambiguous. "
+            f"The loading unit '{sorbed_amount_unit}' is ambiguous. "
             'It can mean either gas at STP, gas at isotherm temperature '
             'or liquid volume. Here we assumed it is gas at isotherm temperature. '
             'DOUBLE CHECK if this is the case !!!'
         )
         return 'volume_gas'
-    raise ParsingError(f"Cannot understand loading units in '{loading_unit}'.")
+    raise ParsingError(f"Cannot understand loading units in '{sorbed_amount_unit}'.")
 
 
-def find_material_basis(material_unit):
+def find_adsorbent_basis(adsorbent_unit):
     """Find the material basis from the unit"""
-    if material_unit in _MASS_UNITS:
+    if adsorbent_unit in _MASS_UNITS:
         return 'mass'
-    if material_unit in _VOLUME_UNITS:
+    if adsorbent_unit in _VOLUME_UNITS:
         return 'volume'
-    if material_unit in _MOLAR_UNITS:
+    if adsorbent_unit in _MOLAR_UNITS:
         return 'molar'
-    raise ParsingError(f"Cannot understand material units in '{material_unit}'.")
+    raise ParsingError(f"Cannot understand material units in '{adsorbent_unit}'.")
 
 
 def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tuple[str, str]':
@@ -158,10 +200,10 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     or in a fractional/percentage amount adsorbed.
     """
     final_units = {
-        'loading_basis': None,
-        'loading_unit': None,
-        'material_basis': None,
-        'material_unit': None,
+        'sorbed_amount_basis': None,
+        'units_sorbed_amount': None,
+        'adsnt_basis': None,
+        'units_mass': None,
     }
     if missing_units:
         final_units.update(missing_units)
@@ -173,11 +215,11 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     # the string can be a single descriptor like "wt%" or "fractional volume"
     for lbasis, lbtext in ALIAS_FRACTION.items():
         if any(text in loading_string_clean for text in lbtext):
-            final_units['loading_basis'] = lbasis
+            final_units['sorbed_amount_basis'] = lbasis
 
             for mbasis, mbtext in ALIAS_BASIS.items():
                 if any(text in loading_string_clean for text in mbtext):
-                    final_units['material_basis'] = mbasis
+                    final_units['adsnt_basis'] = mbasis
 
                     return final_units
             raise ParsingError(error_text)
@@ -188,7 +230,7 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     stp = False
     if 'stp' in loading_string_clean:
         stp = True
-        final_units['loading_basis'] = 'molar'
+        final_units['sorbed_amount_basis'] = 'molar'
         loading_string_clean = re.sub(r'stp', '', loading_string_clean)
         loading_string_clean = re.sub(r'\s+', ' ', loading_string_clean).strip()
 
@@ -209,10 +251,10 @@ def parse_loading_string(loading_string: str, missing_units: dict = None) -> 'tu
     if stp:
         loading_unit = loading_unit + '(STP)'
 
-    final_units['loading_basis'] = find_loading_basis(loading_unit)
-    final_units['loading_unit'] = loading_unit
+    final_units['sorbed_amount_basis'] = find_sorbed_amount_basis(loading_unit)
+    final_units['units_sorbed_amount'] = loading_unit
 
-    final_units['material_basis'] = find_material_basis(material_unit)
-    final_units['material_unit'] = material_unit
+    final_units['adsnt_basis'] = find_adsorbent_basis(material_unit)
+    final_units['units_mass'] = material_unit
 
     return final_units

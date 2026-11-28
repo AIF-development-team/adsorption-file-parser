@@ -2,15 +2,25 @@ Adsorption File Parser
 ======================
 
 A pure python parser to sorption files from various instrumentation manufacturers.
-It comes with minimal dependencies and maximum flexibility.
+It comes with minimal dependencies and maximum flexibility, and attempts to
+extract as much information as possible from the files, while being unopinionated.
 
 Currently supports files from:
 
 - Micromeritics ('.xls' reports)
 - Surface Measurement Systems DVS ('.xlsx' reports)
-- 3P instruments ('.xlsx' reports)
+- 3P instruments ('.xlsx' and '.jwgbt' reports)
 - Quantachrome ('.txt' raw isotherm data)
 - MicrotracBEL ('.dat', '.xls' and '.csv' files)
+- Generic isotherms ('.csv' and '.xls' files)
+- NIST ISODB records ('.json' files)
+
+AIF files ('.aif') can be read and written for any of the above; see
+``read_aif`` and ``write_aif``. AIF support uses the ``gemmi`` library and is
+published as an optional extra::
+
+    pip install adsorption-file-parser[aif]
+
 
 .. start-badges
 

@@ -1,0 +1,121 @@
+data_afp_aif
+_audit_aif_version                '1.0.0'
+_audit_creation_date              '2020-01-01T00:00:00+00:00'
+_audit_creation_method            'parsed from source file'
+_audit_creation_software          'adsorption-file-parser test'
+
+_exptl_date                       '2022-07-06T10:52:04'
+_exptl_date_finished              '2022-07-06T16:08:23'
+_exptl_instrument                 '3P'
+_exptl_method                     'volumetric'
+_exptl_temperature                87.0
+
+_adsnt_material_name              'ICC-00064'
+_adsnt_sample_mass                0.0304
+_adsnt_sample_name                'ICC-00064'
+
+_adsorptive_name                  'N2'
+
+_units_mass                       'g'
+_units_pore_size                  'nm'
+_units_pore_volume                'cm3/g'
+_units_pressure                   'kPa'
+_units_sorbed_amount              'cm³/g STP'
+_units_surface_area               'm2/g'
+_units_temperature                'K'
+
+_analysis_average_pore_size       '2.471'
+_analysis_bet_area                803.818
+_analysis_bet_c_constant          2005.00417
+_analysis_total_pore_volume       0.496
+
+_3p_bet_surface_area              '803,81799'
+_3p_bjh_adsorption_average_pore_diameter__u0028_4v_u002F_a_u0029_ '11,401'
+_3p_bjh_adsorption_cumulative_pore_volume '0,23610'
+_3p_bjh_adsorption_cumulative_surface_area '123,322'
+_3p_bjh_adsorption_most_frequent_pore_diameter__u0028_dv_u002F_dd_u0029_ '2,191'
+_3p_bjh_desorption_average_pore__diameter__u0028_4v_u002F_a_u0029_ '8,854'
+_3p_bjh_desorption_cumulative_pore_volume '0,24878'
+_3p_bjh_desorption_cumulative_surface_area '139,721'
+_3p_bjh_desorption_most_frequent_pore_diameter__u0028_dv_u002F_dd_u0029_ '3,890'
+_3p_correlation_coefficient       '0,86128'
+_3p_dft_cumulative_pore_volume__u0028__u003C__10_nm_u0029_ '1,00000'
+_3p_external_surface_area         '180,61509'
+_3p_median_pore_width             '6,87500'
+_3p_micropore_area                '623,20290'
+_3p_micropore_volume              '0,22779'
+_3p_most_frequent_pore_width      '7,25000'
+_3p_most_frequent_pore_width__u0028_dv_u002F_dd_u0029_ '3,89050'
+_3p_most_frequent_pore_width__u0028_dv_u002F_dlogd_u0029_ '3,89050'
+_3p_q_value                       '0,02424'
+_3p_sample                        'CBV712'
+_3p_slope                         '116,75134'
+_3p_t_u002D_plot_external_surface_area '180,615'
+_3p_t_u002D_plot_micropore_area   '623,203'
+_3p_t_u002D_plot_micropore_volume '0,228'
+_3p_vm                            '184,67489'
+_3p_y_u002D_intercept             '147,24446'
+
+loop_
+_adsorp_index
+_adsorp_pressure
+_adsorp_p0
+_adsorp_amount
+_adsorp_date_step
+1  0.1623894   102.721 139.39149 '11:43:27'
+2  0.57362228  102.723 170.7104  '11:52:38'
+3  1.30819373  102.711 179.9164  '11:56:12'
+4  1.57878434  102.708 182.07984 '11:58:17'
+5  2.10775848  102.711 184.48127 '12:00:41'
+6  2.7364239   102.711 186.07106 '12:02:48'
+7  3.11280934  102.715 187.35686 '12:04:41'
+8  3.62347283  102.704 188.44798 '12:06:24'
+9  4.12396374  102.704 189.07576 '12:08:13'
+10 4.64073079  102.704 190.0646  '12:10:04'
+11 5.1412217   102.713 190.88809 '12:11:52'
+12 10.2702363  102.694 195.50271 '12:13:48'
+13 15.56404669 102.688 198.49106 '12:16:34'
+14 20.65033646 102.684 201.19101 '12:19:08'
+15 25.7834201  102.68  203.89943 '12:21:24'
+16 30.79646729 102.668 206.43226 '12:24:20'
+17 36.12079542 102.668 209.02112 '12:26:40'
+18 41.03822037 102.658 210.68928 '12:41:00'
+19 46.34627237 102.656 213.37252 '12:43:10'
+20 51.50987375 102.656 216.40109 '12:45:11'
+21 56.75892479 102.652 220.10217 '12:47:05'
+22 61.75569586 102.649 223.84654 '12:50:24'
+23 66.91726271 102.654 228.46853 '12:53:09'
+24 71.96286217 102.654 234.43498 '12:55:20'
+25 77.21394772 102.649 241.91667 '12:57:59'
+26 82.24734008 102.641 250.08378 '13:00:29'
+27 87.33566436 102.637 258.68148 '13:02:43'
+28 92.49926574 102.637 272.35213 '13:05:54'
+29 95.52052186 102.633 285.55167 '13:09:02'
+30 98.58450282 102.625 303.534   '13:12:51'
+31 101.7034157 102.619 321.55857 '13:16:37'
+
+loop_
+_desorp_index
+_desorp_pressure
+_desorp_p0
+_desorp_amount
+_desorp_date_step
+1  101.7034157  102.619 321.55857 '13:16:47'
+2  100.83060838 102.609 318.41329 '13:18:50'
+3  97.75035129  102.611 306.02097 '13:22:56'
+4  94.84913161  102.603 294.58301 '13:25:50'
+5  91.49218036  102.599 279.86775 '13:28:55'
+6  86.21261158  102.59  263.94862 '13:31:43'
+7  81.53932854  102.584 255.67206 '13:33:53'
+8  76.46117684  102.572 248.72363 '13:35:58'
+9  71.51323415  102.568 243.63052 '13:38:09'
+10 66.36997794  102.568 239.05434 '13:40:06'
+11 61.22061817  102.57  235.29408 '13:42:05'
+12 56.08550002  102.558 232.09869 '13:44:04'
+13 50.94834736  102.568 229.34693 '13:46:04'
+14 46.14892433  102.554 214.27632 '13:50:13'
+15 40.22644852  102.548 210.42871 '13:52:23'
+16 35.03639844  102.544 208.51447 '13:54:29'
+17 30.40177121  102.542 206.25185 '13:57:05'
+18 25.52300206  102.544 203.77995 '13:59:15'
+19 20.49571325  102.546 201.12362 '14:01:44'

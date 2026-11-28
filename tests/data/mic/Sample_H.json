@@ -1,29 +1,31 @@
 {
     "meta": {
-        "material": "Ryan_p56-b3",
-        "operator": "Troy",
-        "date": "2019-06-17T15:59:45",
-        "adsorbate": "N2",
-        "date_finished": "2019-06-18T16:36:00",
-        "temperature": 77.5,
-        "temperature_unit": "K",
-        "date_report": "2019-06-09T10:57:41",
-        "material_mass": 0.9813,
-        "material_mass_unit": "g",
+        "adsnt_sample_name": "Ryan_p56-b3",
+        "exptl_operator": "Troy",
+        "exptl_date": "2019-06-17T15:59:45",
+        "adsorptive_name": "N2",
+        "exptl_date_finished": "2019-06-18T16:36:00",
+        "exptl_temperature": 77.5,
+        "units_temperature": "K",
+        "analysis_report_date": "2019-06-09T10:57:41",
+        "adsnt_sample_mass": 0.9813,
+        "units_mass": "g",
         "pressure_mode": "absolute",
-        "pressure_unit": "torr",
+        "units_pressure": "torr",
         "original_pressure_string": "mmHg",
-        "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "cm3(STP)",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
-        "comment": "Comments:",
-        "errors": [
+        "adsnt_info": "Comments:",
+        "instrument_errors": [
             "At least two points must be selected for this calculation."
         ],
-        "apparatus": "3Flex 5.00",
-        "apparatus_details": "Serial # 394  Unit 2  Port 3"
+        "exptl_instrument": "3Flex 5.00",
+        "instrument_details": "Serial # 394  Unit 2  Port 3",
+        "adsnt_material_name": "Ryan_p56-b3",
+        "exptl_method": "volumetric",
+        "filetype": "mic"
     },
     "data": {
         "pressure_relative": [
@@ -126,7 +128,7 @@
             58.004085540771484,
             38.67947769165039
         ],
-        "loading": [
+        "amount": [
             0.02326698210232674,
             0.03780802327731132,
             0.048884806084724744,
@@ -176,7 +178,7 @@
             0.032487990854020155,
             0.023437838705852712
         ],
-        "time_total": [
+        "time_elapsed": [
             126,
             129,
             132,

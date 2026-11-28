@@ -1,26 +1,32 @@
 {
     "meta": {
-        "project": "CO2 Ads MOF",
-        "material": "HM-172_25%_CO2-195K",
-        "adsorbate": "N2",
-        "material_mass": "0.1747(g)",
-        "date": "2021-09-01T13:28:14",
-        "stoped_time": "2021-09-02 13:44:10",
-        "single_point_bet_surface_area_at_p/p0=0.20000": 1647.117,
-        "bet_surface_area": 1534.746,
-        "total_pore_volume_at_p/p0_=_0.99000": 0.814,
-        "average_pore_diameter_(4v/a)": 2.121,
+        "adsnt_sample_name": "HM-172_25%_CO2-195K",
+        "adsorptive_name": "N2",
+        "adsnt_sample_mass": "0.1747(g)",
+        "exptl_date": "2021-09-01T13:28:14",
+        "exptl_date_finished": "2021-09-02T13:44:10",
+        "analysis_bet_area_point": 1647.117,
+        "analysis_bet_area": 1534.746,
+        "analysis_total_pore_volume": 0.814,
+        "analysis_average_pore_size": 2.121,
+        "exptl_temperature": 87.0,
+        "units_temperature": "K",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
-        "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "cm3(STP)",
+        "adsnt_basis": "mass",
+        "units_mass": "g",
         "original_loading_string": "cm\u00b3/g STP",
-        "apparatus": "3P",
-        "temperature": 77.3,
-        "temperature_unit": "K"
+        "exptl_instrument": "3P",
+        "adsnt_material_name": "HM-172_25%_CO2-195K",
+        "exptl_method": "volumetric",
+        "units_surface_area": "m2/g",
+        "units_pore_volume": "cm3/g",
+        "units_pore_size": "nm",
+        "_3p_project": "CO2 Ads MOF",
+        "filetype": "3p"
     },
     "data": {
         "branch": [
@@ -144,7 +150,7 @@
             1,
             1
         ],
-        "measurement": [
+        "index": [
             1,
             2,
             3,
@@ -507,7 +513,7 @@
             0.20622319,
             0.16217883
         ],
-        "loading": [
+        "amount": [
             0.93358,
             1.86277,
             2.79095,
@@ -749,7 +755,7 @@
             101.3,
             101.3
         ],
-        "time_point": [
+        "date_step": [
             "14:05:12",
             "14:39:22",
             "15:13:32",

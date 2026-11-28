@@ -1,33 +1,126 @@
 # -*- coding: utf-8 -*-
 """Parse 3P xlsx output files."""
+from __future__ import annotations
+
+import math
 
 import openpyxl
 
+from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import common_utils as util
 from adsorption_file_parser.utils import unit_parsing
 
+# Ordered by AIF tag group: exptl, adsnt, adsorptive, analysis, units, then
+# parser-internal keys.
 _META_DICT = {
-    'material': {
-        'text': ['charge name'],
-        'type': 'string'
-    },
-    'adsorbate': {
-        'text': ['adsorbate'],
-        'type': 'string'
-    },
-    'date': {
+    # exptl
+    'exptl_date': {
         'text': ['started time'],
         'type': 'date'
     },
-    'material_mass': {
+    'exptl_temperature': {
+        'text': ['temperature'],
+        'type': 'numeric'
+    },
+    'exptl_instrument': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_method': {
+        'text': [],
+        'type': 'string',
+    },
+    'exptl_date_finished': {
+        'text': ['stoped time'],
+        'type': 'date'
+    },
+    # adsnt
+    'adsnt_sample_name': {
+        'text': ['charge name'],
+        'type': 'string'
+    },
+    'adsnt_material_name': {
+        'text': [],
+        'type': 'string',
+    },
+    'adsnt_sample_mass': {
         'text': ['sample weight'],
         'type': 'numeric'
+    },
+    # adsorptive
+    'adsorptive_name': {
+        'text': ['adsorbate'],
+        'type': 'string'
+    },
+    # analysis
+    'analysis_bet_area': {
+        'text': ['bet surface area', 'bet surface area:'],
+        'type': 'numeric'
+    },
+    'analysis_bet_c_constant': {
+        'text': ['c', 'c:'],
+        'type': 'numeric'
+    },
+    'analysis_bet_pressure_range_min': {
+        'text': ['relative pressure range min', 'relative pressure range min:'],
+        'type': 'numeric'
+    },
+    'analysis_bet_pressure_range_max': {
+        'text': ['relative pressure range max', 'relative pressure range max:'],
+        'type': 'numeric'
+    },
+    'analysis_bet_area_point': {
+        'text': ['single point bet surface area at p/p0=0.20000'],
+        'type': 'numeric'
+    },
+    'analysis_total_pore_volume': {
+        'text': [
+            'total pore volume at p/p0 = 0.99000',
+            'total pore volume at p/p0 = 0.99000:',
+            'total pore volume at p/p0 = 0,99000:',
+        ],
+        'type': 'numeric'
+    },
+    'analysis_average_pore_size': {
+        'text': [
+            'average pore diameter (4v/a)',
+            'average pore diameter (4v/a):',
+        ],
+        'type': 'numeric'
+    },
+    # units
+    'units_temperature': {
+        'text': ['temperature unit', 'temperature_unit'],
+        'type': 'string'
+    },
+    'units_mass': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_sorbed_amount': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_surface_area': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_pore_volume': {
+        'text': [],
+        'type': 'string',
+    },
+    'units_pore_size': {
+        'text': [],
+        'type': 'string',
     },
 }
 
 _DATA_DICT = {
-    'measurement': {
+    'branch': {
+        'text': (),
+    },
+    'index': {
         'text': ('id', ),
     },
     'pressure': {
@@ -39,10 +132,10 @@ _DATA_DICT = {
     'pressure_relative': {
         'text': ('p/p0', ),
     },
-    'time_point': {
+    'date_step': {
         'text': ('time', ),
     },
-    'loading': {
+    'amount': {
         'text': ('v (', ),
     },
 }
@@ -91,10 +184,10 @@ def parse(path):
         cell_value = first_cell.value.lower()
         val = row[1].value
         try:
-            key = util.search_key_in_def_dict(cell_value, meta_dict)
+            key = util.search_key_clean_in_def_dict(cell_value, meta_dict)
         except StopIteration:
             if val:
-                key = cell_value.replace(' ', '_')
+                key = cell_value.replace(' ', '_').rstrip(':;,=')
                 meta[key] = val
             continue
 
@@ -103,13 +196,34 @@ def parse(path):
         if val is None:
             meta[key] = None
         elif tp == 'numeric':
-            meta[key] = val
+            if isinstance(val, str):
+                val = val.replace(',', '.')
+            try:
+                meta[key] = util.handle_string_numeric(val)
+            except ValueError:
+                # values with a unit suffix (e.g. '0.1747(g)') are kept as-is
+                meta[key] = val
         elif tp == 'date':
             meta[key] = util.handle_string_date(val)
         elif tp == 'string':
             meta[key] = util.handle_excel_string(val)
 
         del meta_dict[key]  # delete for efficiency
+
+    # TODO explore where measurement temperature is stored in other 3P Excel exports.
+    if meta.get('exptl_temperature') is None:
+        raise ParsingError(f"3P Excel file {path} does not contain a measurement temperature.")
+    try:
+        meta['exptl_temperature'] = float(str(meta['exptl_temperature']).replace(',', '.'))
+    except ValueError as err:
+        raise ParsingError(
+            f"Invalid 3P measurement temperature: {meta['exptl_temperature']!r}."
+        ) from err
+    if not math.isfinite(meta['exptl_temperature']):
+        raise ParsingError("3P measurement temperature must be finite.")
+    meta['units_temperature'] = unit_parsing.parse_temperature_unit(
+        meta.get('units_temperature') or 'K'
+    )
 
     # Data
     data_sheet = workbook['Isotherm']
@@ -127,9 +241,16 @@ def parse(path):
     _check(meta, data, path)
 
     # Set extra metadata
-    meta['apparatus'] = '3P'
-    meta['temperature'] = 77.3  # TODO where is this stored?
-    meta['temperature_unit'] = 'K'  # TODO where is this stored?
+    meta['exptl_instrument'] = '3P'
+    meta['adsnt_material_name'] = meta.get('adsnt_sample_name')
+    meta['exptl_method'] = 'volumetric'
+    meta.setdefault('units_surface_area', 'm2/g')
+    meta.setdefault('units_pore_volume', 'cm3/g')
+    meta.setdefault('units_pore_size', 'nm')
+
+    # Manufacturer-specific keys are namespaced at parse time; the writer
+    # stays agnostic of manufacturer key provenance.
+    util.namespace_unknown_keys(meta, _META_DICT, '_3p_')
 
     return meta, data
 
@@ -148,7 +269,7 @@ def _parse_header(header_list):
 
         headers.append(header)
 
-        if header == 'loading':
+        if header == 'amount':
             unit_string = util.RE_BETWEEN_BRACKETS.search(h).group().strip()
             unit_dict = unit_parsing.parse_loading_string(unit_string)
             units.update(unit_dict)
@@ -187,5 +308,5 @@ def _check(meta, data, path):
         empties = (k for k, v in data.items() if not v)
         for empty in empties:
             logger.info(f'No data collected for {empty} in file {path}.')
-    if 'errors' in meta:
-        logger.warning('\n'.join(meta['errors']))
+    if 'instrument_errors' in meta:
+        logger.warning('\n'.join(meta['instrument_errors']))

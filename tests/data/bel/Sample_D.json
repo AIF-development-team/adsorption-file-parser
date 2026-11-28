@@ -1,31 +1,36 @@
 {
     "meta": {
-        "date": "2017-09-06T00:00:00",
-        "measurement_duration": "151:47:47",
-        "material": "Sample_D",
-        "operator": "User",
-        "comment3": null,
-        "comment4": "degas at 150C for 720 minLeak amount : 4.636E-2Pa/Min, Vacuum degree before measurement:1.287E-8Pa",
-        "serialnumber": "1.0",
-        "material_mass": 0.0543,
-        "material_mass_unit": "g",
-        "cell_volume": 24.475,
-        "cell_volume_unit": "cm3",
-        "dead_volume": 18.018,
-        "equilibration_time": 0.0,
-        "equilibration_time_unit": "sec",
-        "adsorbate": "H2O",
-        "temperature": 298.15,
-        "temperature_unit": "K",
+        "audit_filename": "Sample_D.DAT",
+        "exptl_date": "2017-09-06T00:00:00",
+        "exptl_measurement_duration": "151:47:47",
+        "adsnt_sample_name": "Sample_D",
+        "exptl_operator": "User",
+        "instrument_comment3": null,
+        "instrument_comment4": "degas at 150C for 720 minLeak amount : 4.636E-2Pa/Min, Vacuum degree before measurement:1.287E-8Pa",
+        "instrument_serialnumber": "1.0",
+        "adsnt_sample_mass": 0.0543,
+        "units_mass": "g",
+        "adsorptive_pressure_saturation": 3.169,
+        "pressure_saturation_unit": "kPa",
+        "exptl_volume_sample_cell": 24.475,
+        "units_volume": "cm3",
+        "exptl_volume_void": 18.018,
+        "exptl_equilibration_time": 0.0,
+        "units_time": "sec",
+        "adsorptive_name": "H2O",
+        "instrument_temperature_manifold": null,
+        "exptl_temperature": 298.15,
+        "units_temperature": "K",
         "pressure_mode": "absolute",
-        "pressure_unit": "kPa",
+        "units_pressure": "kPa",
         "original_pressure_string": "kPa",
-        "loading_basis": "molar",
-        "loading_unit": "mol",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "mol",
+        "adsnt_basis": "mass",
         "original_loading_string": "mol g-1",
-        "apparatus": "BEL 1.0"
+        "exptl_instrument": "BEL 1.0",
+        "exptl_method": "volumetric",
+        "filetype": "bel"
     },
     "data": {
         "branch": [
@@ -138,7 +143,7 @@
             1,
             1
         ],
-        "measurement": [
+        "dose": [
             1.0,
             2.0,
             3.0,
@@ -798,7 +803,7 @@
             0.010315,
             0.0073869
         ],
-        "loading": [
+        "amount": [
             3.4931e-07,
             9.2768e-07,
             2.2685e-06,

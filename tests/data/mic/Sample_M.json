@@ -1,26 +1,28 @@
 {
     "meta": {
-        "material": "Activated Carbon Hexane Dosed from Port 3 - 1",
-        "operator": "XXX",
-        "date": "2012-05-09T14:53:01",
-        "adsorbate": "nC6",
-        "date_finished": "2012-06-09T07:04:32",
-        "temperature": 298.15,
-        "temperature_unit": "K",
-        "date_report": "2023-02-02T17:49:45",
-        "material_mass": 0.0269,
-        "material_mass_unit": "g",
-        "comment": "9 mm tube with filler rod, no isothermal jacket. Water bath at room temperature.",
+        "adsnt_sample_name": "Activated Carbon Hexane Dosed from Port 3 - 1",
+        "exptl_operator": "XXX",
+        "exptl_date": "2012-05-09T14:53:01",
+        "adsorptive_name": "nC6",
+        "exptl_date_finished": "2012-06-09T07:04:32",
+        "exptl_temperature": 298.15,
+        "units_temperature": "K",
+        "analysis_report_date": "2023-02-02T17:49:45",
+        "adsnt_sample_mass": 0.0269,
+        "units_mass": "g",
+        "adsnt_info": "9 mm tube with filler rod, no isothermal jacket. Water bath at room temperature.",
         "pressure_mode": "absolute",
-        "pressure_unit": "torr",
+        "units_pressure": "torr",
         "original_pressure_string": "mmHg",
-        "loading_basis": "molar",
-        "loading_unit": "cm3(STP)",
-        "material_basis": "mass",
-        "material_unit": "g",
+        "sorbed_amount_basis": "molar",
+        "units_sorbed_amount": "cm3(STP)",
+        "adsnt_basis": "mass",
         "original_loading_string": "cm\u00b3/g STP",
-        "apparatus": "Flex 6.01",
-        "apparatus_details": "Serial # 104  Unit 2  Port 1"
+        "exptl_instrument": "Flex 6.01",
+        "instrument_details": "Serial # 104  Unit 2  Port 1",
+        "adsnt_material_name": "Activated Carbon Hexane Dosed from Port 3 - 1",
+        "exptl_method": "volumetric",
+        "filetype": "mic"
     },
     "data": {
         "pressure_relative": [
@@ -157,7 +159,7 @@
             2.508136510848999,
             1.244208574295044
         ],
-        "loading": [
+        "amount": [
             2.164780408143848,
             4.328967669782538,
             6.463650705205818,
@@ -224,7 +226,7 @@
             66.53296399240585,
             57.518446837781184
         ],
-        "time_total": [
+        "time_elapsed": [
             343,
             359,
             379,

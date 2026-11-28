@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Common python utilities."""
+from __future__ import annotations
+
 import ast
+import math
 import re
 
 import dateutil.parser
@@ -17,7 +20,6 @@ RE_SUPERSCRIPT2 = re.compile('²')
 RE_SUPERSCRIPT3 = re.compile('³')
 RE_BRACKETS = re.compile(r'[\{\[\(\)\]\}]')  # all bracket type
 
-RE_ONLY_NUMBERS = re.compile(r'^(-)?\d+(.|,)?\d+')
 RE_BETWEEN_BRACKETS = re.compile(r'(?<=\().+?(?=\))')
 
 
@@ -29,6 +31,67 @@ def search_key_in_def_dict(key, def_dict):
 def search_key_starts_def_dict(key, def_dict):
     """Finds key in the dictionary, provided it starts in the value ["text"] list"""
     return next(k for k, v in def_dict.items() if any(key.startswith(n) for n in v.get('text', [])))
+
+
+def clean_key_text(text):
+    """Lower-case a raw file label and strip trailing `:`/`;`/`,`/`=` punctuation."""
+    return text.strip().lower().rstrip(':;,=')
+
+
+def search_key_clean_in_def_dict(text, def_dict):
+    """Find a dict key whose declared text matches the cleaned raw label.
+
+    Both sides are cleaned (lower-cased, trailing punctuation removed), so
+    file spellings like `BET surface area:` or `c:` map onto the declared
+    `bet surface area` / `c` entries.
+    """
+    cleaned = clean_key_text(text)
+    return next(
+        k for k, v in def_dict.items()
+        if any(cleaned == clean_key_text(n) for n in v.get('text', []))
+    )
+
+
+def namespace_unknown_keys(meta, known_keys, prefix):
+    """Prefix metadata keys outside the parser's known set with `_{prefix}_`.
+
+    Keys the parser explicitly defines (its `_META_DICT`) or derives itself
+    (the shared parser-internal keys in `PARSER_INTERNAL_KEYS`) pass through
+    unchanged; every other key is namespaced so it stays traceable to its
+    source without clashing with AIF names. Keys already carrying the prefix
+    or a leading underscore are left untouched.
+    """
+    known = set(known_keys) | PARSER_INTERNAL_KEYS
+    for key in list(meta):
+        if key in known or key.startswith('_') or key.startswith(prefix):
+            continue
+        meta[prefix + key] = meta.pop(key)
+
+
+# Keys the parsers derive themselves (units, method, sample identity, basis
+# bookkeeping). They are not file metadata and must never be namespaced.
+PARSER_INTERNAL_KEYS = frozenset({
+    'filetype',
+    'exptl_method',
+    'exptl_instrument',
+    'adsnt_material_name',
+    'units_pressure',
+    'units_temperature',
+    'units_mass',
+    'units_volume',
+    'units_time',
+    'units_sorbed_amount',
+    'units_surface_area',
+    'units_pore_volume',
+    'units_pore_size',
+    'units_molar_mass',
+    'pressure_saturation_unit',
+    'pressure_mode',
+    'original_pressure_string',
+    'original_loading_string',
+    'sorbed_amount_basis',
+    'adsnt_basis',
+})
 
 
 def _is_none(s: str) -> bool:
@@ -84,7 +147,22 @@ def _is_list(s: str) -> bool:
 def _from_list(s: str):
     """Convert a value into a list/tuple/dict."""
     # note that the function will fail if the list has other spaces
-    return ast.literal_eval(s.replace(' ', ","))
+    try:
+        return ast.literal_eval(s.replace(' ', ","))
+    except (SyntaxError, ValueError) as err:
+        raise ParsingError(f"Could not parse list value '{s}'") from err
+
+
+# A decimal comma is a decimal point in many locales; only a single comma
+# between digits is treated as one, so `1,2,3` stays a string.
+_RE_DECIMAL_COMMA = re.compile(r'^\s*[-+]?\d+,\d+\s*$')
+
+
+def _normalize_decimal_comma(s: str) -> str:
+    """Replace a single decimal comma with a point."""
+    if _RE_DECIMAL_COMMA.match(s):
+        return s.replace(',', '.')
+    return s
 
 
 def cast_string(s):
@@ -93,17 +171,22 @@ def cast_string(s):
         return None
     if _is_bool(s):
         return _from_bool(s)
+    if not isinstance(s, str):
+        return s
+    s = _normalize_decimal_comma(s)
     if s.isnumeric():
         return int(s)
     if _is_int(s):
         return int(s)
     if _is_float(s):
-        return float(s)
+        number = float(s)
+        # Non-finite floats are not usable measurements.
+        if not math.isfinite(number):
+            raise ParsingError(f"Could not parse value '{s}'")
+        return number
     if _is_list(s):
         return _from_list(s)
-    if isinstance(s, str):
-        return s
-    raise ParsingError(f"Could not parse value '{s}'")
+    return s
 
 
 def handle_string_numeric(text):
@@ -128,6 +211,19 @@ def handle_string_date(text):
         return text
 
 
+def parse_finite_number(value, description):
+    """Convert a value to a finite float, raising an error naming its source."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as err:
+        raise ParsingError(
+            f"Could not interpret {description}: {value!r}."
+        ) from err
+    if not math.isfinite(number):
+        raise ParsingError(f"Non-finite {description}: {value!r}.")
+    return number
+
+
 def handle_xlrd_datetime(text, sheet):
     """Convert datetime cell from xlrd to ISO format."""
     from xlrd.xldate import xldate_as_datetime
@@ -144,13 +240,6 @@ def handle_xlrd_time(text, sheet):
     """Convert time cell from xlrd to a simple format."""
     from xlrd.xldate import xldate_as_datetime
     return xldate_as_datetime(text, sheet.book.datemode).strftime('%H:%M:%S')
-
-
-def handle_xlrd_timedelta(text, sheet):
-    """Convert timedelta cell from xlrd (in h) to a string."""
-    from xlrd.xldate import xldate_as_tuple
-    dt = xldate_as_tuple(text, sheet.book.datemode)
-    return f'{dt[3]}:{dt[4]}:{dt[5]}'
 
 
 def handle_excel_string(text):

@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Parse BEL CSV files."""
+from __future__ import annotations
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT
+from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
+from adsorption_file_parser.bel_common import _normalise_bel_meta
+from adsorption_file_parser.bel_common import _open_text
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
 
@@ -44,12 +48,12 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
     # local for efficiency
     meta_dict = _META_DICT.copy()
 
-    with open(path, 'r', encoding=encoding) as file:
+    with _open_text(path, encoding) as file:
         for line in file:
             values = line.strip().split(sep=separator)
             nvalues = len(values)
 
-            if not line.startswith('No,') and nvalues > 1:  # key value section
+            if not line.startswith('No' + separator) and nvalues > 1:  # key value section
                 text, val = values[0], values[1]
                 text = text.strip().lower()
                 try:  # find the standard name in the metadata dictionary
@@ -62,7 +66,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
                     continue
 
                 if nvalues > 2 and meta_dict[key].get('unit'):
-                    meta[meta_dict[key]['unit']] = values[2].strip('[]')
+                    _assign_unit(meta, meta_dict[key]['unit'], values[2].strip('[]'))
                 tp = meta_dict[key]['type']
 
                 if val == '':
@@ -80,7 +84,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
 
                 del meta_dict[key]  # delete for efficiency
 
-            elif line.startswith('No,'):  # If "data" section
+            elif line.startswith('No' + separator):  # If "data" section
 
                 header_list = line.replace('"', '').split(separator)
                 head, units = _parse_header(header_list)  # header
@@ -89,19 +93,33 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
 
                 # read "adsorption" section
                 line = file.readline()  # first ads line
-                while not line.startswith('DES'):
-                    data.append([0] + list(map(float, line.split(separator))))
+                while line and not line.strip().startswith('DES'):
+                    if line.strip():
+                        data.append(
+                            [0] + list(map(float, line.split(separator)))
+                        )
                     line = file.readline()
+                if not line:
+                    raise ParsingError(
+                        "Unexpected end of file while reading desorption data; "
+                        "expected a 'DES' terminator."
+                    )
 
                 line = file.readline()  # first des line
                 while line:
-                    data.append([1] + list(map(float, line.split(separator))))
+                    if line.strip():
+                        data.append(
+                            [1] + list(map(float, line.split(separator)))
+                        )
                     line = file.readline()
 
     # Format extra metadata
-    meta['apparatus'] = 'BEL ' + meta['serialnumber']
-    if not meta['material']:
-        meta['material'] = meta['file_name']
+    meta['exptl_instrument'] = 'BEL ' + meta['instrument_serialnumber']
+    _normalise_bel_meta(meta)
+    if not meta['adsnt_sample_name']:
+        meta['adsnt_material_name'] = meta['audit_filename']
+        meta['adsnt_sample_name'] = meta['audit_filename']
+    meta['exptl_method'] = 'volumetric'
 
     # Prepare data
     data = dict(zip(head, map(lambda *x: list(x), *data)))

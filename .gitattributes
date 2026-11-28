@@ -1,0 +1,8 @@
+# Reference test data must never be line-ending-converted: AIF tests compare
+# file contents verbatim, so CRLF checkout on Windows would break them.
+tests/data/** -text
+
+# Keep source files with LF in the repository.
+*.py text eol=lf
+*.json text eol=lf
+*.aif text eol=lf

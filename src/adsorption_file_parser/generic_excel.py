@@ -3,6 +3,7 @@ Parse to and from a Excel format for isotherms.
 
 This is based on work by Paul Iacomi (https://raw.githubusercontent.com/pauliacomi/pyGAPS/master/src/pygaps/parsing/excel.py)
 """
+from __future__ import annotations
 
 import xlrd
 
@@ -16,6 +17,16 @@ _META_DICT = {
         'column': 0,
     },
 }
+
+# Columns that always hold numbers; any other column keeps the dtype read
+# from the sheet's dtype row.
+_NUMERIC_COLUMNS = frozenset({
+    'pressure',
+    'pressure_relative',
+    'pressure_saturation',
+    'loading',
+    'amount',
+})
 
 
 def parse(path):
@@ -83,23 +94,35 @@ def parse(path):
             header = sht.cell(header_row, header_col).value
             if header == '':
                 break
-            # read header, data, and dtype
+            # read header and data; the dtype row only applies to extra
+            # columns beyond pressure/loading/branch
             head.append(header)
-            data[header] = [sht.cell(i, header_col).value for i in range(start_row, final_row)]
-            # read the data type
-            # only read the data type if it is not a pressure, loading or branch
+            column = [
+                sht.cell(i, header_col).value
+                for i in range(start_row, final_row)
+            ]
             if header_col > 2:
                 dtype = sht.cell(header_row - 1, header_col).value
                 if dtype != '':
-                    data = [util.cast_string(s) for s in data]
+                    column = [util.cast_string(s) for s in column]
+            data[header] = column
             header_col += 1
 
         # process isotherm branches if they exist
         for col in data:
             if col == 'branch':
-                data['branch'] = [0 if s == 'ads' else 1 for s in data['branch']]
-            else:
+                data['branch'] = [
+                    0 if s == 'ads' else 1 for s in data['branch']
+                ]
+            elif col in _NUMERIC_COLUMNS:
                 data[col] = [float(s) for s in data[col]]
+            # Extra columns keep the dtype assigned above: casting them to
+            # float here would fail on text values.
+
+    # The sorbed amount is always exposed as `amount`, whatever the source
+    # column was called.
+    if 'loading' in data:
+        data['amount'] = data.pop('loading')
 
     # read the secondary isotherm metadata
     meta = {}
@@ -122,5 +145,10 @@ def parse(path):
 
             meta[namec.value] = val
             row_index += 1
+    # Generic formats should have underscore removed.
+    for key in list(meta.keys()):
+        if key.startswith('_'):
+            new_key = key[1:]
+            meta[new_key] = meta.pop(key)
 
     return meta, data

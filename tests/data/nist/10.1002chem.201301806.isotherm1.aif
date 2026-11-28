@@ -1,0 +1,46 @@
+data_afp_aif
+_audit_aif_version                '1.0.0'
+
+_exptl_method                     'unspecified'
+_exptl_temperature                77.0
+
+_adsnt_hashkey                    'NIST-MATDB-453276ee992ed07dc207ed08b2b221ce'
+_adsnt_material_name              'Carbon'
+
+_adsorptive_inchikey              'IJGRMHOSHXDMSA-UHFFFAOYSA-N'
+_adsorptive_name                  'Nitrogen'
+
+_units_mass                       'g'
+_units_pressure                   'bar'
+_units_sorbed_amount              'cm3(STP)'
+_units_temperature                'K'
+
+_citation_doi                     '10.1002/chem.201301806'
+_citation_figure                  'UNKNOWN'
+
+_digitization_author              'UNKNOWN'
+_digitization_date                '1000-01-01T00:00:00'
+_digitization_source_type         'graphical'
+
+_nist_filename                    '10.1002chem.201301806.isotherm1'
+
+loop_
+_adsorp_index
+_adsorp_pressure
+_adsorp_amount
+1.0  0.00515504 1369.01
+2.0  0.00944547 1626.43
+3.0  0.0423388  1652.18
+4.0  0.109555   1680.78
+5.0  0.209665   1703.66
+6.0  0.312636   1720.82
+7.0  0.35983    1726.54
+8.0  0.419897   1735.12
+9.0  0.511426   1749.43
+10.0 0.608675   1760.87
+11.0 0.713076   1780.89
+12.0 0.816046   1798.05
+13.0 0.85466    1806.63
+14.0 0.903285   1820.93
+15.0 0.95906    1835.23
+16.0 0.991954   1906.74

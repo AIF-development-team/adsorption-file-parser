@@ -1,0 +1,52 @@
+{
+    "meta": {
+        "exptl_date": "2009-09-17T19:56:00",
+        "exptl_instrument": "Autosorb Station 1",
+        "exptl_method": "unspecified",
+        "exptl_operator": "Nicole",
+        "exptl_temperature": 77.3,
+        "adsnt_material_name": "DUT-6",
+        "adsnt_sample_mass": 0.0339,
+        "adsnt_sample_name": "nk_DUT-6_LP_N2_114pkt",
+        "adsorptive_name": "Nitrogen",
+        "units_mass": "g",
+        "units_pressure": "Pa",
+        "units_sorbed_amount": "mmol/g",
+        "units_temperature": "K",
+        "filetype": "aif"
+    },
+    "data": {
+        "pressure": [
+            0.269367243408,
+            0.27275763204,
+            0.273485572344,
+            97113.50270639999,
+            90734.559156,
+            85586.58132479999
+        ],
+        "pressure_saturation": [
+            101860.98004799998,
+            101860.98004799998,
+            101860.98004799998,
+            101860.98004799998,
+            101860.98004799998,
+            101860.98004799998
+        ],
+        "amount": [
+            0.006484305926579284,
+            0.008217577878132952,
+            0.009928476539499517,
+            57.919842028778376,
+            57.83008565285129,
+            57.74993663094573
+        ],
+        "branch": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+        ]
+    }
+}
