@@ -8,6 +8,7 @@ Evans, Jack D., Volodymyr Bon, Irena Senkovska, and Stefan Kaskel.
 acs.langmuir.1c00122. https://doi.org/10.1021/acs.langmuir.1c00122.
 
 """
+from __future__ import annotations
 
 import json
 import os

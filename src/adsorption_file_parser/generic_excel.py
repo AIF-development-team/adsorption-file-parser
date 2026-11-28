@@ -3,6 +3,7 @@ Parse to and from a Excel format for isotherms.
 
 This is based on work by Paul Iacomi (https://raw.githubusercontent.com/pauliacomi/pyGAPS/master/src/pygaps/parsing/excel.py)
 """
+from __future__ import annotations
 
 import xlrd
 

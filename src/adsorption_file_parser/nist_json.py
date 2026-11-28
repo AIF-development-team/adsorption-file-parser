@@ -8,6 +8,7 @@ from which an AIF file can be written using
 :func:`adsorption_file_parser.write_aif`.
 
 """
+from __future__ import annotations
 
 import json
 

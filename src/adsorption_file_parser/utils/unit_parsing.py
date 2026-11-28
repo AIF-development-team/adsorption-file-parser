@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Parses the most common unit types."""
+from __future__ import annotations
 
 import math
 import re

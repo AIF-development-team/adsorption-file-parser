@@ -18,6 +18,7 @@ is outside the scope of a pure parser implementation. See below available data.
 The current parser version will be left here for the time being, in case the
 uptake is added in a latter manufacturer format change.
 """
+from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 

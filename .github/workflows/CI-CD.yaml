@@ -87,14 +87,21 @@ jobs:
           password: ${{ secrets.TEST_PYPI_API_TOKEN }}
           repository_url: https://test.pypi.org/legacy/
           verbose: true
+      - name: Smoke-test the Test PyPI artifact
+        run: |
+          python -m venv smoke-venv
+          smoke-venv/bin/python -m pip install --upgrade pip
+          smoke-venv/bin/python -m pip install \
+            --index-url https://test.pypi.org/simple/ \
+            --extra-index-url https://pypi.org/simple/ \
+            "adsorption-file-parser==$(python -c "from setuptools_scm import get_version; print(get_version())")"
+          smoke-venv/bin/python -c "import adsorption_file_parser; print(adsorption_file_parser.__version__)"
       - name: Publish 📦 to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           user: __token__
           password: ${{ secrets.PYPI_API_TOKEN }}
-      - name: Test PyPI
-        run: pip install adsorption-file-parser
       - name: GH 🐱🐙 Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Units and interconversion."""
+from __future__ import annotations
 
 _MOLAR_UNITS = {
     'mmol': 0.001,

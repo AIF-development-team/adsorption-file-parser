@@ -16,7 +16,10 @@ Currently supports files from:
 - NIST ISODB records ('.json' files)
 
 AIF files ('.aif') can be read and written for any of the above; see
-``read_aif`` and ``write_aif``.
+``read_aif`` and ``write_aif``. AIF support uses the ``gemmi`` library and is
+published as an optional extra::
+
+    pip install adsorption-file-parser[aif]
 
 
 .. start-badges

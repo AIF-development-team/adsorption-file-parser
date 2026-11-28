@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Common python utilities."""
+from __future__ import annotations
+
 import ast
 import math
 import re

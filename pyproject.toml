@@ -15,7 +15,6 @@ dependencies = [
     "xlrd>=1.1",
     "xlwt>=1.3",
     "openpyxl",
-    "gemmi",
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -29,7 +28,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-all = ["adsorption-file-parser[dev,test]"]
+all = ["adsorption-file-parser[aif,dev,test]"]
+aif = ["gemmi"]
 dev = [
     "pytest",
     "pytest-cov",

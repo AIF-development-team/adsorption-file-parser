@@ -15,8 +15,11 @@ from adsorption_file_parser.aif import AIF_VERSION
 # Set AFP_RECREATE=1 to remake all jsons and aifs; off by default so an
 # ordinary test run never rewrites the reference files.
 RECREATE = os.environ.get('AFP_RECREATE', '') not in ('', '0', 'false', 'False')
-# Deterministic audit stamp so regenerated references compare equal.
+# Deterministic audit stamp so regenerated references compare equal. The
+# software version is pinned for the same reason: without it, every dev
+# increment rewrites every reference file.
 os.environ.setdefault('AFP_AUDIT_CREATION_DATE', '2020-01-01T00:00:00+00:00')
+os.environ.setdefault('AFP_AUDIT_SOFTWARE_VERSION', 'test')
 # The AIF dictionary is maintained upstream; AFP only consumes it. A pinned
 # commit keeps the suite reproducible. e874261 aligns `adsorptive_component`
 # with the array-of-rows mixture branch (minItems: 2) and fixes the index

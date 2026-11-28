@@ -1,4 +1,5 @@
 """AIF 1.0.0 writer."""
+from __future__ import annotations
 
 import datetime
 import json
@@ -806,9 +807,10 @@ def _stamp_audit(meta, filetype):
     if filetype in ('aif', 'nist', 'generic'):
         return
     meta.setdefault('audit_creation_method', 'parsed from source file')
+    version = os.environ.get('AFP_AUDIT_SOFTWARE_VERSION', afp_version)
     meta.setdefault(
         'audit_creation_software',
-        f'adsorption-file-parser {afp_version}'
+        f'adsorption-file-parser {version}'
     )
 
 

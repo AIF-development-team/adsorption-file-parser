@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Parse Quantachrome txt output files."""
+from __future__ import annotations
+
 import re
 
 import adsorption_file_parser.utils.common_utils as util

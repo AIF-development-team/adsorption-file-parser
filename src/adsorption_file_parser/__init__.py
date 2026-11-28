@@ -2,6 +2,8 @@
 # pylint: disable=W0614,W0611,W0622
 # flake8: noqa
 # isort:skip_file
+from __future__ import annotations
+
 import logging
 import sys
 
@@ -30,6 +32,21 @@ except ImportError:
 
 class ParsingError(Exception):
     """Raised when parsing fails."""
+
+
+class MissingExtraError(ImportError):
+    """Raised when an optional dependency extra is not installed."""
+
+
+def _require_aif_extra():
+    """Import gemmi or explain how to enable AIF support."""
+    try:
+        import gemmi  # noqa: F401  pylint: disable=unused-import,import-outside-toplevel
+    except ImportError as err:
+        raise MissingExtraError(
+            "AIF support requires the 'gemmi' package. "
+            "Install it with: pip install adsorption-file-parser[aif]"
+        ) from err
 
 
 _SUPPORTED_FORMATS = {
@@ -99,6 +116,7 @@ def read(path, manufacturer, fmt, **options):
     elif manufacturer == 'nist' and fmt == 'json':
         from .nist_json import parse
     elif manufacturer == 'aif' and fmt == 'aif':
+        _require_aif_extra()
         from .aif import read_aif as parse
     else:
         raise ParsingError('Something went wrong.')
@@ -126,6 +144,7 @@ def write_aif(path, meta, data):
         all available data
 
     """
+    _require_aif_extra()
     from .aif import make_aif
     make_aif(path, meta, data)
 
@@ -149,6 +168,7 @@ def read_aif(path, **options):
         all available data, with a `branch` column (0 adsorption, 1 desorption)
 
     """
+    _require_aif_extra()
     from .aif import read_aif as _read_aif
     meta, data = _read_aif(path, **options)
     meta['filetype'] = 'aif'

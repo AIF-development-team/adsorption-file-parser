@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Parse Micromeritics Excel(.xls) report files."""
+from __future__ import annotations
 
 from itertools import product
 

@@ -6,6 +6,7 @@ and ``v1.0`` files) and the writer (which emits ``1.0.0``). Each known
 schema version has one self-contained alias table; derived read tables
 fall back to the tags of older versions, so mixed-convention files parse.
 """
+from __future__ import annotations
 
 # AIF versions
 _AIF_VERSION_LEGACY = 'd546195'

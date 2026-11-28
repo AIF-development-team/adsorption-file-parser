@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Parse 3P xlsx output files."""
+from __future__ import annotations
 
 import math
 

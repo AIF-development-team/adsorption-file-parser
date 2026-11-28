@@ -5,6 +5,7 @@ The _parser_version variable documents any changes to the format,
 and is used to check for any deprecations.
 
 """
+from __future__ import annotations
 
 from io import StringIO
 

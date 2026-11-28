@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Parse BEL Excel(.xls) output files."""
+from __future__ import annotations
 
 from itertools import product
 

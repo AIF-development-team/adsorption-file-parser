@@ -5,6 +5,7 @@ The reader supports both legacy (d546195) and the v1.0.0+ schemas.
 The writer only emits latest version.
 
 """
+from __future__ import annotations
 
 from adsorption_file_parser.aif._read import read_aif
 from adsorption_file_parser.aif._schema import AIF_VERSION

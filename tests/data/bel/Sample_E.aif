@@ -2,7 +2,7 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 _audit_creation_date              '2020-01-01T00:00:00+00:00'
 _audit_creation_method            'parsed from source file'
-_audit_creation_software          'adsorption-file-parser 0.3.1.dev10+dirty'
+_audit_creation_software          'adsorption-file-parser test'
 
 _exptl_date                       '2018-06-11T00:00:00'
 _exptl_equilibration_time         '0'

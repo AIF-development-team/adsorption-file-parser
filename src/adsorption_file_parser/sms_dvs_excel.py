@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Parse SMS DVS (.xlsx) output files."""
+from __future__ import annotations
+
 import dateutil.parser
 import openpyxl
 

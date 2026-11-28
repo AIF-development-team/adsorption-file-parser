@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Parse BEL CSV files."""
+from __future__ import annotations
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser.bel_common import _META_DICT

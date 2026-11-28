@@ -133,6 +133,20 @@ The workflow also includes deployment to PyPI, which is triggered when a new
 tagged release or hotfix is created. Deployment will NOT occur if on a
 non-tagged push, if the tests fail, or if the version number is not updated.
 
+Optional extras
+---------------
+
+The package keeps its core dependency footprint small. AIF support requires
+the compiled ``gemmi`` library, which is published as an optional extra::
+
+    pip install adsorption-file-parser[aif]
+
+The ``all`` extra pulls in everything (AIF, development and test tooling).
+Calling ``read``/``read_aif``/``write_aif`` without ``gemmi`` installed raises
+an ``ImportError`` explaining the missing extra; non-AIF parsers work without
+it.
+
+
 An example workflow for creating a new feature followed by a new release would look
 as follows:
 

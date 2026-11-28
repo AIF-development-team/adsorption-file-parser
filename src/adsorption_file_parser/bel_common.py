@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Common BEL file utilities."""
+from __future__ import annotations
 
 import contextlib
 

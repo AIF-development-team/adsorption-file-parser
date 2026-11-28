@@ -2,7 +2,7 @@ data_afp_aif
 _audit_aif_version                '1.0.0'
 _audit_creation_date              '2020-01-01T00:00:00+00:00'
 _audit_creation_method            'parsed from source file'
-_audit_creation_software          'adsorption-file-parser 0.3.1.dev10+dirty'
+_audit_creation_software          'adsorption-file-parser test'
 _audit_filename                   'NK_CU(BIPY)(BTB)_10-11_DMF-ETOH_CO2_84PKT_N2_N2.drf'
 
 _exptl_date                       '2010-06-10T09:47:00'
