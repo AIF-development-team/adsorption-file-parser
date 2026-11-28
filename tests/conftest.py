@@ -5,6 +5,7 @@ import os
 import re
 from pathlib import Path
 
+import pytest
 from gemmi import cif
 from jsonschema import Draft201909Validator
 
@@ -15,8 +16,61 @@ from adsorption_file_parser.aif import AIF_VERSION
 RECREATE = os.environ.get('AFP_RECREATE', '') not in ('', '0', 'false', 'False')
 # Deterministic audit stamp so regenerated references compare equal.
 os.environ.setdefault('AFP_AUDIT_CREATION_DATE', '2020-01-01T00:00:00+00:00')
-_AIF_SCHEMA_PATH = Path(__file__).parents[1] / 'aif_dictionary.json'
-_AIF_SCHEMA = json.loads(_AIF_SCHEMA_PATH.read_text(encoding='utf-8'))
+# The AIF dictionary is maintained upstream; AFP only consumes it. A pinned
+# commit keeps the suite reproducible. e874261 aligns `adsorptive_component`
+# with the array-of-rows mixture branch (minItems: 2) and fixes the index
+# type, molar-mass unit tag, and `_exptl_method` enum.
+AIF_DICTIONARY_URL = (
+    'https://raw.githubusercontent.com/AIF-development-team/'
+    'adsorptioninformationformat/e874261d2135fa606fb2e708b060a4aac496dcf3/'
+    'aif_dictionary.json'
+)
+_AIF_DICTIONARY_CACHE = (
+    Path.home() / '.cache' / 'adsorption-file-parser' / 'aif_dictionary.json'
+)
+
+
+def _patch_aif_version(schema):
+    """Substitute the upstream `__AIF_VERSION__` placeholder with the AFP version.
+
+    Temporary: the upstream release pipeline replaces the placeholder when the
+    dictionary reaches `master`. Delete this patch once it does.
+    """
+    for key in ('$id', 'x-schema-guide'):
+        schema[key] = schema[key].replace('__AIF_VERSION__', AIF_VERSION)
+    schema['version'] = AIF_VERSION
+    schema['definitions']['audit']['properties']['_audit_aif_version'][
+        'const'
+    ] = AIF_VERSION
+    return schema
+
+
+def _load_aif_dictionary():
+    """Load the pinned upstream AIF dictionary, caching it between runs.
+
+    Set AFP_RECREATE=1 to re-download alongside the reference files.
+    """
+    if not _AIF_DICTIONARY_CACHE.exists() or RECREATE:
+        import urllib.error
+        import urllib.request
+
+        _AIF_DICTIONARY_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with urllib.request.urlopen(AIF_DICTIONARY_URL) as response:
+                payload = response.read().decode('utf-8')
+        except (urllib.error.URLError, OSError) as error:
+            raise RuntimeError(
+                f'Cannot fetch the AIF dictionary from {AIF_DICTIONARY_URL}: '
+                f'{error}. Run once with network access to populate '
+                f'{_AIF_DICTIONARY_CACHE}.'
+            ) from error
+        _AIF_DICTIONARY_CACHE.write_text(payload, encoding='utf-8')
+
+    schema = json.loads(_AIF_DICTIONARY_CACHE.read_text(encoding='utf-8'))
+    return _patch_aif_version(schema)
+
+
+_AIF_SCHEMA = _load_aif_dictionary()
 _AIF_VALIDATOR = Draft201909Validator(_AIF_SCHEMA)
 
 
@@ -153,12 +207,16 @@ def assert_aif_matches_current_reference(generated_content, reference_path):
     """Compare AIF snapshots only when they use the writer's dictionary version."""
     validate_aif_content(generated_content)
     if not reference_path.exists():
-        return
+        pytest.skip(f"no AIF reference at {reference_path}")
 
     with open(reference_path, 'r', encoding='utf8') as reference_file:
         reference_content = reference_file.read()
     version_pattern = rf"""(?m)^\s*_audit_aif_version\s+['"]?{re.escape(AIF_VERSION)}['"]?\s*$"""
     if not re.search(version_pattern, reference_content):
-        return
+        pytest.fail(
+            f"{reference_path} is stale: it does not declare "
+            f"_audit_aif_version {AIF_VERSION}. Regenerate references with "
+            f"AFP_RECREATE=1."
+        )
 
     assert generated_content == reference_content

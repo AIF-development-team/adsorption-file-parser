@@ -1,8 +1,6 @@
 """Tests for AIF 1.0.0 output."""
 
-import json
 import logging
-from pathlib import Path
 
 import pytest
 from gemmi import cif
@@ -12,6 +10,7 @@ from adsorption_file_parser import read_aif
 from adsorption_file_parser.aif import AIF_VERSION
 from adsorption_file_parser.aif import make_aif
 
+from .conftest import _AIF_SCHEMA
 from .conftest import validate_aif_content
 
 
@@ -270,8 +269,7 @@ def test_make_aif_quotes_punctuation_and_encodes_non_ascii_metadata_tags(tmp_pat
 
 def test_dictionary_declares_mixture_components_as_array_of_rows():
     """Keep the schema's component cardinality and row requirements aligned."""
-    schema_path = Path(__file__).parents[1] / 'aif_dictionary.json'
-    schema = json.loads(schema_path.read_text(encoding='utf-8'))
+    schema = _AIF_SCHEMA
     components = schema['definitions']['adsorptive_component']
 
     assert components['type'] == 'array'
