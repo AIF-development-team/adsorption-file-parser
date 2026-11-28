@@ -7,16 +7,16 @@ import pytest
 
 import adsorption_file_parser as afp
 
-from .conftest import DATA_MIC_XL
-from .conftest import DATA_BEL
-from .conftest import DATA_BEL_XL
-from .conftest import DATA_BEL_CSV
 from .conftest import DATA_3P_XL
 from .conftest import DATA_3P_XML
-from .conftest import DATA_QNT
-from .conftest import DATA_SMS_DVS_XL
+from .conftest import DATA_BEL
+from .conftest import DATA_BEL_CSV
+from .conftest import DATA_BEL_XL
 from .conftest import DATA_GENERIC_CSV
 from .conftest import DATA_GENERIC_EXCEL
+from .conftest import DATA_MIC_XL
+from .conftest import DATA_QNT
+from .conftest import DATA_SMS_DVS_XL
 
 
 class TestGuessFormat():
