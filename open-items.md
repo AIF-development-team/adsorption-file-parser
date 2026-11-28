@@ -1,8 +1,12 @@
-## Current verdict: not ready for AIF dictionary 1.0.0
+## Current verdict: AIF 1.0.0 writer and readers are consistent
 
-The AIF 1.0.0 writer and several release blockers have been corrected, but confirmed parser data-integrity defects remain. Statuses below reflect the current worktree, not just the original review.
+The AIF 1.0.0 writer and the earlier release blockers are corrected. The
+remaining items are parser edge cases and one schema mismatch, listed under
+"Other confirmed defects". Statuses reflect the current worktree.
 
-The NIST converter was replaced by a reader-based `nist_json` module; the note above no longer applies. `[FIXED]` means the current implementation was checked and/or has focused test coverage; `[PARTIALLY FIXED]` means a related output path is improved but the underlying issue remains.
+The NIST converter was replaced by a reader-based `nist_json` module.
+`[FIXED]` means the current implementation was checked and/or has focused test
+coverage; `[OPEN]` means the defect is still present.
 
 ## High-priority findings
 
@@ -14,7 +18,7 @@ The NIST converter was replaced by a reader-based `nist_json` module; the note a
 
 4. **[FIXED] 3P temperatures are fabricated.** The Excel reader now requires an explicit `Temperature` metadata row and raises `ParsingError` if absent. Explicit unitless values are interpreted as Kelvin; `Temperature unit` can supply another unit. Zero and decimal-comma values are preserved, and invalid/non-finite temperatures are rejected. A TODO records the need to investigate other 3P temperature storage locations. Ten targeted tests passed.
 
-5. **[FIXED] Micromeritics zero values can remove an entire measurement column.** The reader now distinguishes zero from blank cells and includes readings at the end of the sheet, while retaining support for single-row report gaps. Nonempty columns with unequal lengths raise `ParsingError` naming the column and counts instead of being silently deleted. Empty optional columns are omitted with a warning. Regression tests cover zero readings and explicit rejection of five existing reports with mismatched elapsed-time columns.
+5. **[FIXED] Micromeritics zero values can remove an entire measurement column.** The reader distinguishes zero from blank cells and includes readings at the end of the sheet, while retaining support for single-row report gaps. A short optional column is padded with nulls and logged; a longer one raises `ParsingError` naming the column and counts. Empty optional columns are omitted with a warning.
 
 6. **[OPEN] Generic CSV silently loses columns on a short row.** The parser still transposes rows with `zip`, which truncates to the shortest row instead of reporting missing values.
 
@@ -30,30 +34,37 @@ The NIST converter was replaced by a reader-based `nist_json` module; the note a
 
 12. **[FIXED] Truncated BEL DAT files can hang indefinitely.** Both adsorption and desorption loops now stop at EOF and raise `ParsingError` if the required `0` terminator is missing. Regression tests cover truncation in either section.
 
-13. **[FIXED] The test suite overwrites its reference files and is currently red.** Ordinary AIF test output now goes to `tmp_path`, the DVS fixture uses `tmp_path`, and reference regeneration remains behind the explicit `RECREATE` flag. Current local verification: 111 tests passed.
+13. **[FIXED] The test suite overwrites its reference files.** Ordinary test output goes to `tmp_path`, and reference regeneration is behind the explicit `AFP_RECREATE` environment flag, which is off by default.
 
 14. **[FIXED] The supplied schema cannot validate mixture-only records.** The dictionary now defines mixture components as an array of at least two required component rows, and tests validate mixture output against that definition.
 
 ## Other confirmed defects
 
-- **[OPEN] Branch splitting** still treats every point after the first desorption point as desorption, so `ads/des/ads` is mislabeled.
-- **[PARTIALLY FIXED] DVS missing-value handling** can still retain a missing loading in parser output when pressure is present. The AIF writer now omits incomplete aligned points instead of emitting `nan`, but the parser-level result remains incomplete.
+- **[OPEN] Generic CSV short rows** truncate to the shortest row instead of reporting the gap (item 6 above).
 - **[OPEN] Generic Excel** still replaces its data dictionary with a list when an extra typed column exists, leading to invalid subsequent processing.
-- **[OPEN] BEL CSV** still hard-codes `No,` when identifying the data section, even when another separator is requested.
-- **[FIXED] Number/unit parsing** parses the entire numeric token rather than a truncated regex match. Single digits, zero, signs, decimals (including decimal commas), and scientific notation are supported; malformed and non-finite values raise `ParsingError`. Unit and Micromeritics tests: 81 passed.
-- **[FIXED] 3P format dispatch** now declares `('xl', 'jwgbt')` as a proper tuple (the old `('xl')` string also made the membership check accept prefixes like `fmt='x'`) and registers the `jwgbt` XML dispatch entry that the metadata rename had commented out.
-- **[OPEN] BEL date-time validation** remains unresolved. Source dates can be timezone-naive, and the writer/test validation does not enforce the dictionary’s strict `date-time` format. Do not invent a timezone offset.
+- **[OPEN] BEL CSV** still hard-codes `No` when identifying the data section, so a non-comma separator fails.
+- **[OPEN] BEL date-time validation** is unresolved. Source dates can be timezone-naive, and the writer does not enforce the dictionary’s strict `date-time` format. Do not invent a timezone offset.
+- **[OPEN] DVS missing-value handling** can still retain a missing loading in parser output when pressure is present. The writer emits it as a null loop value, so the AIF is valid, but the parser-level result stays incomplete.
+- **[OPEN] Dictionary index type.** `aif_dictionary.json` declares `_adsorp_index`/`_desorp_index` as `number`, while the writer emits integer tokens. The dictionary needs `integer` to match.
+- **[FIXED] Branch splitting** assigns a branch label per point instead of splitting at the first desorption point. An isotherm that never descends is written as adsorption-only; a branch appearing in more than one run is rejected because AIF has one adsorption and one desorption loop.
+- **[FIXED] Missing auxiliary values** are written as CIF nulls instead of dropping the whole point; only a missing pressure or sorbed amount omits a point.
+- **[FIXED] Scalar uncertainties** (`_exptl_temperature_su`, `_exptl_temperature_uncertainty`) are read onto `<key>_su` and written as unquoted numbers.
+- **[FIXED] AIF fixtures** all have a `.parsed.json` snapshot and a write-read fixed-point test.
+- **[FIXED] Number/unit parsing** parses the entire numeric token rather than a truncated regex match. Single digits, zero, signs, decimals (including decimal commas), and scientific notation are supported; malformed and non-finite values raise `ParsingError`.
+- **[FIXED] `cast_string`** handles decimal commas, rejects non-finite floats, and raises `ParsingError` instead of `SyntaxError` for malformed lists.
+- **[FIXED] `parse_temperature_unit`** matches whole aliases instead of substrings, so `Rankine` is preserved rather than read as Kelvin and `F` maps to `°F`.
+- **[FIXED] 3P format dispatch** declares `('xl', 'jwgbt')` as a proper tuple and registers the `jwgbt` XML dispatch entry.
+- **[FIXED] BEL encoding.** A Shift-JIS file is detected and decoded even when `lang` is left at its default, instead of raising `KeyError` or `UnicodeDecodeError`.
 
 ## Verification and release work
 
-- **Current local pytest after metadata migration:** 274 passed on Python 3.14.3. All JSON and AIF snapshots were regenerated with the canonical metadata names, manufacturer mappings, and underscore-free parser keys. Prior clean-install checks also passed on Python 3.8 and 3.14.
-- **Coverage after adding the missing tests:** 87.3% total. `trp_xml.py` is now 100% covered (was 0%) via the restored `test_read_xml_3p` and a new `CBV712_N2_77K_xml.json` snapshot; `common_utils.py` rose to 96.7% (was 79.5%) with tests for `cast_string` type branches, `handle_string_date` (including the Chinese AM/PM fallback and unparseable-text warning), and the `handle_xlrd_*` cell helpers. Remaining `common_utils` gaps (lines 111, 130, 171, 180) are defensive raises inside helpers that earlier branches shadow.
-- **BEL parser regression tests after fixing item 12:** 30 passed, including truncated adsorption and desorption sections.
+- **Current local pytest:** 278 passed on Python 3.14.3. All JSON and AIF snapshots were regenerated with the canonical metadata names, manufacturer mappings, and underscore-free parser keys. Prior clean-install checks also passed on Python 3.8 and 3.14.
+- **Lint:** `flake8 src tests` and `isort --check-only src tests` are clean; `pylint src` scores 9.78.
 - The CI workflow tests Python 3.8–3.14 and installs the built package rather than relying on an editable checkout.
-- AIF tests now validate scalar metadata and STAR loop rows against the dictionary, including `_adsorp_index` and `_desorp_index`. This is not a complete STAR-DDL validation.
-- Strict date-time format validation remains unimplemented; see item above.
+- AIF tests validate scalar metadata and STAR loop rows against the dictionary, and every `.aif` fixture has a `.parsed.json` snapshot plus a write-read fixed-point check. This is not a complete STAR-DDL validation.
+- Strict date-time format validation remains unimplemented; see the open item above.
 
-Before release, fix the remaining parser data-integrity issues. Then add focused regression tests for each and rerun the supported Python-version matrix.
+Before release, fix the remaining parser edge cases (generic CSV/Excel, BEL CSV separator, BEL date-time) and align the dictionary index type with the writer.
 
 ## Metadata naming migration
 

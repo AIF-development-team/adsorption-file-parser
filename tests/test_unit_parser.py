@@ -71,6 +71,23 @@ def test_parse_temperature_string(test, res):
 
 
 @pytest.mark.parametrize(
+    'test, expected',
+    [
+        ('K', 'K'),
+        ('kelvin', 'K'),
+        ('C', '°C'),
+        ('celsius', '°C'),
+        ('F', '°F'),
+        ('fahrenheit', '°F'),
+        ('Rankine', 'Rankine'),
+    ],
+)
+def test_parse_temperature_unit_matches_whole_aliases(test, expected):
+    """Temperature units match whole aliases, not substrings."""
+    assert unit_parsing.parse_temperature_unit(test) == expected
+
+
+@pytest.mark.parametrize(
     "test, res", [
         ("relative", ["relative", None]),
         ("relative%", ["relative%", None]),
@@ -127,6 +144,33 @@ def test_parse_loading_string(test, res):
 def test_cast_string_converts_supported_types(text, expected):
     """Cast strings of bool, int, float, list and plain text values."""
     assert common_utils.cast_string(text) == expected
+
+
+@pytest.mark.parametrize(
+    'text, expected',
+    [
+        ('1,5', 1.5),
+        ('-0,25', -0.25),
+        ('1,2,3', '1,2,3'),
+    ],
+)
+def test_cast_string_handles_decimal_comma(text, expected):
+    """A single decimal comma is a decimal point; several stay text."""
+    assert common_utils.cast_string(text) == expected
+
+
+@pytest.mark.parametrize('text', ['nan', 'inf', '-inf'])
+def test_cast_string_rejects_non_finite(text):
+    """Non-finite floats are not usable measurements."""
+    with pytest.raises(ParsingError):
+        common_utils.cast_string(text)
+
+
+@pytest.mark.parametrize('text', ['[1, 2]', '[a, b]'])
+def test_cast_string_raises_parsing_error_for_malformed_list(text):
+    """A bracketed value that is not a valid list raises ParsingError."""
+    with pytest.raises(ParsingError):
+        common_utils.cast_string(text)
 
 
 @pytest.mark.parametrize(

@@ -71,7 +71,9 @@ def temperature_scale(unit):
         return 1.0, 0.0
     if normalized in ('c', '\N{DEGREE SIGN}c', 'degc', 'celsius'):
         return 1.0, 273.15
-    if normalized in ('f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'):
+    if normalized in (
+        'f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'
+    ):
         return 5.0 / 9.0, 273.15 - 32.0 * 5.0 / 9.0
     raise ParsingError(f"Unsupported temperature unit: {unit!r}.")
 
@@ -92,12 +94,18 @@ def time_scale(unit):
 
 
 def parse_temperature_unit(text: str) -> str:
-    """Ensure celsius is correctly written."""
-    lower_text = text.lower()
-    if 'c' in lower_text:
-        return '°C'
-    if 'k' in lower_text:
+    """Return the canonical symbol for a temperature unit.
+
+    Matching is on whole aliases rather than substrings, so `Rankine` is not
+    mistaken for Kelvin and `F` is not silently left unconverted.
+    """
+    normalized = str(text).casefold().replace('\ufffd', '\N{DEGREE SIGN}')
+    if normalized in ('k', 'kelvin', 'degk'):
         return 'K'
+    if normalized in ('c', '\N{DEGREE SIGN}c', 'degc', 'celsius'):
+        return '°C'
+    if normalized in ('f', '\N{DEGREE SIGN}f', 'degf', 'fahrenheit'):
+        return '°F'
     return text
 
 

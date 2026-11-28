@@ -9,18 +9,15 @@ Currently supports files from:
 
 - Micromeritics ('.xls' reports)
 - Surface Measurement Systems DVS ('.xlsx' reports)
-- 3P instruments ('.xlsx' reports)
+- 3P instruments ('.xlsx' and '.jwgbt' reports)
 - Quantachrome ('.txt' raw isotherm data)
 - MicrotracBEL ('.dat', '.xls' and '.csv' files)
+- Generic isotherms ('.csv' and '.xls' files)
+- NIST ISODB records ('.json' files)
 
-3P Excel reports must provide a ``Temperature`` row in the ``Info`` or
-``Summary`` sheet. A missing temperature raises ``ParsingError`` rather than
-assuming a measurement temperature. An explicit value defaults to Kelvin
-unless a ``Temperature unit`` row supplies another unit.
+AIF files ('.aif') can be read and written for any of the above; see
+``read_aif`` and ``write_aif``.
 
-Micromeritics reports preserve zero-valued measurements. Nonempty columns
-with unequal lengths raise ``ParsingError`` rather than being discarded;
-completely empty optional columns are omitted with a warning.
 
 .. start-badges
 

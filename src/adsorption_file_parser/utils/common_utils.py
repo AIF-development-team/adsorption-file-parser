@@ -145,7 +145,22 @@ def _is_list(s: str) -> bool:
 def _from_list(s: str):
     """Convert a value into a list/tuple/dict."""
     # note that the function will fail if the list has other spaces
-    return ast.literal_eval(s.replace(' ', ","))
+    try:
+        return ast.literal_eval(s.replace(' ', ","))
+    except (SyntaxError, ValueError) as err:
+        raise ParsingError(f"Could not parse list value '{s}'") from err
+
+
+# A decimal comma is a decimal point in many locales; only a single comma
+# between digits is treated as one, so `1,2,3` stays a string.
+_RE_DECIMAL_COMMA = re.compile(r'^\s*[-+]?\d+,\d+\s*$')
+
+
+def _normalize_decimal_comma(s: str) -> str:
+    """Replace a single decimal comma with a point."""
+    if _RE_DECIMAL_COMMA.match(s):
+        return s.replace(',', '.')
+    return s
 
 
 def cast_string(s):
@@ -154,17 +169,22 @@ def cast_string(s):
         return None
     if _is_bool(s):
         return _from_bool(s)
+    if not isinstance(s, str):
+        return s
+    s = _normalize_decimal_comma(s)
     if s.isnumeric():
         return int(s)
     if _is_int(s):
         return int(s)
     if _is_float(s):
-        return float(s)
+        number = float(s)
+        # Non-finite floats are not usable measurements.
+        if not math.isfinite(number):
+            raise ParsingError(f"Could not parse value '{s}'")
+        return number
     if _is_list(s):
         return _from_list(s)
-    if isinstance(s, str):
-        return s
-    raise ParsingError(f"Could not parse value '{s}'")
+    return s
 
 
 def handle_string_numeric(text):
