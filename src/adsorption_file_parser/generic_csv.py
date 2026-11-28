@@ -192,15 +192,36 @@ def parse(str_or_path, separator=','):
         data.append(line.strip().split(separator))
         line = raw_csv.readline()
 
-    # pack data
-    data = dict(zip(head, map(lambda *x: list(x), *data)))
+    # Pack data. A short row is padded with nulls so the column is kept and
+    # the gap is explicit. A trailing empty field is a row terminator, not an
+    # extra value, so it is dropped before the length is checked.
+    columns = [[] for _ in head]
+    for row in data:
+        while row and row[-1] == '':
+            row.pop()
+        if len(row) < len(head):
+            logger.warning(
+                "Row %r has %d of %d columns; padding with missing values.",
+                row, len(row), len(head)
+            )
+            row = row + [None] * (len(head) - len(row))
+        elif len(row) > len(head):
+            raise ParsingError(
+                f"Row {row!r} has {len(row)} values but the header has "
+                f"{len(head)}."
+            )
+        for column, value in zip(columns, row):
+            column.append(value)
+    data = dict(zip(head, columns))
 
     # process isotherm branches if they exist
     for col in data:
         if col == 'branch':
             data['branch'] = [0 if s == 'ads' else 1 for s in data['branch']]
         else:
-            data[col] = [float(s) for s in data[col]]
+            data[col] = [
+                None if s is None or s == '' else float(s) for s in data[col]
+            ]
 
     # The sorbed amount is always exposed as `amount`, whatever the source
     # column was called.

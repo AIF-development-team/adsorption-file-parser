@@ -52,6 +52,19 @@ def test_read_bel_jpn_dat_without_lang_option():
     assert data['pressure']
 
 
+def test_read_bel_csv_with_custom_separator(tmp_path):
+    """A non-comma separator is honoured in both the header and data rows."""
+    source = Path('./tests/data/bel/DUT-13-CH4-190K.csv')
+    converted = source.read_bytes().decode('iso-8859-1').replace(',', ';')
+    path = tmp_path / 'semicolon.csv'
+    path.write_bytes(converted.encode('iso-8859-1'))
+
+    meta, data = afp.read(path=path, manufacturer='bel', fmt='csv', separator=';')
+
+    assert len(data['pressure']) == 89
+    assert meta['instrument_serialnumber']
+
+
 class TestBEL():
     """Test parsing of BEL files"""
 

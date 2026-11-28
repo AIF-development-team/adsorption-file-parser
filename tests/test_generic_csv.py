@@ -54,3 +54,25 @@ class TestGeneric():
 
         assert 'amount' in data
         assert 'loading' not in data
+
+    def test_read_generic_csv_pads_short_row(self, tmp_path, caplog):
+        """A short row keeps its column and records the gap as a null."""
+        path = tmp_path / 'short.csv'
+        path.write_text(
+            '_adsorptive_name,N2\n'
+            '_exptl_temperature,77\n'
+            '_units_temperature,K\n'
+            '_units_pressure,kPa\n'
+            '_units_sorbed_amount,mmol/g\n'
+            'data\n'
+            'pressure,loading\n'
+            '1.0,2.0\n'
+            '2.0\n',
+            encoding='utf8',
+        )
+
+        _, data = afp.read(path=path, manufacturer='generic', fmt='csv')
+
+        assert data['pressure'] == [1.0, 2.0]
+        assert data['amount'] == [2.0, None]
+        assert 'padding with missing values' in caplog.text

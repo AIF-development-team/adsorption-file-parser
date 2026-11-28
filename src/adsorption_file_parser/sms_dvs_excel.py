@@ -359,10 +359,15 @@ def _sort_data(data, head):
     if 'pressure_actual_ads' in head:
         ds['pressure_target'] = data['pressure_target'] + data['pressure_target'][::-1]
         ds['pressure'] = data['pressure_actual_ads'] + data['pressure_actual_des'][::-1]
-        indices = [i for i, v in enumerate(ds['pressure']) if v is None]
     else:
         ds['pressure'] = data['pressure_target'] + data['pressure_target'][::-1]
-        indices = [i for i, v in enumerate(ds['amount']) if v is None]
+
+    # Remove points where either the pressure or the loading is missing, so a
+    # gap in one column cannot leave a half-populated point behind.
+    indices = [
+        i for i in range(len(ds['pressure']))
+        if ds['pressure'][i] is None or ds['amount'][i] is None
+    ]
 
     # remove empty data
     indices = indices[::-1]

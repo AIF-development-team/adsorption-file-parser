@@ -92,13 +92,24 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
 
                 # read "adsorption" section
                 line = file.readline()  # first ads line
-                while not line.startswith('DES'):
-                    data.append([0] + list(map(float, line.split(separator))))
+                while line and not line.strip().startswith('DES'):
+                    if line.strip():
+                        data.append(
+                            [0] + list(map(float, line.split(separator)))
+                        )
                     line = file.readline()
+                if not line:
+                    raise ParsingError(
+                        "Unexpected end of file while reading desorption data; "
+                        "expected a 'DES' terminator."
+                    )
 
                 line = file.readline()  # first des line
                 while line:
-                    data.append([1] + list(map(float, line.split(separator))))
+                    if line.strip():
+                        data.append(
+                            [1] + list(map(float, line.split(separator)))
+                        )
                     line = file.readline()
 
     # Format extra metadata

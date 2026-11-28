@@ -17,6 +17,16 @@ _META_DICT = {
     },
 }
 
+# Columns that always hold numbers; any other column keeps the dtype read
+# from the sheet's dtype row.
+_NUMERIC_COLUMNS = frozenset({
+    'pressure',
+    'pressure_relative',
+    'pressure_saturation',
+    'loading',
+    'amount',
+})
+
 
 def parse(path):
     """
@@ -100,9 +110,13 @@ def parse(path):
         # process isotherm branches if they exist
         for col in data:
             if col == 'branch':
-                data['branch'] = [0 if s == 'ads' else 1 for s in data['branch']]
-            else:
+                data['branch'] = [
+                    0 if s == 'ads' else 1 for s in data['branch']
+                ]
+            elif col in _NUMERIC_COLUMNS:
                 data[col] = [float(s) for s in data[col]]
+            # Extra columns keep the dtype assigned above: casting them to
+            # float here would fail on text values.
 
     # The sorbed amount is always exposed as `amount`, whatever the source
     # column was called.

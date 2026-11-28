@@ -753,8 +753,40 @@ def _normalize_metadata(meta):
     _normalize_method(meta)
     _normalize_sample_identity(meta)
     _normalize_temperature_time(meta)
+    _warn_on_naive_dates(meta)
     _check_requirements(meta, mixture)
     return meta, mixture
+
+
+# Metadata keys the dictionary declares as date-time values.
+_DATE_METADATA_KEYS = (
+    'audit_creation_date',
+    'digitization_date',
+    'exptl_date',
+    'simltn_date',
+)
+
+# A timezone-aware ISO 8601 stamp, e.g. `2024-01-02T03:04:05+00:00`.
+_RE_AWARE_DATETIME = re.compile(r'^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?([+-]\d{2}:?\d{2}|Z)$')
+
+
+def _warn_on_naive_dates(meta):
+    """Warn when a date metadata value carries no timezone offset.
+
+    The dictionary asks for a date-time with an offset, but a source file may
+    only record local wall-clock time. The value is written unchanged rather
+    than being given an invented offset.
+    """
+    for key in _DATE_METADATA_KEYS:
+        value = meta.get(key)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        if not _RE_AWARE_DATETIME.match(value.strip()):
+            logger.warning(
+                "Metadata '%s' has no timezone offset (%r); writing it "
+                "unchanged. Add an offset to make it a valid AIF date-time.",
+                key, value
+            )
 
 
 def _stamp_audit(meta, filetype):

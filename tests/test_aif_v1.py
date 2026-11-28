@@ -1,6 +1,7 @@
 """Tests for AIF 1.0.0 output."""
 
 import json
+import logging
 from pathlib import Path
 
 import pytest
@@ -432,6 +433,35 @@ def test_make_aif_keeps_point_missing_only_auxiliary_column(tmp_path):
 
     block = cif.read(str(output_path)).sole_block()
     assert len(list(block.find_values('_adsorp_pressure'))) == 2
+
+
+def test_make_aif_warns_on_naive_date(tmp_path, caplog):
+    """A date without an offset is written unchanged, with a warning."""
+    with caplog.at_level(logging.WARNING):
+        make_aif(
+            tmp_path / 'naive-date.aif',
+            {**_BRANCH_META, 'exptl_date': '2024-01-02T03:04:05'},
+            {'pressure': [1.0], 'amount': [1.0]},
+        )
+
+    assert any('no timezone offset' in message for message in caplog.messages)
+    block = cif.read(str(tmp_path / 'naive-date.aif')).sole_block()
+    assert cif.as_string(block.find_value('_exptl_date')) == '2024-01-02T03:04:05'
+
+
+@pytest.mark.parametrize(
+    'value', ['2024-01-02T03:04:05+00:00', '2024-01-02T03:04:05Z']
+)
+def test_make_aif_accepts_aware_date(tmp_path, caplog, value):
+    """A date with an offset is written without a warning."""
+    with caplog.at_level(logging.WARNING):
+        make_aif(
+            tmp_path / 'aware-date.aif',
+            {**_BRANCH_META, 'exptl_date': value},
+            {'pressure': [1.0], 'amount': [1.0]},
+        )
+
+    assert not any('no timezone offset' in message for message in caplog.messages)
 
 
 def test_make_aif_rejects_interleaved_branches(tmp_path):

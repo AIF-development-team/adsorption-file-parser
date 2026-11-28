@@ -16,6 +16,15 @@ class TestSMS_DVS():
     """Test parsing of SMS DVS files"""
 
     @pytest.mark.parametrize('path', DATA_SMS_DVS_XL)
+    def test_read_excel_smsdvs_has_no_missing_values(self, path):
+        """A gap in either column removes the point instead of leaving a null."""
+        _, data = afp.read(path=path, manufacturer='smsdvs', fmt='xlsx')
+
+        assert all(value is not None for value in data['pressure'])
+        assert all(value is not None for value in data['amount'])
+        assert len(data['pressure']) == len(data['amount'])
+
+    @pytest.mark.parametrize('path', DATA_SMS_DVS_XL)
     def test_read_excel_smsdvs(self, path, tmp_path):
         """Test reading of SMS DVS excel processed files."""
         meta, data = afp.read(path=path, manufacturer='smsdvs', fmt='xlsx')
