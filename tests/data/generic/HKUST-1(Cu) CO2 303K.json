@@ -4,6 +4,7 @@
         "adsnt_material_name": "HKUST-1(Cu)",
         "adsnt_sample_name": "Test",
         "exptl_operator": "ADW",
+        "exptl_date": "2010-05-21T00:00:00",
         "exptl_temperature": 303.0,
         "adsorptive_name": "carbon dioxide",
         "citation_institution": "MADIREL",
@@ -16,7 +17,6 @@
         "units_temperature": "K",
         "adsnt_degas_temperature": 423.15,
         "exptl_instrument": "CV",
-        "exptl_date": "21/05/2010 00:00",
         "audit_author": "PI",
         "filetype": "generic"
     },

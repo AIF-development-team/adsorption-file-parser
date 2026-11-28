@@ -3,7 +3,7 @@ _audit_aif_version                '1.0.0'
 _audit_author                     'PI'
 _audit_creation_date              '2020-01-01T00:00:00+00:00'
 
-_exptl_date                       '21/05/2010 00:00'
+_exptl_date                       '2010-05-21T00:00:00'
 _exptl_instrument                 'CV'
 _exptl_method                     'unspecified'
 _exptl_operator                   'ADW'

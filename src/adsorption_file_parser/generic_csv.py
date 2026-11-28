@@ -88,6 +88,10 @@ _META_DICT = {
         'text': ('_exptl_method', ),
         'type': 'string',
     },
+    'exptl_date': {
+        'text': ('_exptl_date', '_digitization_date'),
+        'type': 'date',
+    },
 }
 
 
@@ -114,8 +118,10 @@ def parse(str_or_path, separator=','):
     try:
         with open(str_or_path, encoding='utf-8') as f:
             raw_csv = StringIO(f.read())
-    except OSError:
+    except (OSError, TypeError, ValueError):
         try:
+            if not isinstance(str_or_path, str):
+                raise TypeError('not a path or a string')
             raw_csv = StringIO(str_or_path)
         except Exception as err:
             raise ParsingError(

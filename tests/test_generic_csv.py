@@ -85,9 +85,14 @@ class TestGeneric():
         with pytest.raises(afp.ParsingError, match='has 3 values'):
             afp.read(path=path, manufacturer='generic', fmt='csv')
 
-    def test_read_generic_csv_unknown_metadata_is_kept_raw(self, tmp_path):
-        """Metadata outside the known dictionary is kept verbatim."""
-        path = tmp_path / 'extra.csv'
+    def test_read_generic_csv_bad_source_raises(self):
+        """A non-path, non-string source raises ParsingError."""
+        with pytest.raises(afp.ParsingError, match='Could not parse CSV'):
+            afp.read(path=object(), manufacturer='generic', fmt='csv')
+
+    def test_read_generic_csv_date_metadata(self, tmp_path):
+        """A date-typed metadata field is parsed into an ISO date-time."""
+        path = tmp_path / 'dated.csv'
         path.write_text(
             '_adsorptive_name,N2\n'
             '_exptl_date,2020-01-02\n'
@@ -99,8 +104,7 @@ class TestGeneric():
 
         meta, _ = afp.read(path=path, manufacturer='generic', fmt='csv')
 
-        # Unknown keys are underscore-stripped and stored as raw strings.
-        assert meta['exptl_date'] == '2020-01-02'
+        assert meta['exptl_date'] == '2020-01-02T00:00:00'
 
     def test_read_generic_csv_invalid_method_falls_back(self, tmp_path, caplog):
         """An unknown method resets to 'unspecified' with a warning."""
