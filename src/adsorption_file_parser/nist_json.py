@@ -12,11 +12,10 @@ from which an AIF file can be written using
 import json
 
 import adsorption_file_parser.utils.common_utils as util
-from adsorption_file_parser.aif._schema import _ISOTHERM_TYPES_v1p0
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
+from adsorption_file_parser.aif._schema import _ISOTHERM_TYPES_v1p0
 from adsorption_file_parser.utils import unit_parsing
-
 
 # Map NIST composition descriptions onto AIF composition types.
 _COMPOSITION_TYPE_ALIASES = {

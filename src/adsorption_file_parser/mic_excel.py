@@ -366,15 +366,25 @@ def _check(meta, data, path):
             raise ParsingError(f'Missing pressure or loading data in file {path}.')
 
         # Omit empty optional columns, but never discard nonempty measurements.
+        # A short optional column is padded with nulls rather than rejected:
+        # the missing readings are gaps, not a corrupt isotherm.
+        pressure_count = len(data['pressure'])
         dels = []
         for k, v in data.items():
             if not v:
                 logger.warning(f'No data collected for {k} in file {path}; omitting column.')
                 dels.append(k)
-            elif len(v) != len(data['pressure']):
+            elif len(v) < pressure_count:
+                logger.warning(
+                    f"Column '{k}' has {len(v)} values but pressure has "
+                    f"{pressure_count} in file {path}; padding with "
+                    f"{pressure_count - len(v)} missing value(s)."
+                )
+                data[k] = list(v) + [None] * (pressure_count - len(v))
+            elif len(v) > pressure_count:
                 raise ParsingError(
                     f"Column '{k}' has {len(v)} values but pressure has "
-                    f"{len(data['pressure'])} values in file {path}."
+                    f"{pressure_count} values in file {path}."
                 )
 
         for d in dels:

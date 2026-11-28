@@ -6,6 +6,7 @@ from adsorption_file_parser.bel_common import _META_DICT
 from adsorption_file_parser.bel_common import _assign_unit
 from adsorption_file_parser.bel_common import _handle_bel_date
 from adsorption_file_parser.bel_common import _normalise_bel_meta
+from adsorption_file_parser.bel_common import _open_text
 from adsorption_file_parser.bel_common import _parse_header
 from adsorption_file_parser.utils import common_utils as util
 
@@ -46,7 +47,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
     # local for efficiency
     meta_dict = _META_DICT.copy()
 
-    with open(path, 'r', encoding=encoding) as file:
+    with _open_text(path, encoding) as file:
         for line in file:
             values = line.strip().split(sep=separator)
             nvalues = len(values)

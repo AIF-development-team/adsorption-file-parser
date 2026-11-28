@@ -8,11 +8,10 @@ and is used to check for any deprecations.
 
 from io import StringIO
 
-from adsorption_file_parser.aif._schema import _ISOTHERM_TYPES_v1p0
-from adsorption_file_parser.aif._schema import _VALID_METHODS
 import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
+from adsorption_file_parser.aif._schema import _VALID_METHODS
 
 _parser_version = "2.0"
 

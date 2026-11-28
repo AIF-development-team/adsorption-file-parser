@@ -12,9 +12,9 @@ from gemmi import cif  # pylint: disable=no-name-in-module
 import adsorption_file_parser
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
-from adsorption_file_parser.aif._schema import AIF_VERSION
 from adsorption_file_parser.aif._schema import _SCHEMA_REGISTRY
 from adsorption_file_parser.aif._schema import _VALID_METHODS
+from adsorption_file_parser.aif._schema import AIF_VERSION
 from adsorption_file_parser.utils.common_utils import parse_finite_number
 from adsorption_file_parser.utils.unit_parsing import temperature_scale
 from adsorption_file_parser.utils.unit_parsing import time_scale
@@ -79,7 +79,6 @@ _VALUE_WITH_UNIT = re.compile(
 _ADSORPTIVE_COMPONENT_FIELDS = (
     'name', 'info', 'inchi', 'inchikey', 'cas', 'smiles', 'formula'
 )
-
 
 
 def _numeric_value(value, tag):
@@ -305,7 +304,13 @@ def _validate_column_lengths(columns):
 
 
 def _filter_complete_points(columns):
-    """Remove isotherm points with missing numeric values."""
+    """Remove isotherm points whose primary measurement is missing.
+
+    A missing value in an auxiliary column (excess/absolute amount, enthalpy,
+    a per-component column, ...) is not a reason to discard the point: the
+    AIF writer emits it as a null loop value. Only a missing pressure or a
+    missing sorbed amount makes a point unusable.
+    """
     point_count = columns['point_count']
     pressure = columns['pressure']
     relative_pressure = columns['relative_pressure']
@@ -319,15 +324,19 @@ def _filter_complete_points(columns):
         and relative_pressure is not None
         and len(relative_pressure) == point_count
     )
+    # The pressure column, or the relative pressure when no absolute pressure
+    # is available, is always required.
+    primary = [pressure] if pressure is not None else [relative_pressure]
+    # The total sorbed amount is required unless per-component amounts carry it.
+    if sorbed_amount is not None:
+        primary.append(sorbed_amount)
+    primary.extend(component_columns.values())
+    if relative_used_for_saturation:
+        primary.append(relative_pressure)
+
     complete_points = [
-        index for index in range(point_count) if not any(
-            _is_missing_numeric(values[index]) for values in
-            ([pressure] if pressure is not None else [relative_pressure]) +
-            ([sorbed_amount] if sorbed_amount is not None else []) +
-            list(component_columns.values()) +
-            ([saturation_pressure] if saturation_pressure is not None else []
-             ) + ([relative_pressure] if relative_used_for_saturation else [])
-        )
+        index for index in range(point_count)
+        if not any(_is_missing_numeric(values[index]) for values in primary)
     ]
     omitted_points = point_count - len(complete_points)
     if omitted_points:
@@ -558,11 +567,25 @@ def _write_data_loop(block, prefix, data):
         f'_{prefix}_', [write_columns.get(key, key) for key in ordered]
     )
     loop.set_all_values([[
-        _quote_text(value)
-        if key in _LOOP_TEXT_COLUMNS or _is_text_column(data[key]) else
-        repr(_numeric_value(value, f'_{prefix}_{write_columns.get(key, key)}'))
+        _loop_value(value, key, prefix, write_columns)
         for value in data[key]
     ] for key in ordered])
+
+
+def _loop_value(value, key, prefix, write_columns):
+    """Render one loop cell, writing a null token for a missing value.
+
+    A missing auxiliary value (e.g. an excess amount reported only on the
+    adsorption branch) is written as the CIF null token so the point is kept.
+    The index column is a point counter, so it is written as an integer.
+    """
+    if _is_missing_numeric(value):
+        return '.'
+    if key in _LOOP_TEXT_COLUMNS or _is_text_column([value]):
+        return _quote_text(value)
+    if key == 'index':
+        return str(int(_numeric_value(value, f'_{prefix}_index')))
+    return repr(_numeric_value(value, f'_{prefix}_{write_columns.get(key, key)}'))
 
 
 def _is_text_column(values):
@@ -898,7 +921,6 @@ def _write_scalar_metadata(block, meta, mixture):
         _set_pair(block, tag, pairs[tag])
     if not loop_written:
         _write_adsorptive_components(block, *mixture)
-
 
 
 def _tag_group(tag):

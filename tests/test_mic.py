@@ -82,29 +82,41 @@ class TestMicromeritics():
         assert data['pressure_relative'] == [0.0, 0.1, 0.2]
         assert data['amount'] == [10.0, 0.0, 30.0]
 
-    @pytest.mark.parametrize('column', ['amount', 'pressure_relative', 'pressure_saturation'])
-    def test_check_rejects_misaligned_nonempty_columns(self, column):
-        """Report unequal lengths without deleting any measurement column."""
+    @pytest.mark.parametrize('column', ['pressure_relative', 'pressure_saturation'])
+    def test_check_pads_short_optional_columns(self, column, caplog):
+        """Pad a short optional column with nulls instead of dropping data."""
         data = {'pressure': [1.0, 2.0, 3.0], 'amount': [10.0, 20.0, 30.0]}
         data[column] = [1.0, 2.0]
-        original_data = {key: list(values) for key, values in data.items()}
 
-        with pytest.raises(afp.ParsingError, match=f"Column '{column}' has 2 values"):
+        mic_excel._check({}, data, 'test.xls')
+
+        assert data[column] == [1.0, 2.0, None]
+        assert data['amount'] == [10.0, 20.0, 30.0]
+        assert 'padding with 1 missing value' in caplog.text
+
+    def test_check_rejects_long_optional_columns(self):
+        """A column longer than the pressure column is a corrupt report."""
+        data = {
+            'pressure': [1.0, 2.0, 3.0],
+            'amount': [10.0, 20.0, 30.0],
+            'time_elapsed': [1.0, 2.0, 3.0, 4.0],
+        }
+
+        with pytest.raises(afp.ParsingError, match="Column 'time_elapsed' has 4 values"):
             mic_excel._check({}, data, 'test.xls')
-        assert data == original_data
 
     @pytest.mark.parametrize('path', DATA_MIC_XL)
     def test_read_excel_mic(self, path, tmp_path):
         """Test reading of micromeritics report files."""
-        mismatched_reports = {
+        # These reports record more elapsed-time readings than pressures, so
+        # the extra times have no matching measurement and cannot be padded.
+        overlong_reports = {
             'Sample_D.xls': (70, 66),
             'Sample_E.xls': (67, 66),
             'Sample_F.xls': (70, 66),
-            'Sample_J.xls': (112, 113),
-            'Sample_K.xls': (112, 113),
         }
-        if path.name in mismatched_reports:
-            time_count, pressure_count = mismatched_reports[path.name]
+        if path.name in overlong_reports:
+            time_count, pressure_count = overlong_reports[path.name]
             with pytest.raises(
                 afp.ParsingError,
                 match=f"Column 'time_elapsed' has {time_count} values but pressure has {pressure_count}",

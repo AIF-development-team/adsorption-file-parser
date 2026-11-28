@@ -1,11 +1,93 @@
 # -*- coding: utf-8 -*-
 """Common BEL file utilities."""
 
+import contextlib
+
 import dateutil.parser
 
 import adsorption_file_parser.utils.common_utils as util
 from adsorption_file_parser import logger
 from adsorption_file_parser.utils import unit_parsing
+
+# BEL files are Shift-JIS when the instrument software runs in Japanese, and
+# a single-byte code page otherwise. A file whose declared encoding cannot
+# decode it is retried with the other one before giving up.
+_FALLBACK_ENCODINGS = ('shift_jis', 'cp1252', 'latin-1')
+
+# Shift-JIS lead bytes and single-byte katakana. A file decoded with a
+# single-byte code page that still contains these is really Shift-JIS: the
+# declared encoding cannot represent the text, it just never fails to decode.
+_SHIFT_JIS_MARKERS = tuple(chr(byte) for byte in range(0x81, 0xA0)) + tuple(
+    chr(byte) for byte in range(0xE0, 0xFD)
+)
+
+
+def _looks_like_shift_jis(text):
+    """Return whether text carries Shift-JIS bytes that survived decoding."""
+    return any(marker in text for marker in _SHIFT_JIS_MARKERS)
+
+
+@contextlib.contextmanager
+def _open_text(path, encoding):
+    """Open a BEL file, falling back to the other BEL encoding on failure.
+
+    The declared `lang` encoding is tried first. A single-byte encoding such
+    as ISO-8859-1 decodes any byte sequence, so a file that still contains
+    Shift-JIS markers after decoding is re-read as Shift-JIS. A hard decode
+    error falls back to the remaining BEL encodings. The encoding that worked
+    is logged.
+    """
+    with open(path, 'rb') as binary:
+        raw = binary.read()
+
+    chosen = encoding
+    try:
+        contents = raw.decode(encoding)
+    except UnicodeDecodeError:
+        contents = None
+    else:
+        # A single-byte encoding never raises, so detect mojibake instead.
+        if encoding != 'shift_jis' and _looks_like_shift_jis(contents):
+            contents = None
+
+    if contents is None:
+        for fallback in _FALLBACK_ENCODINGS:
+            if fallback == encoding:
+                continue
+            try:
+                contents = raw.decode(fallback)
+            except UnicodeDecodeError:
+                continue
+            chosen = fallback
+            break
+        if contents is None:
+            raise UnicodeDecodeError(
+                'bel', raw, 0, 1,
+                f'Cannot decode {path} with any known BEL encoding.'
+            ) from None
+        logger.warning(
+            "Could not decode %s as %s; reading it as %s instead.",
+            path, encoding, chosen
+        )
+
+    yield _StringLines(contents)
+
+
+class _StringLines:
+    """Minimal line iterator over already-decoded text."""
+
+    def __init__(self, contents):
+        self._lines = iter(contents.splitlines(keepends=True))
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self._lines)
+
+    def readline(self):
+        return next(self._lines, '')
+
 
 # Ordered by AIF tag group: audit, exptl, adsnt, adsorptive, analysis,
 # instrument, units, then parser-internal keys.

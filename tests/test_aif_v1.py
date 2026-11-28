@@ -84,10 +84,10 @@ def test_make_aif_writes_dictionary_fields_and_typed_values(tmp_path, filetype, 
     assert cif.as_number(block.find_value('_adsnt_sample_mass')) == 0.0
     assert cif.as_string(block.find_value('_exptl_operator')) == 'Jane "Lead" Scientist'
     assert cif.as_string(block.find_value('_exptl_date')) == '2024-01-02T03:04:05'
-    assert list(block.find_values('_adsorp_index')) == ['1.0', '2.0']
+    assert list(block.find_values('_adsorp_index')) == ['1', '2']
     assert list(block.find_values('_adsorp_pressure')) == ['0.0', '1.0']
     assert list(block.find_values('_adsorp_amount')) == ['0.0', '2.0']
-    assert list(block.find_values('_desorp_index')) == ['1.0']
+    assert list(block.find_values('_desorp_index')) == ['1']
     assert list(block.find_values('_desorp_pressure')) == ['0.5']
     assert list(block.find_values('_desorp_amount')) == ['1.0']
     assert meta == original_meta
@@ -402,6 +402,36 @@ _BRANCH_META = {
 def _branch_labels(path):
     """Read an AIF file back and return its branch column."""
     return read_aif(path)[1]['branch']
+
+
+def test_make_aif_writes_null_for_missing_auxiliary_value(tmp_path):
+    """A null auxiliary value is written as a CIF null, keeping the point."""
+    output_path = tmp_path / 'null-auxiliary.aif'
+    make_aif(
+        output_path,
+        _BRANCH_META,
+        {
+            'pressure': [1.0, 2.0],
+            'amount': [1.0, 2.0],
+            'amount_excess': [0.9, None],
+        },
+    )
+
+    block = cif.read(str(output_path)).sole_block()
+    assert list(block.find_values('_adsorp_amount_excess')) == ['0.9', '.']
+
+
+def test_make_aif_keeps_point_missing_only_auxiliary_column(tmp_path):
+    """A point with no excess amount is not discarded."""
+    output_path = tmp_path / 'keep-point.aif'
+    make_aif(
+        output_path,
+        _BRANCH_META,
+        {'pressure': [1.0, 2.0], 'amount': [1.0, 2.0], 'amount_excess': [None, None]},
+    )
+
+    block = cif.read(str(output_path)).sole_block()
+    assert len(list(block.find_values('_adsorp_pressure'))) == 2
 
 
 def test_make_aif_rejects_interleaved_branches(tmp_path):

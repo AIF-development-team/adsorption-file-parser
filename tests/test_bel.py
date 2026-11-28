@@ -2,6 +2,7 @@
 """Tests various BEL file read."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -30,6 +31,25 @@ def test_normalise_bel_meta_keeps_full_unit_string():
     assert meta['adsorptive_cross_sectional_area'] == '0.1620 nm^2'
     # A non-numeric value must not abort namespacing of the remaining keys.
     assert meta['_bel_unknown_bel_key'] == 'value'
+
+
+def test_read_bel_jpn_file_without_lang_option():
+    """A Shift-JIS file is detected even when `lang` is left at its default."""
+    path = Path('./tests/data/bel/Asch065B_C2H6_298K_Exp190327a_jis.csv')
+
+    meta, data = afp.read(path=path, manufacturer='bel', fmt='csv')
+
+    assert meta['instrument_serialnumber'] == '00508'
+    assert data['pressure']
+
+
+def test_read_bel_jpn_dat_without_lang_option():
+    """A Shift-JIS .DAT file decodes without an explicit `lang`."""
+    path = Path('./tests/data/bel/200819-2_jis.DAT')
+
+    meta, data = afp.read(path=path, manufacturer='bel', fmt='dat')
+
+    assert data['pressure']
 
 
 class TestBEL():
