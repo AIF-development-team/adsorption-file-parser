@@ -130,7 +130,7 @@ keys outside the schema table are written under the bare `_key` tag
 | `stoped_time` (3P) | `exptl_date_finished` | Parsed as date, ISO format. |
 | `software_version` (BEL) | `instrument_software_version` | String. |
 | `apparatus_temperature` (BEL) | `instrument_temperature_manifold` | String, unit suffix retained (`'25.000 C'`). |
-| `sample_molecular_weight` (BEL) | `adsnt_molar_mass` | Numeric. |
+| `sample_molar_mass` (BEL) | `adsnt_molar_mass` | Numeric. |
 | `adsorptive_surface_area` (BEL) | `adsorptive_cross_sectional_area` | String, unit suffix retained. |
 
 Note: `aif_dictionary.json` has no `analysis` or `instrument` sections; the
@@ -145,13 +145,13 @@ Agreed conversions from the parser-key audit. Status: **agreed** (implement),
 
 | Current key(s) | Source | Agreed canonical key | Status | Notes |
 |---|---|---|---|---|
-| `adsnt_molecular_weight` | BEL (`sample molecular weight`) | `adsnt_molar_mass` | **done** | Schema key exists; the BEL value is the adsorbent molar mass. `units_molecular_weight` is set when the source states a unit (BEL CSV/Excel); the DAT format states none. |
+| `adsnt_molar_mass` | BEL (`sample molecular weight`) | `adsnt_molar_mass` | **done** | Schema key exists; the BEL value is the adsorbent molar mass. `units_molar_mass` is set when the source states a unit (BEL CSV/Excel); the DAT format states none. |
 | `material_mass_initial` | SMS DVS (`initial mass [mg]`) | `adsnt_sample_mass_before_degas` | **done** | New parser key, not in the AIF dictionary; written as `_smsdvs_adsnt_sample_mass_before_degas`. Distinct from `adsnt_sample_mass` (the DVS "ref. mass"). |
 | `error` | mic (`primary data` column) | `instrument_errors` | **done** | Unifies with the existing BEL key; both hold instrument warning strings. |
 | `report_operator`, `report_date` | qnt | `analysis_report_operator`, `analysis_report_date` | **done** | Report provenance (when the report was made), not experiment metadata. |
 | `exptl_date_report` | mic (`report time`) | `analysis_report_date` | **done** | Same meaning as qnt `report_date`. |
 | `material_description` | qnt (`Sample Desc:`) | `adsnt_info` | **done** | Describes the material. |
-| `adsorbate_molecular_weight` | qnt (`molec. wt:`) | `adsorptive_molecular_weight` | **done** | Schema key; the value's unit is split into `units_molecular_weight`. |
+| `adsorbate_molar_mass` | qnt (`molec. wt:`) | `adsorptive_molar_mass` | **done** | Schema key; the value's unit is split into `units_molar_mass`. |
 | `adsorptive_surface_area` | BEL | `adsorptive_cross_sectional_area` | **done** | Same quantity as the BEL `adsorptive cross section area` row; schema key. |
 | `exptl_date_report` | mic (`report time`) | `analysis_report_date` | **done** | Duplicate mic entry removed; the report time now maps only to `analysis_report_date`. |
 | `c:` / `bet surface area:` (trailing punctuation) | 3P Excel | `analysis_bet_c_constant` / `analysis_bet_area` | **done** | Labels are matched punctuation-insensitively via `search_key_clean_in_def_dict`; unrecognized keys are stripped of trailing `:`/`;`/`,`/`=` before namespacing. |

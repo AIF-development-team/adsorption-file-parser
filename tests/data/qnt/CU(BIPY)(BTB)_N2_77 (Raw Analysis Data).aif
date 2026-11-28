@@ -18,12 +18,12 @@ _adsnt_material_name              'nk_Cu(bipy)(btb)_10-11_DMF-EtOH_CO2_84Pkt_N2'
 _adsnt_sample_mass                0.0279
 _adsnt_sample_name                'nk_Cu(bipy)(btb)_10-11_DMF-EtOH_CO2_84Pkt_N2'
 
-_adsorptive_molecular_weight      0.0
+_adsorptive_molar_mass      0.0
 _adsorptive_name                  'Nitrogen'
 _adsorptive_non_ideality          '0 1/Torr'
 
 _units_mass                       'g'
-_units_molecular_weight           'g'
+_units_molar_mass           'g'
 _units_pressure                   'Torr'
 _units_sorbed_amount              'cc'
 _units_temperature                'K'

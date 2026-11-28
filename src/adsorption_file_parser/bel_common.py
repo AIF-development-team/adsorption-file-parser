@@ -241,7 +241,7 @@ _META_DICT = {
         'type': 'string',
         'xl_ref': (0, 2),
     },
-    'adsorptive_molecular_weight': {
+    'adsorptive_molar_mass': {
         'text': [
             '吸着分子量', '吸着分子量：', 'molecular weight of adsorbate:',
         ],

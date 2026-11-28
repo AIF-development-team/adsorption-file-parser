@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.1874
 _adsnt_sample_name                '0.66K'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molecular_weight      0.0
+_adsorptive_molar_mass      0.0
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'

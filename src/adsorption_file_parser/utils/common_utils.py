@@ -82,7 +82,7 @@ PARSER_INTERNAL_KEYS = frozenset({
     'units_surface_area',
     'units_pore_volume',
     'units_pore_size',
-    'units_molecular_weight',
+    'units_molar_mass',
     'pressure_saturation_unit',
     'pressure_mode',
     'original_pressure_string',

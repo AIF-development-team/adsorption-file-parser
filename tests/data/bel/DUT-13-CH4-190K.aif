@@ -20,7 +20,7 @@ _adsnt_sample_mass                0.0289
 _adsnt_sample_name                'BF-010-DUT-13-CH4-190K-run1.DAT'
 
 _adsorptive_cross_sectional_area  '0.0000'
-_adsorptive_molecular_weight      0.0
+_adsorptive_molar_mass      0.0
 _adsorptive_name                  'CH4'
 _adsorptive_pressure_saturation   4518.6
 

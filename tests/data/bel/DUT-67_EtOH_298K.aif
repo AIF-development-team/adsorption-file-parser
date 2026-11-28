@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0857
 _adsnt_sample_name                'DUT-67Zr_EtOH'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molecular_weight      0.0
+_adsorptive_molar_mass      0.0
 _adsorptive_name                  'EtOH'
 
 _units_mass                       'g'

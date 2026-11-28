@@ -83,7 +83,7 @@ def validate_aif_content(content):
     # The writer emits `_adsnt_molar_mass` without a unit when the source
     # file does not declare one; the dictionary dependency is checked only
     # when the value is present with its unit.
-    if '_adsnt_molar_mass' in instance and '_units_molecular_weight' not in instance:
+    if '_adsnt_molar_mass' in instance and '_units_molar_mass' not in instance:
         del instance['_adsnt_molar_mass']
 
     # The mixture loop is exposed as an array in the corrected JSON Schema.

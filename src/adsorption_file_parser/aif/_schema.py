@@ -395,8 +395,8 @@ _METADATA_ALIASES_V1P0 = {
         'tag': '_adsorptive_pressure_saturation',
         'type': float
     },
-    'adsorptive_molecular_weight': {
-        'tag': '_adsorptive_molecular_weight',
+    'adsorptive_molar_mass': {
+        'tag': '_adsorptive_molar_mass',
         'type': float
     },
     'adsorptive_kinetic_diameter': {
@@ -570,8 +570,8 @@ _METADATA_ALIASES_V1P0 = {
         'tag': '_units_time',
         'type': str
     },
-    'units_molecular_weight': {
-        'tag': '_units_molecular_weight',
+    'units_molar_mass': {
+        'tag': '_units_molar_mass',
         'type': str
     },
     'units_enthalpy': {

@@ -23,7 +23,7 @@
         "pressure_saturation_unit": "kPa",
         "adsorptive_pressure_saturation": 4518.6,
         "adsorptive_cross_sectional_area": "0.0000",
-        "adsorptive_molecular_weight": "0.0000",
+        "adsorptive_molar_mass": "0.0000",
         "adsnt_molar_mass": 0.0,
         "analysis_bet_area": "0.0",
         "pressure_mode": "absolute",

@@ -12,14 +12,14 @@
     "adsorptive_name": "Water",
     "adsorptive_info": "H2O",
     "adsorptive_cas": "7732-18-5",
-    "adsorptive_molecular_weight": 18.015,
+    "adsorptive_molar_mass": 18.015,
     "adsorptive_smiles": "O",
     "adsorptive_inchi": "InChI=1S/H2O/h1H2",
     "units_temperature": "K",
     "units_pressure": "Pa",
     "units_mass": "g",
     "units_sorbed_amount": "mmol/g",
-    "units_molecular_weight": "g/mol",
+    "units_molar_mass": "g/mol",
     "filetype": "aif"
   },
   "data": {

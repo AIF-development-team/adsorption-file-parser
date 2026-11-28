@@ -112,7 +112,7 @@ _META_DICT = {
         'text': ('analysis gas:', ),
         'type': 'string',
     },
-    'adsorptive_molecular_weight': {
+    'adsorptive_molar_mass': {
         'text': ('molec. wt:', ),
         'type': 'numeric',
     },
@@ -143,7 +143,7 @@ _META_DICT = {
         'text': [],
         'type': 'string',
     },
-    'units_molecular_weight': {
+    'units_molar_mass': {
         'text': [],
         'type': 'string',
     },
@@ -303,11 +303,11 @@ def parse(path):
     meta['adsnt_sample_mass'] = mass
     meta['units_mass'] = mass_unit
     meta['adsnt_basis'] = unit_parsing.find_adsorbent_basis(mass_unit)
-    mw = meta.get('adsorptive_molecular_weight')
+    mw = meta.get('adsorptive_molar_mass')
     if isinstance(mw, str) and ' ' in mw.strip():
         mw_value, mw_unit = mw.strip().rsplit(' ', 1)
-        meta['adsorptive_molecular_weight'] = float(mw_value.replace(',', '.'))
-        meta['units_molecular_weight'] = mw_unit
+        meta['adsorptive_molar_mass'] = float(mw_value.replace(',', '.'))
+        meta['units_molar_mass'] = mw_unit
     meta['exptl_temperature'] = temp
     meta['units_temperature'] = unit_parsing.parse_temperature_unit(temp_unit)
     for i, h in enumerate(head):

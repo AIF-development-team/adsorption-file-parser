@@ -7,7 +7,7 @@
         "exptl_temperature": 77.0,
         "units_temperature": "K",
         "adsorptive_cross_sectional_area": "0",
-        "adsorptive_molecular_weight": "0.00",
+        "adsorptive_molar_mass": "0.00",
         "exptl_equilibration_time": 0,
         "units_time": "sec",
         "adsnt_sample_mass": 0.33383,

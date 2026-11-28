@@ -628,7 +628,7 @@ def test_read_aif_fixture_water_vapor():
     """The water vapor fixture parses both branches with saturation pressure."""
     meta, data = read_aif(str(AIF_FIXTURES_PATH / '04_water_vapor.aif'))
     assert meta['adsorptive_name'] == 'Water'
-    assert meta['adsorptive_molecular_weight'] == 18.015
+    assert meta['adsorptive_molar_mass'] == 18.015
     assert data['branch'].count(0) == 10
     assert data['branch'].count(1) == 10
     assert data['pressure_saturation'][:2] == [3169.0, 3169.0]
