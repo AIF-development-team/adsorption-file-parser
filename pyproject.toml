@@ -5,7 +5,7 @@ dynamic = ["version"]
 description = "Collection of parsers for (nearly) all commercial adsorption instrumentation"
 readme = "README.rst"
 keywords = ["adsorption", "characterization", "porous materials", "isotherms", "sorption"]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = {file = "LICENSE"}
 authors = [
     {name = "AIF Development Team", email = "mail@pauliacomi.com"}
