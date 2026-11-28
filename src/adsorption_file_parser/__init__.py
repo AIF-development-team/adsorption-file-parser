@@ -2,9 +2,9 @@
 # pylint: disable=W0614,W0611,W0622
 # flake8: noqa
 # isort:skip_file
-import openpyxl
 from __future__ import annotations
 
+import openpyxl
 import logging
 import sys
 import xlrd
@@ -81,6 +81,41 @@ def guess_manufacturer_fmt(path):
         The format of the isotherm.
     """
 
+    # check extension first
+    # AIF format
+    ext = path.suffix.lower()
+    if ext == '.aif':
+        return 'aif', 'aif'
+
+    # 3P JWGBT format
+    elif ext == '.jwgbt':
+        return '3p', 'jwgbt'
+
+    # Excel formats
+    elif ext == '.xlsx':
+        workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        if 'DVS Data' in workbook:
+            return 'smsdvs', 'xlsx'
+        if 'Info' in workbook or 'Summary' in workbook:
+            return '3p', 'xl'
+        if len(workbook.sheetnames) > 0:
+            return 'generic', 'xlsx'
+
+    elif ext == '.xls':
+        workbook = xlrd.open_workbook(path, encoding_override='latin-1')
+        if 'AdsDes' in workbook.sheet_names():
+            return 'bel', 'xl'
+        if 'Isotherm Tabular Report' in workbook.sheet_names():
+            return 'mic', 'xl'
+        sheet = workbook.sheet_by_index(0)
+        for row in range(5):
+            row_content = ' '.join(map(str, sheet.row_values(row)))
+            if ('3Flex' in row_content or 'Full Report Set' in row_content
+                or 'Micromeritics' in row_content or 'MicroActive' in row_content):
+                return 'mic', 'xl'
+        if workbook.nsheets > 0:
+            return 'generic', 'xls'
+
     # Text formats
     try:
         with open(path, 'r', encoding='cp1252') as file:
@@ -101,31 +136,6 @@ def guess_manufacturer_fmt(path):
                 return 'bel', 'dat'
             if 'ファイル名,' in lines or '測定日,' in lines:
                 return 'bel', 'csv'
-    except Exception:
-        pass
-
-    # Excel formats
-    try:
-        workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
-        if 'DVS Data' in workbook:
-            return 'smsdvs', 'xlsx'
-        if 'Info' in workbook or 'Summary' in workbook:
-            return '3p', 'xl'
-    except Exception:
-        pass
-
-    try:
-        workbook = xlrd.open_workbook(path, encoding_override='latin-1')
-        if 'AdsDes' in workbook.sheet_names():
-            return 'bel', 'xl'
-        if 'Isotherm Tabular Report' in workbook.sheet_names():
-            return 'mic', 'xl'
-        sheet = workbook.sheet_by_index(0)
-        for row in range(5):
-            row_content = ' '.join(sheet.row_values(row))
-            if ('3Flex' in row_content or 'Full Report Set' in row_content
-                or 'Micromeritics' in row_content or 'MicroActive' in row_content):
-                return 'mic', 'xl'
     except Exception:
         pass
 
@@ -159,7 +169,7 @@ def read(path, manufacturer='guess', fmt='guess', **options):
     ----------
     path: str
         the location of the file.
-    manufacturer : {'mic', 'bel', '3p', 'aif'}
+    manufacturer : {'guess', 'mic', 'bel', '3p', 'aif', 'smsdvs', 'qnt', 'generic', 'nist'}
         Manufacturer of the instrument, or 'aif' for AIF files.
     fmt : {'xl', 'txt', ...}
         The format of the import for the isotherm.
