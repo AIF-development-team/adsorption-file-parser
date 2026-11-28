@@ -2,9 +2,9 @@
 # pylint: disable=W0614,W0611,W0622
 # flake8: noqa
 # isort:skip_file
-import openpyxl
 from __future__ import annotations
 
+import openpyxl
 import logging
 import sys
 import xlrd
