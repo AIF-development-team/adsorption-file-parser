@@ -1,15 +1,12 @@
 # -*- coding: utf-8 -*-
 """Tests generic CSV excel parsing."""
 
-import json
-
 import pytest
 
 import adsorption_file_parser as afp
 
 from .conftest import DATA_GENERIC_CSV
-from .conftest import RECREATE
-from .conftest import assert_aif_matches_current_reference
+from .conftest import read_parse_compare
 
 
 class TestGeneric():
@@ -18,34 +15,7 @@ class TestGeneric():
     @pytest.mark.parametrize('path', DATA_GENERIC_CSV)
     def test_read_generic_csv(self, path, tmp_path):
         """Test reading of generic CSV files."""
-        meta, data = afp.read(path=path, manufacturer='generic', fmt='csv')
-        result_dict = {'meta': meta, 'data': data}
-        json_path = path.with_suffix('.json')
-
-        if RECREATE:
-            with open(json_path, 'w', encoding='utf8') as file:
-                json.dump(result_dict, file, indent=4)
-
-        with open(json_path, 'r', encoding='utf8') as file:
-            result_dict_json = json.load(file)
-
-        # Compare the JSON representation so values such as NaN (which are
-        # unequal to themselves) don't cause a false failure after round-trip.
-        assert json.dumps(result_dict, sort_keys=True) == json.dumps(
-            result_dict_json, sort_keys=True
-        )
-
-        aif_path = path.with_suffix('.aif')
-        if RECREATE:
-            afp.write_aif(aif_path, meta, data)
-
-        # test against aif
-        aif_new_path = tmp_path / path.with_suffix('.aif').name
-        afp.write_aif(aif_new_path, meta, data)
-        with open(aif_new_path, 'r', encoding='utf8') as written_file:
-            written_content = written_file.read()
-
-        assert_aif_matches_current_reference(written_content, aif_path)
+        read_parse_compare(tmp_path, path, 'generic', 'csv')
 
     @pytest.mark.parametrize('path', DATA_GENERIC_CSV)
     def test_read_generic_csv_emits_amount(self, path):
@@ -76,3 +46,74 @@ class TestGeneric():
         assert data['pressure'] == [1.0, 2.0]
         assert data['amount'] == [2.0, None]
         assert 'padding with missing values' in caplog.text
+
+    def test_read_generic_csv_from_string(self):
+        """A CSV passed as a string parses the same as a file."""
+        path = DATA_GENERIC_CSV[0]
+        content = path.read_text(encoding='utf8')
+
+        from_file = afp.read(path=path, manufacturer='generic', fmt='csv')
+        from_string = afp.read(path=content, manufacturer='generic', fmt='csv')
+
+        assert from_string == from_file
+
+    def test_read_generic_csv_malformed_metadata_raises(self, tmp_path):
+        """A metadata line without a value raises a line-numbered error."""
+        path = tmp_path / 'bad-meta.csv'
+        path.write_text(
+            '_adsorptive_name\n'
+            'data\n'
+            'pressure,loading\n'
+            '1.0,2.0\n',
+            encoding='utf8',
+        )
+
+        with pytest.raises(afp.ParsingError, match='line'):
+            afp.read(path=path, manufacturer='generic', fmt='csv')
+
+    def test_read_generic_csv_overlong_row_raises(self, tmp_path):
+        """A row longer than the header is a corrupt file."""
+        path = tmp_path / 'long.csv'
+        path.write_text(
+            '_adsorptive_name,N2\n'
+            'data\n'
+            'pressure,loading\n'
+            '1.0,2.0,3.0\n',
+            encoding='utf8',
+        )
+
+        with pytest.raises(afp.ParsingError, match='has 3 values'):
+            afp.read(path=path, manufacturer='generic', fmt='csv')
+
+    def test_read_generic_csv_unknown_metadata_is_kept_raw(self, tmp_path):
+        """Metadata outside the known dictionary is kept verbatim."""
+        path = tmp_path / 'extra.csv'
+        path.write_text(
+            '_adsorptive_name,N2\n'
+            '_exptl_date,2020-01-02\n'
+            'data\n'
+            'pressure,loading\n'
+            '1.0,2.0\n',
+            encoding='utf8',
+        )
+
+        meta, _ = afp.read(path=path, manufacturer='generic', fmt='csv')
+
+        # Unknown keys are underscore-stripped and stored as raw strings.
+        assert meta['exptl_date'] == '2020-01-02'
+
+    def test_read_generic_csv_invalid_method_falls_back(self, tmp_path, caplog):
+        """An unknown method resets to 'unspecified' with a warning."""
+        path = tmp_path / 'method.csv'
+        path.write_text(
+            '_exptl_method,telepathy\n'
+            'data\n'
+            'pressure,loading\n'
+            '1.0,2.0\n',
+            encoding='utf8',
+        )
+
+        meta, _ = afp.read(path=path, manufacturer='generic', fmt='csv')
+
+        assert meta['exptl_method'] == 'unspecified'
+        assert 'Invalid method' in caplog.text

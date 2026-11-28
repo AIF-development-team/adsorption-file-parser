@@ -9,6 +9,7 @@ import pytest
 from gemmi import cif
 from jsonschema import Draft201909Validator
 
+import adsorption_file_parser as afp
 from adsorption_file_parser.aif import AIF_VERSION
 
 # Set AFP_RECREATE=1 to remake all jsons and aifs; off by default so an
@@ -220,3 +221,50 @@ def assert_aif_matches_current_reference(generated_content, reference_path):
         )
 
     assert generated_content == reference_content
+
+
+def assert_json_matches_current_reference(result_dict, reference_path):
+    """Compare a parsed `{meta, data}` snapshot against its JSON reference."""
+    if RECREATE:
+        with open(reference_path, 'w', encoding='utf8') as file:
+            json.dump(result_dict, file, indent=4)
+
+    with open(reference_path, 'r', encoding='utf8') as file:
+        result_dict_json = json.load(file)
+
+    # Compare the JSON representation so values such as NaN (which are unequal
+    # to themselves) don't cause a false failure after round-trip.
+    assert json.dumps(result_dict, sort_keys=True) == json.dumps(
+        result_dict_json, sort_keys=True
+    )
+
+
+def write_and_compare_aif(tmp_path, meta, data, reference_path):
+    """Write `meta`/`data` as AIF and compare with the current reference.
+
+    Under AFP_RECREATE=1 the reference is (re)written from this output;
+    otherwise the freshly written content is validated and compared.
+    """
+    if RECREATE:
+        afp.write_aif(reference_path, meta, data)
+
+    aif_new_path = tmp_path / Path(reference_path).name
+    afp.write_aif(aif_new_path, meta, data)
+    written_content = aif_new_path.read_text(encoding='utf8')
+
+    assert_aif_matches_current_reference(written_content, reference_path)
+
+
+def read_parse_compare(tmp_path, path, manufacturer, fmt, **read_kwargs):
+    """Full read -> JSON snapshot -> AIF snapshot round trip for one fixture.
+
+    Parses `path`, compares against the sibling `.json` reference, writes the
+    AIF and compares against the sibling `.aif` reference. Returns the parsed
+    `(meta, data)` so a test can add fixture-specific assertions.
+    """
+    meta, data = afp.read(path=path, manufacturer=manufacturer, fmt=fmt, **read_kwargs)
+    assert_json_matches_current_reference(
+        {'meta': meta, 'data': data}, path.with_suffix('.json')
+    )
+    write_and_compare_aif(tmp_path, meta, data, path.with_suffix('.aif'))
+    return meta, data

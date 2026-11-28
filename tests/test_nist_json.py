@@ -265,3 +265,171 @@ class TestNist():
                     {'pressure': 1.0, 'species_data': [{'adsorption': float('nan')}]},
                 ],
             })
+
+    def test_structural_rejections(self):
+        """Reject malformed adsorbent, adsorbates, and isotherm data."""
+        base_units = {'pressureUnits': 'bar', 'adsorptionUnits': 'mmol/g'}
+        adsorbates = [{'name': 'Nitrogen'}]
+
+        with pytest.raises(afp.ParsingError, match="'adsorbent' must be an object"):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates, 'adsorbent': ['x'],
+                **base_units,
+                'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match="'adsorbates' list"):
+            nist_json.parse_dict({
+                'adsorbates': [], 'adsorbent': {'name': 'Test'},
+                **base_units,
+                'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match='adsorbate 1 must be an object'):
+            nist_json.parse_dict({
+                'adsorbates': ['Nitrogen'], 'adsorbent': {'name': 'Test'},
+                **base_units,
+                'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match='has no name or InChIKey'):
+            nist_json.parse_dict({
+                'adsorbates': [{}], 'adsorbent': {'name': 'Test'},
+                **base_units,
+                'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match="'pressureUnits'"):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates, 'adsorbent': {'name': 'Test'},
+                'adsorptionUnits': 'mmol/g',
+                'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match="'adsorptionUnits'"):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates, 'adsorbent': {'name': 'Test'},
+                'pressureUnits': 'bar',
+                'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match="'isotherm_data'"):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates, 'adsorbent': {'name': 'Test'},
+                **base_units, 'isotherm_data': [],
+            })
+        with pytest.raises(afp.ParsingError, match='point 1 is not a JSON object'):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates, 'adsorbent': {'name': 'Test'},
+                **base_units, 'isotherm_data': [42],
+            })
+        with pytest.raises(afp.ParsingError, match='point 1 has no pressure'):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates, 'adsorbent': {'name': 'Test'},
+                **base_units,
+                'isotherm_data': [{'species_data': [{'adsorption': 1.0}]}],
+            })
+        with pytest.raises(afp.ParsingError, match='has no species data'):
+            nist_json.parse_dict({
+                'adsorbates': adsorbates + [{'name': 'CO2'}],
+                'adsorbent': {'name': 'Test'}, **base_units,
+                'isotherm_data': [{'pressure': 1.0}],
+            })
+
+    def test_simulation_category_and_concentration_units(self):
+        """Map simulation categories and multicomponent concentration units."""
+        meta, _ = nist_json.parse_dict({
+            'adsorbates': [{'name': 'A'}, {'name': 'B'}],
+            'adsorbent': {'name': 'Test'},
+            'category': 'simulation',
+            'compositionType': 'mass_fraction',
+            'concentrationUnits': 'mol/kg',
+            'pressureUnits': 'bar',
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [
+                {
+                    'pressure': 1.0,
+                    'species_data': [
+                        {'adsorption': 1.0, 'composition': 0.5},
+                        {'adsorption': 2.0, 'composition': 0.5},
+                    ],
+                },
+            ],
+        })
+
+        assert meta['exptl_method'] == 'simulation'
+        assert meta['units_concentration'] == 'mol/kg'
+
+    def test_unknown_isotherm_type_is_namespaced(self, caplog):
+        """An unrecognised isotherm type is warned about and namespaced."""
+        meta, _ = nist_json.parse_dict({
+            'adsorbates': [{'name': 'Nitrogen'}],
+            'adsorbent': {'name': 'Test'},
+            'isotherm_type': 'weird',
+            'pressureUnits': 'bar',
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [{'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]}],
+        })
+
+        assert meta['_nist_isotherm_type'] == 'weird'
+        assert 'Unknown NIST isotherm type' in caplog.text
+
+    def test_missing_total_uses_component_sum(self, caplog):
+        """A multicomponent point without totals sums the component amounts."""
+        _, data = nist_json.parse_dict({
+            'adsorbates': [{'name': 'A'}, {'name': 'B'}],
+            'adsorbent': {'name': 'Test'},
+            'pressureUnits': 'bar',
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [
+                {
+                    'pressure': 1.0,
+                    'species_data': [{'adsorption': 1.0}, {'adsorption': 2.5}],
+                },
+            ],
+        })
+
+        assert data['amount'] == [3.5]
+        assert 'using the component sum' in caplog.text
+
+    def test_multicomponent_adsorbate_count_mismatch_warns(self, caplog):
+        """A species-count/adsorbate-count mismatch warns instead of failing."""
+        nist_json.parse_dict({
+            'adsorbates': [{'name': 'A'}, {'name': 'B'}, {'name': 'C'}],
+            'adsorbent': {'name': 'Test'},
+            'pressureUnits': 'bar',
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [
+                {
+                    'pressure': 1.0,
+                    'species_data': [{'adsorption': 1.0}, {'adsorption': 2.0}],
+                },
+            ],
+        })
+
+        assert 'lists 3 adsorbates' in caplog.text
+
+    def test_mixed_branch_labels_fill_adsorption(self, caplog):
+        """Unlabelled points join the adsorption branch with a warning."""
+        _, data = nist_json.parse_dict({
+            'adsorbates': [{'name': 'Nitrogen'}],
+            'adsorbent': {'name': 'Test'},
+            'pressureUnits': 'bar',
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [
+                {'pressure': 1.0, 'species_data': [{'adsorption': 1.0}]},
+                {'pressure': 0.5, 'branch': 'desorption', 'species_data': [{'adsorption': 0.9}]},
+            ],
+        })
+
+        assert data['branch'] == [0, 1]
+        assert 'Assuming unlabelled' in caplog.text
+
+    def test_explicit_p0_becomes_saturation_column(self):
+        """Per-point p0 values populate the saturation-pressure column."""
+        _, data = nist_json.parse_dict({
+            'adsorbates': [{'name': 'Nitrogen'}],
+            'adsorbent': {'name': 'Test'},
+            'pressureUnits': 'bar',
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [
+                {'pressure': 1.0, 'p0': 10.0, 'species_data': [{'adsorption': 1.0}]},
+                {'pressure': 2.0, 'p0': 11.0, 'species_data': [{'adsorption': 2.0}]},
+            ],
+        })
+
+        assert data['pressure_saturation'] == [10.0, 11.0]

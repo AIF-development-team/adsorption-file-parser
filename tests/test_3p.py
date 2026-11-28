@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Tests 3P excel parsing."""
 
+import io
 import json
 
 import openpyxl
@@ -11,7 +12,26 @@ import adsorption_file_parser as afp
 from .conftest import DATA_3P_XL
 from .conftest import DATA_3P_XML
 from .conftest import RECREATE
-from .conftest import assert_aif_matches_current_reference
+from .conftest import write_and_compare_aif
+
+# The source workbooks are read once and their bytes cached; each parametrized
+# case loads a fresh workbook from the cached bytes so appended temperature
+# rows never leak between cases.
+_ORIGINAL_WORKBOOK_BYTES = {}
+
+
+def _prepared_workbook(path, temperature, unit):
+    """Load `path` once, then return a fresh workbook with the rows appended."""
+    key = str(path)
+    if key not in _ORIGINAL_WORKBOOK_BYTES:
+        _ORIGINAL_WORKBOOK_BYTES[key] = path.read_bytes()
+
+    workbook = openpyxl.load_workbook(io.BytesIO(_ORIGINAL_WORKBOOK_BYTES[key]))
+    sheet = workbook['Info'] if 'Info' in workbook.sheetnames else workbook['Summary']
+    sheet.append(['Temperature', temperature])
+    if unit is not None:
+        sheet.append(['Temperature unit', unit])
+    return workbook
 
 
 class Test3P():
@@ -24,46 +44,40 @@ class Test3P():
     )
     def test_read_excel_3p(self, path, tmp_path, temperature, unit):
         """Test reading of 3P report files."""
-        with pytest.raises(afp.ParsingError, match='does not contain a measurement temperature'):
+        with pytest.raises(
+            afp.ParsingError, match='does not contain a measurement temperature'
+        ):
             afp.read(path=path, manufacturer='3p', fmt='xl')
 
-        workbook = openpyxl.load_workbook(path)
-        sheet = workbook['Info'] if 'Info' in workbook.sheetnames else workbook['Summary']
-        sheet.append(['Temperature', temperature])
-        if unit is not None:
-            sheet.append(['Temperature unit', unit])
+        workbook = _prepared_workbook(path, temperature, unit)
         source_path = tmp_path / path.name
         workbook.save(source_path)
         workbook.close()
         meta, data = afp.read(path=source_path, manufacturer='3p', fmt='xl')
-        result_dict = {'meta': meta, 'data': data}
         json_path = path.with_suffix('.json')
 
         if RECREATE:
             with open(json_path, 'w', encoding='utf8') as file:
-                json.dump(result_dict, file, indent=4)
+                json.dump({'meta': meta, 'data': data}, file, indent=4)
 
         with open(json_path, 'r', encoding='utf8') as file:
             result_dict_json = json.load(file)
 
-        result_dict_json['meta']['exptl_temperature'] = float(str(temperature).replace(',', '.'))
+        # The reference records the canonical 87 K parametrization; the other
+        # injected temperatures must land on the same parsed values.
+        result_dict_json['meta']['exptl_temperature'] = float(
+            str(temperature).replace(',', '.')
+        )
         result_dict_json['meta']['units_temperature'] = '°C' if unit == 'C' else 'K'
-        assert result_dict == result_dict_json
+        assert json.dumps({'meta': meta, 'data': data}, sort_keys=True) == json.dumps(
+            result_dict_json, sort_keys=True
+        )
 
         aif_path = path.with_suffix('.aif')
         # test against aif; the reference AIF is written with the canonical
         # 87.0 K parametrization, so other injected temperatures skip it.
         if temperature == 87.0 and unit is None:
-            aif_new_path = tmp_path / path.with_suffix('.aif').name
-            afp.write_aif(aif_new_path, meta, data)
-            with open(aif_new_path, 'r', encoding='utf8') as written_file:
-                written_content = written_file.read()
-
-            if RECREATE:
-                with open(aif_path, 'w', encoding='utf8') as reference_file:
-                    reference_file.write(written_content)
-
-            assert_aif_matches_current_reference(written_content, aif_path)
+            write_and_compare_aif(tmp_path, meta, data, aif_path)
 
     @pytest.mark.parametrize('temperature', ['invalid', float('inf'), float('nan')])
     def test_read_excel_3p_rejects_invalid_temperature(self, tmp_path, temperature):
@@ -92,4 +106,6 @@ class Test3P():
         with open(json_path, 'r', encoding='utf8') as file:
             result_dict_json = json.load(file)
 
-        assert result_dict == result_dict_json
+        assert json.dumps(result_dict, sort_keys=True) == json.dumps(
+            result_dict_json, sort_keys=True
+        )

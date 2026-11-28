@@ -69,7 +69,7 @@ _analysis_psd_volume
 
 def test_read_aif_parses_all_repository_fixtures():
     """Every AIF fixture in the repository parses with aligned core columns."""
-    assert len(DATA_AIF) > 50
+    assert len(DATA_AIF) >= 70
     for path in DATA_AIF:
         meta, data = read_aif(str(path))
         assert 'pressure' in data, path
@@ -83,10 +83,14 @@ def test_read_aif_reads_legacy_tag_names():
     """Files tagged v1.0.0 but written with legacy tags map onto canonical names."""
     for name in LEGACY_TAGGED_FILES:
         meta, data = read_aif(str(AIF_PATH / name))
+        # The legacy writers emit the adsorptive and a unit per file; assert
+        # the shape rather than a shared literal value.
         assert meta['adsorptive_name'], name
-        assert meta['adsnt_sample_name'], name
         assert meta['units_sorbed_amount'], name
+        assert meta['adsnt_sample_name'], name
         assert isinstance(meta['exptl_temperature'], float), name
+        assert len(data['pressure']) == len(data['amount']) == len(data['branch']), name
+        assert data['pressure'], name
 
 
 def test_read_aif_maps_legacy_d546195_tags():
