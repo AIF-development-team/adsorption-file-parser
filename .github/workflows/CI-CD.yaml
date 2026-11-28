@@ -91,10 +91,12 @@ jobs:
         run: |
           python -m venv smoke-venv
           smoke-venv/bin/python -m pip install --upgrade pip
+          smoke-venv/bin/python -m pip install setuptools-scm
           smoke-venv/bin/python -m pip install \
-            --index-url https://test.pypi.org/simple/ \
-            --extra-index-url https://pypi.org/simple/ \
-            "adsorption-file-parser==$(python -c "from setuptools_scm import get_version; print(get_version())")"
+          --index-url https://test.pypi.org/simple/ \
+          --extra-index-url https://pypi.org/simple/ \
+          "adsorption-file-parser==$(smoke-venv/bin/python -c 'from setuptools_scm import get_version; print(get_version())')"
+
           smoke-venv/bin/python -c "import adsorption_file_parser; print(adsorption_file_parser.__version__)"
       - name: Publish 📦 to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
