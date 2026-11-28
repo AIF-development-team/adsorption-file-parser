@@ -21,7 +21,7 @@ _adsnt_sample_mass                0.017
 _adsnt_sample_name                'SKDM017_SCD5dEtOH+act150C22h_N277K_run1'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
@@ -46,7 +46,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.00069822 102.37 20.553 1.0  31.724
 2  0.0034157  102.43 45.353 2.0  31.649
 3  0.0088798  102.39 70.031 3.0  31.591
@@ -143,7 +143,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  92.5     102.25 1774.0 1.0  31.1
 2  85.172   102.22 1764.5 2.0  31.057
 3  75.295   102.28 1754.2 3.0  30.994

@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0374
 _adsnt_sample_name                'Probe Garching'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'H2O'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.024284 3.14 4.641  1.0  17.332
 2  0.066971 3.14 8.9905 2.0  17.334
 3  0.12486  3.14 17.571 3.0  17.336
@@ -121,7 +121,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  2.8384   3.14 582.88 1.0  17.378
 2  2.6749   3.14 579.25 2.0  17.379
 3  2.5115   3.14 575.68 3.0  17.379

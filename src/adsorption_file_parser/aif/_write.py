@@ -13,6 +13,7 @@ import adsorption_file_parser
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import logger
 from adsorption_file_parser.aif._schema import _SCHEMA_REGISTRY
+from adsorption_file_parser.aif._schema import _UNCERTAINTY_SUFFIXES
 from adsorption_file_parser.aif._schema import _VALID_METHODS
 from adsorption_file_parser.aif._schema import AIF_VERSION
 from adsorption_file_parser.utils.common_utils import parse_finite_number
@@ -49,6 +50,13 @@ _NUMERIC_AIF_TAGS = {
     for tag, value_type in _SCHEMA_REGISTRY['v1.0']
     ['metadata_write_types'].items()
     if value_type is float
+}
+
+# An uncertainty tag (`_exptl_temperature_su`) is numeric whenever the tag it
+# qualifies is numeric.
+_NUMERIC_UNCERTAINTY_TAGS = {
+    f'{tag}{suffix}' for tag in _NUMERIC_AIF_TAGS
+    for suffix in _UNCERTAINTY_SUFFIXES
 }
 
 # Scalar tag groups in display order; tags are grouped by their second underscore segment.
@@ -91,7 +99,7 @@ def _set_pair(block, tag, value):
     if value is None or value == '':
         return
     tag = _safe_aif_tag(tag)
-    if tag in _NUMERIC_AIF_TAGS:
+    if tag in _NUMERIC_AIF_TAGS or tag in _NUMERIC_UNCERTAINTY_TAGS:
         value = repr(_numeric_value(value, tag))
     else:
         value = _quote_text(value)
@@ -897,6 +905,10 @@ def _write_scalar_metadata(block, meta, mixture):
         value = meta.pop(key, None)
         if value is not None:
             pairs[tag] = value
+        # A scalar uncertainty travels with the value it qualifies.
+        uncertainty = meta.pop(key + '_su', None)
+        if uncertainty is not None:
+            pairs[f'{tag}_su'] = uncertainty
 
     # Preserve other pre-mapped AIF tags and namespace remaining parser metadata.
     # Non-string values are JSON-encoded so the reader's `_from_text` restores

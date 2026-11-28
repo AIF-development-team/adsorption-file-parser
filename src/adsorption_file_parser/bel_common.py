@@ -373,7 +373,7 @@ _DATA_DICT = {
     'pressure_relative': {
         'text': ('p/p0', ),
     },
-    'volume_dead': {
+    'volume_void': {
         'text': ('vd/', ),
     },
     'amount': {

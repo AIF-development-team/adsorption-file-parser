@@ -21,7 +21,7 @@ _adsnt_sample_mass                0.0183
 _adsnt_sample_name                'aus der Box'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'CH4'
 
 _units_mass                       'g'
@@ -46,7 +46,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.75613 101.33 37.568 1.0  37.145
 2  1.5497  101.33 80.218 2.0  37.145
 3  1.5985  101.33 134.5  3.0  37.145
@@ -107,7 +107,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  91.47    101.33 1271.2 1.0  37.145
 2  91.405   101.33 1188.5 2.0  37.145
 3  91.344   101.33 1109.6 3.0  37.145

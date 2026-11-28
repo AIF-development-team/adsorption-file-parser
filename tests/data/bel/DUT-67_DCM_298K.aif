@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0352
 _adsnt_sample_name                'DUT-67Zr_DCM'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'DCM'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.46314 57.3 32.476 1.0  17.936
 2  1.7632  57.3 73.092 2.0  17.936
 3  2.7097  57.3 104.93 3.0  17.938
@@ -66,7 +66,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  47.604  57.3 151.79 1.0  17.942
 2  42.746  57.3 150.59 2.0  17.942
 3  38.177  57.3 149.4  3.0  17.942

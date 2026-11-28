@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.027
 _adsnt_sample_name                'DUT-49_nbutane_298K_vielePunkte_hohemasse'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'C4H10'
 
 _units_mass                       'g'
@@ -46,7 +46,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.088035 101.33 2.6935 1.0  18.186
 2  0.21187  101.33 6.0835 2.0  18.186
 3  0.36954  101.33 10.002 3.0  18.186
@@ -117,7 +117,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  95.846   101.33 198.97 1.0  18.128
 2  90.826   101.33 198.47 2.0  18.132
 3  85.788   101.33 197.81 3.0  18.136

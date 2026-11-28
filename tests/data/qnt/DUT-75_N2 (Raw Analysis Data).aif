@@ -19,12 +19,12 @@ _adsnt_material_name              'US_540_DUT75_N2'
 _adsnt_sample_mass                0.0539
 _adsnt_sample_name                'US_540_DUT75_N2'
 
-_adsorptive_molar_mass      28.0134
+_adsorptive_molar_mass            28.0134
 _adsorptive_name                  'Nitrogen'
 _adsorptive_non_ideality          '6.58e-05 1/Torr'
 
 _units_mass                       'g'
-_units_molar_mass           'g'
+_units_molar_mass                 'g'
 _units_pressure                   'Torr'
 _units_sorbed_amount              'cc'
 _units_temperature                'K'

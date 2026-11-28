@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.1874
 _adsnt_sample_name                '0.66K'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.00017356 98.55  0.29925 1.0  41.553
 2  0.00028082 98.571 0.74448 2.0  41.515
 3  0.00037969 98.554 1.7141  3.0  41.465
@@ -93,7 +93,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  94.526 96.098 93.221 1.0  41.955
 2  92.934 96.077 91.415 2.0  41.925
 3  91.206 96.069 89.801 3.0  41.894

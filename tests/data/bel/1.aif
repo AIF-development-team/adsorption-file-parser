@@ -21,7 +21,7 @@ _adsnt_sample_mass                0.1432
 _adsnt_sample_name                'aus der BOX'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'Ar'
 
 _units_mass                       'g'
@@ -46,7 +46,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.00012621 101.3 0.00010258 1.0  41.331
 2  0.00036169 101.3 0.1277     2.0  41.331
 3  0.00051271 101.3 0.25735    3.0  41.331
@@ -152,7 +152,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  97.678  101.3 412.38 1.0  41.331
 2  95.533  101.3 410.38 2.0  41.331
 3  92.048  101.3 407.82 3.0  41.331

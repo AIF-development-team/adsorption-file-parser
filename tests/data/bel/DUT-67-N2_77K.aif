@@ -21,7 +21,7 @@ _adsnt_sample_mass                0.0387
 _adsnt_sample_name                'DUT67Zr'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
@@ -46,7 +46,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  -0.0033975  100.01 23.222 1.0  25.471
 2  -0.0033975  100.03 46.206 2.0  25.345
 3  -0.006795   99.969 69.232 3.0  25.249
@@ -103,7 +103,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  93.971 99.432 308.4  1.0  25.117
 2  90.92  99.44  307.51 2.0  25.094
 3  86.151 99.416 306.95 3.0  25.062

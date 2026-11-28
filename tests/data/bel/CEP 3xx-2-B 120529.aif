@@ -21,7 +21,7 @@ _adsnt_sample_mass                0.33383
 _adsnt_sample_name                'CEP 3XX-2B'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'N2'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.32537 101.85 8.6589 1.0  30.987
 2  5.4912  101.97 19.32  2.0  30.867
 3  8.9607  101.96 22.133 3.0  30.82
@@ -85,7 +85,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  99.748 101.82 839.63 1.0  30.286
 2  98.667 101.86 759.91 2.0  30.251
 3  98.371 101.85 677.48 3.0  30.23

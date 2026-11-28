@@ -1,0 +1,109 @@
+{
+    "meta": {
+        "exptl_instrument": "Custom",
+        "isotherm_type": "excess",
+        "exptl_method": "other",
+        "exptl_temperature": 298.0,
+        "adsnt_material_name": "Norit R1 Extra",
+        "units_composition_type": "mole_fraction",
+        "units_pressure": "MegPA",
+        "units_sorbed_amount": "MilliMOL-PER-GM",
+        "units_temperature": "K",
+        "citation_doi": "10.1007/s10450-013-9527-2",
+        "adsorptive_component": [
+            {
+                "index": 1,
+                "name": "CH4",
+                "inchi": "VNWKTOKETHGBQD-UHFFFAOYSA-N"
+            },
+            {
+                "index": 2,
+                "name": "CO2",
+                "inchi": "CURLTUGMZLYLDI-UHFFFAOYSA-N"
+            },
+            {
+                "index": 3,
+                "name": "N2",
+                "inchi": "IJGRMHOSHXDMSA-UHFFFAOYSA-N"
+            },
+            {
+                "index": 4,
+                "name": "H2",
+                "inchi": "UFHFLCQGNIYNRP-UHFFFAOYSA-N"
+            }
+        ],
+        "filetype": "aif"
+    },
+    "data": {
+        "pressure": [
+            0.223,
+            0.498,
+            0.842,
+            1.209,
+            1.592
+        ],
+        "composition_component_1": [
+            0.627,
+            0.635,
+            0.631,
+            0.631,
+            0.632
+        ],
+        "amount_component_1": [
+            1.223,
+            2.15,
+            2.933,
+            3.556,
+            4.007
+        ],
+        "composition_component_2": [
+            0.301,
+            0.301,
+            0.307,
+            0.304,
+            0.303
+        ],
+        "amount_component_2": [
+            0.691,
+            1.253,
+            1.78,
+            2.199,
+            2.224
+        ],
+        "composition_component_3": [
+            0.055,
+            0.047,
+            0.046,
+            0.047,
+            0.045
+        ],
+        "amount_component_3": [
+            0.095,
+            0.147,
+            0.205,
+            0.234,
+            0.32
+        ],
+        "composition_component_4": [
+            0.017,
+            0.017,
+            0.017,
+            0.019,
+            0.02
+        ],
+        "amount_component_4": [
+            0.013,
+            0.067,
+            0.086,
+            0.093,
+            0.067
+        ],
+        "branch": [
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    }
+}

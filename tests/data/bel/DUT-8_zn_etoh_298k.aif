@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0246
 _adsnt_sample_name                'LA-133_DUT-8(Zn)_isp_cp_EtOH_298K'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'C2H5OH'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.0019945 7.7 -0.0078034 1.0  18.143
 2  0.23801   7.7 1.1631     2.0  18.144
 3  0.59687   7.7 1.871      3.0  18.144
@@ -72,7 +72,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  6.9111  7.7 293.6  1.0  18.141
 2  5.8796  7.7 286.96 2.0  18.145
 3  4.9299  7.7 279.73 3.0  18.149

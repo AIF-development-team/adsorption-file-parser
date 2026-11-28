@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0857
 _adsnt_sample_name                'DUT-67Zr_wasser'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'H2O'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.0067106 3.14 3.6371 1.0  17.995
 2  0.061107  3.14 14.808 2.0  17.998
 3  0.12128   3.14 25.935 3.0  17.999
@@ -112,7 +112,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  2.5792   3.14 521.21 1.0  18.046
 2  2.336    3.14 517.29 2.0  18.047
 3  2.1425   3.14 513.57 3.0  18.047

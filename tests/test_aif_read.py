@@ -1,14 +1,17 @@
 """Tests for AIF reading (legacy d546195 and v1.0)."""
 
+import json
 from pathlib import Path
 
 import pytest
+from gemmi import cif
 
 from adsorption_file_parser import ParsingError
 from adsorption_file_parser import read
 from adsorption_file_parser import read_aif
 from adsorption_file_parser import write_aif
 
+from .conftest import RECREATE
 from .conftest import validate_aif_content
 
 AIF_PATH = Path('./tests/data')
@@ -211,6 +214,36 @@ _adsorp_pressure_uncertainty
     meta, data = read_aif(extra)
     assert data['amount_excess'] == [1.5]
     assert data['pressure_uncertainty'] == [0.1]
+
+
+def test_read_aif_round_trips_scalar_uncertainty(tmp_path):
+    """A scalar uncertainty stays attached to its base key across a cycle."""
+    document = SIMPLE_AIF.replace(
+        '_exptl_temperature 298.0',
+        '_exptl_temperature 298.0\n_exptl_temperature_su 0.15',
+    )
+    meta, data = read_aif(document)
+    assert meta['exptl_temperature'] == 298.0
+    assert meta['exptl_temperature_su'] == 0.15
+
+    output_path = tmp_path / 'scalar-uncertainty.aif'
+    write_aif(output_path, meta, data)
+    block = cif.read(str(output_path)).sole_block()
+    # The uncertainty is a number, not a quoted string.
+    assert list(block.find_values('_exptl_temperature_su')) == ['0.15']
+
+    meta2, _ = read_aif(str(output_path))
+    assert meta2['exptl_temperature_su'] == 0.15
+
+
+def test_read_aif_accepts_uncertainty_spelling(tmp_path):
+    """Both `_su` and `_uncertainty` suffixes attach to the base key."""
+    document = SIMPLE_AIF.replace(
+        '_exptl_temperature 298.0',
+        '_exptl_temperature 298.0\n_exptl_temperature_uncertainty 0.2',
+    )
+    meta, _ = read_aif(document)
+    assert meta['exptl_temperature_su'] == 0.2
 
 
 def test_read_aif_accepts_version_aliases():
@@ -476,6 +509,46 @@ def test_read_aif_fixture_parses(path):
     assert 'pressure' in data
     assert 'branch' in data
     assert len(data['pressure']) == len(data['branch'])
+
+
+def _parsed_json_path(aif_path):
+    """Return the JSON snapshot path for an AIF fixture."""
+    return aif_path.with_suffix('.parsed.json')
+
+
+def _comparable(meta, data):
+    """Drop the write-time audit stamp so snapshots compare equal."""
+    meta = {key: value for key, value in meta.items() if key != 'audit_creation_date'}
+    return {'meta': meta, 'data': data}
+
+
+@pytest.mark.parametrize('path', DATA_AIF_FIXTURES)
+def test_read_aif_fixture_matches_parsed_json(path, tmp_path):
+    """Each AIF fixture matches its JSON snapshot and round-trips through the writer."""
+    meta, data = read_aif(str(path))
+
+    # The parsed dictionaries must survive a write-read cycle unchanged. The
+    # first write normalizes the metadata (e.g. a missing method becomes
+    # 'unspecified'), so the snapshot is taken after that normalization.
+    output_path = tmp_path / path.name
+    write_aif(output_path, meta, data)
+    meta, data = read_aif(str(output_path))
+
+    result_dict = _comparable(meta, data)
+    json_path = _parsed_json_path(path)
+
+    if RECREATE:
+        with open(json_path, 'w', encoding='utf8') as file:
+            json.dump(result_dict, file, indent=4)
+
+    with open(json_path, 'r', encoding='utf8') as file:
+        assert result_dict == json.load(file)
+
+    # A second cycle must be a fixed point.
+    round_trip_path = tmp_path / f'round-trip-{path.name}'
+    write_aif(round_trip_path, meta, data)
+    meta2, data2 = read_aif(str(round_trip_path))
+    assert _comparable(meta2, data2) == result_dict
 
 
 def test_read_aif_fixture_legacy_example():

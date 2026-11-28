@@ -1,78 +1,78 @@
 {
-  "meta": {
-    "exptl_operator": "Bob Martinez",
-    "exptl_date": "2024-06-20T14:00:00Z",
-    "exptl_temperature": 298.15,
-    "exptl_method": "gravimetric",
-    "exptl_instrument": "TGA-DSC-001",
-    "isotherm_type": "excess",
-    "adsnt_material_name": "MIL-53(Al)",
-    "adsnt_sample_name": "MIL53Al-S03",
-    "adsnt_sample_mass": 0.0456,
-    "adsorptive_name": "Carbon Dioxide",
-    "adsorptive_info": "CO2",
-    "adsorptive_cas": "124-38-9",
-    "units_temperature": "K",
-    "units_pressure": "Pa",
-    "units_mass": "g",
-    "units_sorbed_amount": "mmol/g",
-    "units_enthalpy": "kJ/mol",
-    "filetype": "aif"
-  },
-  "data": {
-    "pressure": [
-      1000.0,
-      5000.0,
-      10000.0,
-      25000.0,
-      50000.0,
-      75000.0,
-      100000.0
-    ],
-    "pressure_saturation": [
-      7377300.0,
-      7377300.0,
-      7377300.0,
-      7377300.0,
-      7377300.0,
-      7377300.0,
-      7377300.0
-    ],
-    "amount": [
-      0.15,
-      0.72,
-      1.35,
-      2.48,
-      3.65,
-      4.52,
-      5.12
-    ],
-    "enthalpy": [
-      -38.2,
-      -36.5,
-      -34.1,
-      -30.8,
-      -28.5,
-      -26.2,
-      -24.8
-    ],
-    "enthalpy_integral": [
-      -5.73,
-      -27.63,
-      -50.74,
-      -89.3,
-      -135.2,
-      -171.62,
-      -200.5
-    ],
-    "branch": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
-  }
+    "meta": {
+        "exptl_date": "2024-06-20T14:00:00Z",
+        "exptl_instrument": "TGA-DSC-001",
+        "isotherm_type": "excess",
+        "exptl_method": "gravimetric",
+        "exptl_operator": "Bob Martinez",
+        "exptl_temperature": 298.15,
+        "adsnt_material_name": "MIL-53(Al)",
+        "adsnt_sample_mass": 0.0456,
+        "adsnt_sample_name": "MIL53Al-S03",
+        "adsorptive_cas": "124-38-9",
+        "adsorptive_info": "CO2",
+        "adsorptive_name": "Carbon Dioxide",
+        "units_enthalpy": "kJ/mol",
+        "units_mass": "g",
+        "units_pressure": "Pa",
+        "units_sorbed_amount": "mmol/g",
+        "units_temperature": "K",
+        "filetype": "aif"
+    },
+    "data": {
+        "pressure": [
+            1000.0,
+            5000.0,
+            10000.0,
+            25000.0,
+            50000.0,
+            75000.0,
+            100000.0
+        ],
+        "pressure_saturation": [
+            7377300.0,
+            7377300.0,
+            7377300.0,
+            7377300.0,
+            7377300.0,
+            7377300.0,
+            7377300.0
+        ],
+        "amount": [
+            0.15,
+            0.72,
+            1.35,
+            2.48,
+            3.65,
+            4.52,
+            5.12
+        ],
+        "enthalpy": [
+            -38.2,
+            -36.5,
+            -34.1,
+            -30.8,
+            -28.5,
+            -26.2,
+            -24.8
+        ],
+        "enthalpy_integral": [
+            -5.73,
+            -27.63,
+            -50.74,
+            -89.3,
+            -135.2,
+            -171.62,
+            -200.5
+        ],
+        "branch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    }
 }

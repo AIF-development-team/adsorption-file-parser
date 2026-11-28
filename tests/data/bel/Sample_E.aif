@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.074
 _adsnt_sample_name                'Sample_E'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'C3H8'
 
 _units_mass                       'g'
@@ -46,7 +46,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.21973 1079.0 7.4821 1.0  11.242
 2  1.1963  1079.0 15.194 2.0  11.242
 3  2.2014  1079.0 21.402 3.0  11.242

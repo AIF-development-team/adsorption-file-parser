@@ -198,8 +198,17 @@ def _merge_branches(branches):
     return merged
 
 
+def _split_uncertainty(lkey):
+    """Return the base tag and suffix if `lkey` carries an uncertainty suffix."""
+    for suffix in _UNCERTAINTY_SUFFIXES:
+        if lkey.endswith(suffix) and len(lkey) > len(suffix):
+            return lkey[:-len(suffix)], suffix
+    return None, None
+
+
 def _read_metadata(block, schema):
-    """Read scalar metadata pairs into a dictionary."""
+    """Read scalar metadata pairs into a dictionary.
+    """
     metadata_read = schema['metadata_read']
     raw_dict = {}
 
@@ -214,10 +223,19 @@ def _read_metadata(block, schema):
         if val is None or lkey == '_audit_aif_version':
             continue
 
-        # Handle known metadata keys
-        if lkey in metadata_read:
-            info = metadata_read[lkey]
-            raw_dict[info['key']] = _cast_value(val, info['type'])
+        base_lkey, suffix = _split_uncertainty(lkey)
+        # Without a suffix the tag itself is the key to look up.
+        lookup = base_lkey if suffix is not None else lkey
+        base_info = metadata_read.get(lookup)
+
+        # Handle known metadata keys, including their uncertainties
+        if base_info is not None:
+            if suffix is None:
+                raw_dict[base_info['key']] = _cast_value(val, base_info['type'])
+            else:
+                raw_dict[base_info['key'] + '_su'] = _cast_value(
+                    val, base_info['type']
+                )
 
         # Handle other keys by saving them verbatim
         else:

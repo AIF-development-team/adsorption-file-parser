@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0352
 _adsnt_sample_name                'DUT-67Zr_Methanol'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'MeOH'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.067414 16.85 32.254 1.0  17.94
 2  0.0996   16.85 42.424 2.0  17.941
 3  0.51171  16.85 77.371 3.0  17.942
@@ -69,7 +69,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  13.081  16.85 263.72 1.0  17.949
 2  10.811  16.85 259.37 2.0  17.949
 3  8.6911  16.85 254.02 3.0  17.949

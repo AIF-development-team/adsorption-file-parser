@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0352
 _adsnt_sample_name                'DUT-67Zr_acetone'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'Isopropanol'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.0037424 6.0 10.057 1.0  17.943
 2  0.0069999 6.0 23.276 2.0  17.945
 3  0.011728  6.0 35.399 3.0  17.946
@@ -75,7 +75,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  5.3614   6.0 139.01 1.0  17.959
 2  4.6503   6.0 135.81 2.0  17.959
 3  3.7977   6.0 134.21 3.0  17.96

@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0857
 _adsnt_sample_name                'DUT-67Zr_EtOH'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'EtOH'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.016554 7.89 33.308 1.0  18.004
 2  0.13067  7.89 66.04  2.0  18.005
 3  0.32689  7.89 87.983 3.0  18.006
@@ -64,7 +64,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  5.6712   7.89 180.31 1.0  18.014
 2  3.7131   7.89 176.16 2.0  18.014
 3  2.7508   7.89 172.45 3.0  18.014

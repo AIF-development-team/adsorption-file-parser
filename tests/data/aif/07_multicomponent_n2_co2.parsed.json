@@ -1,87 +1,87 @@
 {
-  "meta": {
-    "exptl_operator": "Clara Jensen",
-    "exptl_date": "2024-08-10T10:00:00",
-    "exptl_temperature": 298.15,
-    "exptl_method": "gravimetric",
-    "exptl_instrument": "DVS Carbon",
-    "isotherm_type": "excess",
-    "adsnt_material_name": "HKUST-1",
-    "adsnt_sample_name": "HKUST1-B2-05",
-    "adsnt_sample_mass": 0.0834,
-    "units_temperature": "K",
-    "units_pressure": "Pa",
-    "units_mass": "g",
-    "units_sorbed_amount": "mmol/g",
-    "units_composition_type": "mole_fraction",
-    "adsorptive_component": [
-      {
-        "index": 1,
-        "name": "CO2",
-        "cas": "124-38-9"
-      },
-      {
-        "index": 2,
-        "name": "N2",
-        "cas": "7727-37-9"
-      }
-    ],
-    "filetype": "aif"
-  },
-  "data": {
-    "pressure": [
-      10000.0,
-      25000.0,
-      50000.0,
-      75000.0,
-      100000.0,
-      125000.0,
-      150000.0
-    ],
-    "composition_component_1": [
-      0.15,
-      0.15,
-      0.15,
-      0.15,
-      0.15,
-      0.15,
-      0.15
-    ],
-    "composition_component_2": [
-      0.85,
-      0.85,
-      0.85,
-      0.85,
-      0.85,
-      0.85,
-      0.85
-    ],
-    "amount_component_1": [
-      0.82,
-      1.65,
-      2.78,
-      3.56,
-      4.12,
-      4.58,
-      4.92
-    ],
-    "amount_component_2": [
-      0.05,
-      0.12,
-      0.23,
-      0.34,
-      0.45,
-      0.56,
-      0.67
-    ],
-    "branch": [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]
-  }
+    "meta": {
+        "exptl_date": "2024-08-10T10:00:00",
+        "exptl_instrument": "DVS Carbon",
+        "isotherm_type": "excess",
+        "exptl_method": "gravimetric",
+        "exptl_operator": "Clara Jensen",
+        "exptl_temperature": 298.15,
+        "adsnt_material_name": "HKUST-1",
+        "adsnt_sample_mass": 0.0834,
+        "adsnt_sample_name": "HKUST1-B2-05",
+        "units_composition_type": "mole_fraction",
+        "units_mass": "g",
+        "units_pressure": "Pa",
+        "units_sorbed_amount": "mmol/g",
+        "units_temperature": "K",
+        "adsorptive_component": [
+            {
+                "index": 1,
+                "name": "CO2",
+                "cas": "124-38-9"
+            },
+            {
+                "index": 2,
+                "name": "N2",
+                "cas": "7727-37-9"
+            }
+        ],
+        "filetype": "aif"
+    },
+    "data": {
+        "pressure": [
+            10000.0,
+            25000.0,
+            50000.0,
+            75000.0,
+            100000.0,
+            125000.0,
+            150000.0
+        ],
+        "composition_component_1": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+        ],
+        "composition_component_2": [
+            0.85,
+            0.85,
+            0.85,
+            0.85,
+            0.85,
+            0.85,
+            0.85
+        ],
+        "amount_component_1": [
+            0.82,
+            1.65,
+            2.78,
+            3.56,
+            4.12,
+            4.58,
+            4.92
+        ],
+        "amount_component_2": [
+            0.05,
+            0.12,
+            0.23,
+            0.34,
+            0.45,
+            0.56,
+            0.67
+        ],
+        "branch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ]
+    }
 }

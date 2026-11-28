@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0352
 _adsnt_sample_name                'DUT-67Zr_hexane'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'Hexane'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1  0.030979 20.0 20.774 1.0  17.938
 2  0.3577   20.0 58.572 2.0  17.938
 3  1.2512   20.0 63.999 3.0  17.938
@@ -63,7 +63,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  17.747  20.0 72.942 1.0  17.942
 2  14.416  20.0 71.558 2.0  17.942
 3  11.488  20.0 70.708 3.0  17.942

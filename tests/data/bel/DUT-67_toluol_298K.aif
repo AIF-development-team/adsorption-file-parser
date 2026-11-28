@@ -22,7 +22,7 @@ _adsnt_sample_mass                0.0857
 _adsnt_sample_name                'DUT-67Zr_toluol'
 
 _adsorptive_cross_sectional_area  '0'
-_adsorptive_molar_mass      0.0
+_adsorptive_molar_mass            0.0
 _adsorptive_name                  'Toluene'
 
 _units_mass                       'g'
@@ -45,7 +45,7 @@ _adsorp_pressure
 _adsorp_p0
 _adsorp_amount
 _adsorp_dose
-_adsorp_volume_dead
+_adsorp_volume_void
 1 0.043789 3.77 32.921 1.0 18.006
 2 0.077712 3.77 65.779 2.0 18.008
 3 0.1243   3.77 76.696 3.0 18.01
@@ -60,7 +60,7 @@ _desorp_pressure
 _desorp_p0
 _desorp_amount
 _desorp_dose
-_desorp_volume_dead
+_desorp_volume_void
 1  2.815    3.77 97.416 1.0  18.017
 2  1.7481   3.77 95.584 2.0  18.018
 3  1.1799   3.77 94.264 3.0  18.019
