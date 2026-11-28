@@ -46,6 +46,11 @@ class TestGuessFormat():
         manu, fmt = afp.guess_manufacturer_fmt(path=path)
         assert (manu, fmt) == ('3p', 'xl')
 
+    @pytest.mark.parametrize('path', DATA_3P_XML)
+    def test_guess_3p_xml(self, path):
+        manu, fmt = afp.guess_manufacturer_fmt(path=path)
+        assert (manu, fmt) == ('3p', 'jwgbt')
+
     @pytest.mark.parametrize('path', DATA_QNT)
     def test_guess_qnt(self, path):
         manu, fmt = afp.guess_manufacturer_fmt(path=path)
