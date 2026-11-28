@@ -158,8 +158,7 @@ def _split_branches(meta, data):
     columns = _filter_complete_points(columns)
     _derive_pressures(meta, columns)
     _resolve_pressure_units(meta, columns)
-    turnp = _find_branch_boundary(columns)
-    return meta, _split_columns(columns, turnp)
+    return meta, _split_columns(columns)
 
 
 def _extract_columns(meta, data):
@@ -186,9 +185,9 @@ def _extract_columns(meta, data):
         point_count = len(pressure)
 
     # Multicomponent isotherms carry per-component amounts instead of a total.
-    loading = _as_values(data, 'amount')
-    if loading is None:
-        loading = _as_values(data, 'loading')
+    sorbed_amount = _as_values(data, 'amount')
+    if sorbed_amount is None:
+        sorbed_amount = _as_values(data, 'loading')
     component_columns = {
         key: _as_values(data, key)
         for key in data
@@ -203,14 +202,16 @@ def _extract_columns(meta, data):
     date_step = _as_values(data, 'date_step')
 
     # Any remaining aligned column is passed through as an extra loop column.
+    # `relative_pressure` is consumed above (to derive absolute pressure) and
+    # is not itself an AIF loop column.
     extra_columns = {
         key: _as_values(data, key)
         for key in data
         if isinstance(key, str) and key not in _KNOWN_DATA_COLUMNS
-        and key not in component_columns
+        and key != 'relative_pressure' and key not in component_columns
     }
 
-    if loading is None and not component_columns:
+    if sorbed_amount is None and not component_columns:
         raise ParsingError(
             "Isotherm data must contain an 'amount' column or per-component "
             "'amount_component_N' columns."
@@ -232,6 +233,11 @@ def _extract_columns(meta, data):
         scalar_saturation = meta.pop('adsorptive_pressure_saturation', None)
         if scalar_saturation is not None:
             saturation_pressure = [scalar_saturation] * point_count
+            # The scalar saturation pressure carries no unit of its own, so it
+            # inherits the source pressure unit; that unit then applies to the
+            # absolute pressures derived from it.
+            if saturation_unit is None:
+                saturation_unit = source_pressure_unit
 
     return {
         'pressure': pressure,
@@ -239,7 +245,9 @@ def _extract_columns(meta, data):
         'saturation_pressure': saturation_pressure,
         'saturation_unit': saturation_unit,
         'pressure_mode': pressure_mode,
-        'loading': loading,
+        # The sorbed amount is always carried as `amount`, the AIF loop column
+        # name, whatever the source dictionary called it.
+        'amount': sorbed_amount,
         'component_columns': component_columns,
         'branch': branch,
         'time_elapsed': time_elapsed,
@@ -252,8 +260,8 @@ def _extract_columns(meta, data):
 def _validate_column_lengths(columns):
     """Check that all extracted columns have aligned lengths."""
     point_count = columns['point_count']
-    loading = columns['loading']
-    if loading is not None and len(loading) != point_count:
+    sorbed_amount = columns['amount']
+    if sorbed_amount is not None and len(sorbed_amount) != point_count:
         raise ParsingError(
             "Pressure and loading columns must have equal lengths."
         )
@@ -302,7 +310,7 @@ def _filter_complete_points(columns):
     pressure = columns['pressure']
     relative_pressure = columns['relative_pressure']
     saturation_pressure = columns['saturation_pressure']
-    loading = columns['loading']
+    sorbed_amount = columns['amount']
     component_columns = columns['component_columns']
     branch = columns['branch']
 
@@ -315,7 +323,7 @@ def _filter_complete_points(columns):
         index for index in range(point_count) if not any(
             _is_missing_numeric(values[index]) for values in
             ([pressure] if pressure is not None else [relative_pressure]) +
-            ([loading] if loading is not None else []) +
+            ([sorbed_amount] if sorbed_amount is not None else []) +
             list(component_columns.values()) +
             ([saturation_pressure] if saturation_pressure is not None else []
              ) + ([relative_pressure] if relative_used_for_saturation else [])
@@ -337,8 +345,8 @@ def _filter_complete_points(columns):
             saturation_pressure = [
                 saturation_pressure[index] for index in complete_points
             ]
-        if loading is not None:
-            loading = [loading[index] for index in complete_points]
+        if sorbed_amount is not None:
+            sorbed_amount = [sorbed_amount[index] for index in complete_points]
         component_columns = {
             key: [values[index]
                   for index in complete_points]
@@ -354,7 +362,7 @@ def _filter_complete_points(columns):
             for key, values in columns['extra_columns'].items()
         }
 
-    if loading is None and not component_columns:
+    if sorbed_amount is None and not component_columns:
         raise ParsingError(
             "No complete isotherm points remain after omitting missing values."
         )
@@ -362,7 +370,7 @@ def _filter_complete_points(columns):
         pressure=pressure,
         relative_pressure=relative_pressure,
         saturation_pressure=saturation_pressure,
-        loading=loading,
+        amount=sorbed_amount,
         component_columns=component_columns,
         branch=branch,
         relative_used_for_saturation=relative_used_for_saturation,
@@ -385,11 +393,15 @@ def _resolve_pressure_units(meta, columns):
             meta['units_pressure'
                  ] = saturation_unit or meta.get('units_pressure')
         else:
-            meta['units_pressure'] = original_pressure or pressure_mode
+            meta['units_pressure'] = original_pressure
     elif original_pressure:
         meta['units_pressure'] = original_pressure
     if not meta.get('units_pressure'):
-        meta['units_pressure'] = 'unknown'
+        raise ParsingError(
+            "Cannot write AIF: the isotherm pressure unit is unknown. "
+            "Supply 'units_pressure' in the metadata or an "
+            "'original_pressure_string' from the source file."
+        )
 
     if not meta.get('units_sorbed_amount'
                     ) and meta.get('sorbed_amount_basis') == 'percent':
@@ -434,44 +446,98 @@ def _derive_pressures(meta, columns):
         columns['saturation_pressure'] = saturation_pressure
 
 
-def _find_branch_boundary(columns):
-    """Find the adsorption/desorption boundary after aligned rows have been filtered."""
+def _branch_labels(columns):
+    """Return the branch index of every aligned isotherm point.
+
+    An explicit `branch` column is used as-is. Without one, the branch is
+    inferred from the pressure profile: the highest-pressure point ends the
+    adsorption branch, and only a strictly descending tail after it counts as
+    desorption. An isotherm that never descends is adsorption-only, so no
+    desorption branch is invented.
+    """
     branch = columns['branch']
-    pressure = columns['pressure']
     if branch is not None:
-        return branch.index(1) if 1 in branch else len(branch)
-    return max(
+        return list(branch)
+
+    pressure = columns['pressure']
+    if not pressure:
+        return []
+
+    peak = max(
         range(len(pressure)),
         key=lambda index: _numeric_value(pressure[index], 'pressure')
-    ) + 1
+    )
+    labels = [0] * (peak + 1)
+    for index in range(peak + 1, len(pressure)):
+        previous = _numeric_value(pressure[index - 1], 'pressure')
+        current = _numeric_value(pressure[index], 'pressure')
+        if current < previous:
+            labels.append(1)
+        else:
+            # Pressure rose again: a new adsorption branch starts here.
+            labels.append(0)
+    return labels
 
 
-def _split_columns(columns, turnp):
-    """Split the aligned columns into adsorption and desorption branches."""
-    pressure = columns['pressure']
-    loading = columns['loading']
-    component_columns = columns['component_columns']
-    saturation_pressure = columns['saturation_pressure']
+def _split_columns(columns):
+    """Split the aligned columns into adsorption and desorption branches.
 
-    adsorption = {'pressure': pressure[:turnp]}
-    desorption = {'pressure': pressure[turnp:]}
-    if loading is not None:
-        adsorption['amount'] = loading[:turnp]
-        desorption['amount'] = loading[turnp:]
-    for key, values in component_columns.items():
-        adsorption[key] = values[:turnp]
-        desorption[key] = values[turnp:]
-    if saturation_pressure is not None:
-        adsorption['pressure_saturation'] = saturation_pressure[:turnp]
-        desorption['pressure_saturation'] = saturation_pressure[turnp:]
-    for key in ('time_elapsed', 'date_step'):
-        if columns[key] is not None:
-            adsorption[key] = columns[key][:turnp]
-            desorption[key] = columns[key][turnp:]
+    Every point is kept: an `ads/des/ads` sequence is grouped into two runs
+    rather than truncated at the first desorption point. AIF has a single
+    adsorption and a single desorption loop, so a branch that appears in more
+    than one run is rejected instead of being silently reordered.
+    """
+    labels = _branch_labels(columns)
+    # Only an explicit `branch` column is authoritative. Inferred labels come
+    # from noisy pressure profiles, where a plateau can produce several runs
+    # that all belong to the same physical branch.
+    if columns['branch'] is not None:
+        runs = []
+        for label in labels:
+            if not runs or runs[-1] != label:
+                runs.append(label)
+        for label in (0, 1):
+            if runs.count(label) > 1:
+                raise ParsingError(
+                    f"The isotherm has {runs.count(label)} separate branch {label} "
+                    "runs; AIF stores one adsorption and one desorption loop, so "
+                    "the branches cannot be written in their original order."
+                )
+
+    # Flatten the nested per-point groups so every aligned column is split the
+    # same way; `component_columns` and `extra_columns` are mappings of
+    # per-point lists, the rest are plain scalars or per-point lists.
+    flat = {
+        key: values
+        for key, values in columns.items()
+        if key not in ('component_columns', 'extra_columns')
+    }
+    for key, values in columns['component_columns'].items():
+        flat[key] = values
     for key, values in columns['extra_columns'].items():
-        adsorption[key] = values[:turnp]
-        desorption[key] = values[turnp:]
-    return adsorption, desorption
+        flat[key] = values
+    # The internal names of the relative and saturation pressure columns are
+    # not AIF loop columns; the latter is written as `p0`. `branch` selects the
+    # loop a point belongs to and is not itself written.
+    if 'saturation_pressure' in flat:
+        flat['pressure_saturation'] = flat.pop('saturation_pressure')
+    flat.pop('relative_pressure', None)
+    flat.pop('branch', None)
+
+    branches = []
+    for label in (0, 1):
+        selected = {}
+        for key, values in flat.items():
+            # Only aligned per-point columns are split; scalars such as
+            # `point_count` or `pressure_mode` are not per-point data.
+            if isinstance(values, list) and len(values) == len(labels):
+                selected[key] = [
+                    values[position]
+                    for position, branch in enumerate(labels)
+                    if branch == label
+                ]
+        branches.append(selected)
+    return branches[0], branches[1]
 
 
 def _write_data_loop(block, prefix, data):

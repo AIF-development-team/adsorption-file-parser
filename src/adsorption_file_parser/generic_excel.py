@@ -83,15 +83,18 @@ def parse(path):
             header = sht.cell(header_row, header_col).value
             if header == '':
                 break
-            # read header, data, and dtype
+            # read header and data; the dtype row only applies to extra
+            # columns beyond pressure/loading/branch
             head.append(header)
-            data[header] = [sht.cell(i, header_col).value for i in range(start_row, final_row)]
-            # read the data type
-            # only read the data type if it is not a pressure, loading or branch
+            column = [
+                sht.cell(i, header_col).value
+                for i in range(start_row, final_row)
+            ]
             if header_col > 2:
                 dtype = sht.cell(header_row - 1, header_col).value
                 if dtype != '':
-                    data = [util.cast_string(s) for s in data]
+                    column = [util.cast_string(s) for s in column]
+            data[header] = column
             header_col += 1
 
         # process isotherm branches if they exist
@@ -100,6 +103,11 @@ def parse(path):
                 data['branch'] = [0 if s == 'ads' else 1 for s in data['branch']]
             else:
                 data[col] = [float(s) for s in data[col]]
+
+    # The sorbed amount is always exposed as `amount`, whatever the source
+    # column was called.
+    if 'loading' in data:
+        data['amount'] = data.pop('loading')
 
     # read the secondary isotherm metadata
     meta = {}

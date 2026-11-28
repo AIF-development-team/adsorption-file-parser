@@ -35,7 +35,7 @@ _units_volume                     'cm^3'
 _instrument_comment4              '20190819'
 _instrument_serialnumber          'VC-05'
 _instrument_software_version      '0.95'
-_instrument_temperature_manifold  '25.0'
+_instrument_temperature_manifold  '25'
 
 loop_
 _adsorp_index

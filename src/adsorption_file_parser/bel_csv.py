@@ -51,7 +51,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
             values = line.strip().split(sep=separator)
             nvalues = len(values)
 
-            if not line.startswith('No,') and nvalues > 1:  # key value section
+            if not line.startswith('No' + separator) and nvalues > 1:  # key value section
                 text, val = values[0], values[1]
                 text = text.strip().lower()
                 try:  # find the standard name in the metadata dictionary
@@ -82,7 +82,7 @@ def parse(path, separator=',', lang='ENG') -> "tuple[dict, dict]":
 
                 del meta_dict[key]  # delete for efficiency
 
-            elif line.startswith('No,'):  # If "data" section
+            elif line.startswith('No' + separator):  # If "data" section
 
                 header_list = line.replace('"', '').split(separator)
                 head, units = _parse_header(header_list)  # header

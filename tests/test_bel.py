@@ -6,12 +6,30 @@ import json
 import pytest
 
 import adsorption_file_parser as afp
+from adsorption_file_parser.bel_common import _normalise_bel_meta
 
 from .conftest import DATA_BEL
 from .conftest import DATA_BEL_CSV
 from .conftest import DATA_BEL_XL
 from .conftest import RECREATE
 from .conftest import assert_aif_matches_current_reference
+
+
+def test_normalise_bel_meta_keeps_full_unit_string():
+    """Unit-bearing BEL metadata keeps its unit and is always namespaced."""
+    meta = {
+        'instrument_temperature_manifold': '25.0000 C',
+        'adsorptive_cross_sectional_area': '0.1620 nm^2',
+        'analysis_bet_area': 'not-a-number',
+        'unknown_bel_key': 'value',
+    }
+
+    _normalise_bel_meta(meta)
+
+    assert meta['instrument_temperature_manifold'] == '25.0000 C'
+    assert meta['adsorptive_cross_sectional_area'] == '0.1620 nm^2'
+    # A non-numeric value must not abort namespacing of the remaining keys.
+    assert meta['_bel_unknown_bel_key'] == 'value'
 
 
 class TestBEL():

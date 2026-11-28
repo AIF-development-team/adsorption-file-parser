@@ -10,8 +10,9 @@ from jsonschema import Draft201909Validator
 
 from adsorption_file_parser.aif import AIF_VERSION
 
-# set to true to remake all jsons and aifs
-RECREATE = True
+# Set AFP_RECREATE=1 to remake all jsons and aifs; off by default so an
+# ordinary test run never rewrites the reference files.
+RECREATE = os.environ.get('AFP_RECREATE', '') not in ('', '0', 'false', 'False')
 # Deterministic audit stamp so regenerated references compare equal.
 os.environ.setdefault('AFP_AUDIT_CREATION_DATE', '2020-01-01T00:00:00+00:00')
 _AIF_SCHEMA_PATH = Path(__file__).parents[1] / 'aif_dictionary.json'

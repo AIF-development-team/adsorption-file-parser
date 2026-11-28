@@ -19,7 +19,7 @@ _adsnt_molar_mass                 0.0
 _adsnt_sample_mass                0.0289
 _adsnt_sample_name                'BF-010-DUT-13-CH4-190K-run1.DAT'
 
-_adsorptive_cross_sectional_area  '0.0'
+_adsorptive_cross_sectional_area  '0.0000'
 _adsorptive_molecular_weight      0.0
 _adsorptive_name                  'CH4'
 _adsorptive_pressure_saturation   4518.6
@@ -35,7 +35,7 @@ _analysis_bet_area                0.0
 
 _instrument_serialnumber          'HP-102'
 _instrument_software_version      '1.4.7a-Bessy'
-_instrument_temperature_manifold  '25.0'
+_instrument_temperature_manifold  '25.000'
 
 _bel_adsorptive_surface_area      '0.0000 nm^2'
 _bel_number_of_adsorption_data_point__u003A_ '46'

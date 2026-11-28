@@ -21,7 +21,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.7021
 _adsnt_sample_name                '[Zn2(dm-bdc)2(dabco)]'
 
-_adsorptive_cross_sectional_area  '0.162'
+_adsorptive_cross_sectional_area  '0.1620'
 _adsorptive_name                  'C2H4'
 _adsorptive_pressure_saturation   813000.0
 
@@ -35,7 +35,7 @@ _units_volume                     'cm^3'
 _instrument_comment4              '20191004'
 _instrument_serialnumber          'VC-05'
 _instrument_software_version      '0.95'
-_instrument_temperature_manifold  '25.0'
+_instrument_temperature_manifold  '25.000'
 
 loop_
 _adsorp_index

@@ -7,6 +7,7 @@ import pytest
 from gemmi import cif
 
 from adsorption_file_parser import ParsingError
+from adsorption_file_parser import read_aif
 from adsorption_file_parser.aif import AIF_VERSION
 from adsorption_file_parser.aif import make_aif
 
@@ -387,6 +388,74 @@ def test_make_aif_parses_quantachrome_degas_metadata(tmp_path):
     assert cif.as_string(block.find_value('_outgas_time_note')) == 'Final'
 
 
+_BRANCH_META = {
+    'filetype': 'generic',
+    'material': 'sample-1',
+    'adsorptive_name': 'nitrogen',
+    'exptl_temperature': 77.0,
+    'units_temperature': 'K',
+    'units_pressure': 'kPa',
+    'units_sorbed_amount': 'mmol/g',
+}
+
+
+def _branch_labels(path):
+    """Read an AIF file back and return its branch column."""
+    return read_aif(path)[1]['branch']
+
+
+def test_make_aif_rejects_interleaved_branches(tmp_path):
+    """Refuse to reorder points when the AIF branch layout cannot hold them."""
+    with pytest.raises(ParsingError, match='separate branch 0 runs'):
+        make_aif(
+            tmp_path / 'interleaved.aif',
+            _BRANCH_META,
+            {
+                'pressure': [1.0, 2.0, 3.0],
+                'amount': [1.0, 2.0, 3.0],
+                'branch': [0, 1, 0],
+            },
+        )
+
+
+def test_make_aif_rejects_ads_des_ads_sequence(tmp_path):
+    """A second adsorption run cannot be appended to the desorption branch."""
+    with pytest.raises(ParsingError, match='separate branch 0 runs'):
+        make_aif(
+            tmp_path / 'ads-des-ads.aif',
+            _BRANCH_META,
+            {
+                'pressure': [1.0, 2.0, 3.0, 2.5, 1.5],
+                'amount': [1.0, 2.0, 3.0, 2.5, 1.5],
+                'branch': [0, 0, 1, 1, 0],
+            },
+        )
+
+
+def test_make_aif_does_not_invent_desorption_branch(tmp_path):
+    """An isotherm that never descends is written as adsorption only."""
+    output_path = tmp_path / 'ascending-only.aif'
+    make_aif(
+        output_path,
+        _BRANCH_META,
+        {'pressure': [1.0, 2.0, 3.0], 'amount': [1.0, 2.0, 3.0]},
+    )
+
+    assert _branch_labels(output_path) == [0, 0, 0]
+
+
+def test_make_aif_infers_desorption_from_descending_pressure(tmp_path):
+    """Without a branch column, a descending tail becomes desorption."""
+    output_path = tmp_path / 'inferred-desorption.aif'
+    make_aif(
+        output_path,
+        _BRANCH_META,
+        {'pressure': [1.0, 2.0, 3.0, 2.0], 'amount': [1.0, 2.0, 3.0, 2.0]},
+    )
+
+    assert _branch_labels(output_path) == [0, 0, 0, 1]
+
+
 def test_make_aif_omits_incomplete_points_from_aligned_branches(tmp_path, caplog):
     """Omit missing measurement rows from all columns and report the omission."""
     output_path = tmp_path / 'incomplete-points.aif'
@@ -467,6 +536,42 @@ def test_make_aif_rejects_relative_pressure_without_saturation_pressure(tmp_path
                 'exptl_temperature': 77.0,
                 'units_temperature': 'K',
                 'pressure_mode': 'relative',
+                'units_sorbed_amount': 'mmol/g',
+            },
+            {'pressure': [0.25, 0.5], 'loading': [1.0, 2.0]},
+        )
+
+
+def test_make_aif_rejects_unknown_pressure_unit(tmp_path):
+    """Refuse to emit a placeholder pressure unit instead of 'unknown'."""
+    with pytest.raises(ParsingError, match='pressure unit is unknown'):
+        make_aif(
+            tmp_path / 'no-pressure-unit.aif',
+            {
+                'filetype': 'generic',
+                'material': 'sample-1',
+                'adsorptive_name': 'nitrogen',
+                'exptl_temperature': 77.0,
+                'units_temperature': 'K',
+                'units_sorbed_amount': 'mmol/g',
+            },
+            {'pressure': [1.0, 2.0], 'loading': [1.0, 2.0]},
+        )
+
+
+def test_make_aif_rejects_relative_pressure_without_unit(tmp_path):
+    """A relative isotherm with no unit cannot become absolute pressure."""
+    with pytest.raises(ParsingError, match='pressure unit is unknown'):
+        make_aif(
+            tmp_path / 'relative-no-unit.aif',
+            {
+                'filetype': 'generic',
+                'material': 'sample-1',
+                'adsorptive_name': 'nitrogen',
+                'exptl_temperature': 77.0,
+                'units_temperature': 'K',
+                'pressure_mode': 'relative',
+                'adsorptive_pressure_saturation': 100.0,
                 'units_sorbed_amount': 'mmol/g',
             },
             {'pressure': [0.25, 0.5], 'loading': [1.0, 2.0]},

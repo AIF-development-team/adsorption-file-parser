@@ -21,7 +21,7 @@ _adsnt_material_name              'unknown'
 _adsnt_sample_mass                0.0827
 _adsnt_sample_name                'Asch065B'
 
-_adsorptive_cross_sectional_area  '0.0'
+_adsorptive_cross_sectional_area  '0.0000'
 _adsorptive_name                  'C2H6'
 _adsorptive_pressure_saturation   6098.0
 
@@ -35,7 +35,7 @@ _units_volume                     'cm^3'
 _instrument_comment3              '120℃24時間真空乾燥'
 _instrument_comment4              '試料管リーク量：0.098Pa/min'
 _instrument_serialnumber          '00508'
-_instrument_temperature_manifold  '0.0'
+_instrument_temperature_manifold  '0.0000'
 
 loop_
 _adsorp_index

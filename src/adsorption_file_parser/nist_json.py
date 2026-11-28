@@ -273,6 +273,12 @@ def _parse_pressure_units(json_dict, meta):
 
     if p_units.casefold().startswith('relative'):
         meta['pressure_mode'] = 'relative'
+        # A relative unit string may still name the underlying pressure unit
+        # (e.g. 'relative kPa'); keep it so absolute pressures can be written.
+        # Placeholder text such as 'RELATIVE (specify units)' is not a unit.
+        remainder = p_units[len('relative'):].strip()
+        if remainder and not remainder.startswith('('):
+            meta['units_pressure'] = remainder
         return
 
     meta['pressure_mode'] = 'absolute'

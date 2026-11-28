@@ -203,6 +203,10 @@ def parse(str_or_path, separator=','):
         else:
             data[col] = [float(s) for s in data[col]]
 
+    # The sorbed amount is always exposed as `amount`, whatever the source
+    # column was called.
+    if 'loading' in data:
+        data['amount'] = data.pop('loading')
 
     # Generic formats should have underscore removed.
     for key in list(meta.keys()):

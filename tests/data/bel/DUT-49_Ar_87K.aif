@@ -20,7 +20,7 @@ _adsnt_molar_mass                 0.0
 _adsnt_sample_mass                0.0104
 _adsnt_sample_name                'SKDM019_SCDEtOH_Act.150ï¿½C_Ar_87K'
 
-_adsorptive_cross_sectional_area  '0.0'
+_adsorptive_cross_sectional_area  '0'
 _adsorptive_molecular_weight      0.0
 _adsorptive_name                  'Ar'
 

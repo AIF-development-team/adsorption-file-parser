@@ -129,7 +129,7 @@ class TestNist():
             'adsorbates': [{'name': 'Nitrogen'}],
             'adsorbent': {'name': 'Test'},
             'temperature': 77,
-            'pressureUnits': 'RELATIVE (specify units)',
+            'pressureUnits': 'relative kPa',
             'saturationPressure': 100.0,
             'adsorptionUnits': 'mmol/g',
             'isotherm_data': [
@@ -144,6 +144,23 @@ class TestNist():
 
         assert list(block.find_values('_adsorp_pressure')) == ['25.0', '50.0']
         assert list(block.find_values('_adsorp_p0')) == ['100.0', '100.0']
+
+    def test_relative_pressure_without_unit_raises(self, tmp_path):
+        """Refuse to write AIF when the source gives no pressure unit."""
+        meta, data = nist_json.parse_dict({
+            'adsorbates': [{'name': 'Nitrogen'}],
+            'adsorbent': {'name': 'Test'},
+            'temperature': 77,
+            'pressureUnits': 'RELATIVE (specify units)',
+            'saturationPressure': 100.0,
+            'adsorptionUnits': 'mmol/g',
+            'isotherm_data': [
+                {'pressure': 0.25, 'species_data': [{'adsorption': 1.0}]},
+            ],
+        })
+
+        with pytest.raises(afp.ParsingError, match='pressure unit is unknown'):
+            afp.write_aif(tmp_path / 'relative.aif', meta, data)
 
     def test_unknown_units_are_preserved(self, caplog):
         """Keep unknown unit strings as-is instead of failing."""

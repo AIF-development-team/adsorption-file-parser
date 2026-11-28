@@ -42,3 +42,11 @@ class TestGeneric():
             written_content = written_file.read()
 
         assert_aif_matches_current_reference(written_content, aif_path)
+
+    @pytest.mark.parametrize('path', DATA_GENERIC_EXCEL)
+    def test_read_generic_excel_emits_amount(self, path):
+        """The sorbed amount is exposed as `amount`, never `loading`."""
+        _, data = afp.read(path=path, manufacturer='generic', fmt='xls')
+
+        assert 'amount' in data
+        assert 'loading' not in data

@@ -40,6 +40,15 @@ class TestSMS_DVS():
                 afp.write_aif(tmp_path / path.with_suffix('.aif').name, meta, data)
             return
 
+        # A relative isotherm with no declared pressure unit cannot be written
+        # as an absolute-pressure AIF.
+        if meta.get('pressure_mode') in ('relative', 'relative%') and not meta.get(
+            'units_pressure'
+        ):
+            with pytest.raises(afp.ParsingError, match='pressure unit is unknown'):
+                afp.write_aif(tmp_path / path.with_suffix('.aif').name, meta, data)
+            return
+
         aif_path = path.with_suffix('.aif')
         if RECREATE:
             afp.write_aif(aif_path, meta, data)

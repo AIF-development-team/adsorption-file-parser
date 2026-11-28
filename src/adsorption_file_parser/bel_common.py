@@ -323,16 +323,14 @@ _BEL_PROCESS_UNITS = {
 
 
 def _normalise_bel_meta(meta):
-    """Normalise unit-bearing BEL metadata values after parsing."""
+    """Normalise unit-bearing BEL metadata values after parsing.
+
+    Values in `_BEL_PROCESS_UNITS` keep their full original string (number and
+    unit) so no unit information is lost; the numeric part is not extracted.
+    """
     for key in _BEL_PROCESS_UNITS:
-        if key in meta:
-            value = meta[key]
-            try:
-                number_text, _, unit = str(value).partition(' ')
-                number = float(number_text.replace(',', '.'))
-            except ValueError:
-                return
-            meta[key] = number
+        if key in meta and meta[key] is not None:
+            meta[key] = str(meta[key]).strip()
     # Manufacturer-specific keys are namespaced at parse time
     util.namespace_unknown_keys(meta, _META_DICT, '_bel_')
 
