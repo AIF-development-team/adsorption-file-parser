@@ -213,11 +213,24 @@ _adsorp_pressure
 _adsorp_amount
 _adsorp_amount_excess
 _adsorp_pressure_uncertainty
-1.0 2.0 1.5 0.1
+_adsorp_label
+1.0 2.0 1.5 0.1 'initial uptake'
+2.0 3.0 2.5 0.2 'plateau'
 """
     meta, data = read_aif(extra)
-    assert data['amount_excess'] == [1.5]
-    assert data['pressure_uncertainty'] == [0.1]
+    assert data['amount_excess'] == [1.5, 2.5]
+    assert data['pressure_uncertainty'] == [0.1, 0.2]
+    assert data['label'] == ['initial uptake', 'plateau']
+
+
+def test_read_aif_rejects_text_in_known_numeric_loop_columns():
+    """Known numeric columns remain strict even when extra columns allow text."""
+    extra = SIMPLE_AIF.replace(
+        '1.0 10.0 100.0 1.0',
+        "1.0 'not numeric' 100.0 1.0",
+    )
+    with pytest.raises(ParsingError, match='Could not interpret'):
+        read_aif(extra)
 
 
 def test_read_aif_round_trips_scalar_uncertainty(tmp_path):
