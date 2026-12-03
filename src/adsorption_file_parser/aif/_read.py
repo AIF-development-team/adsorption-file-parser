@@ -83,6 +83,21 @@ def _read_loop_column(name, schema):
     return name
 
 
+def _is_known_loop_column(name, schema):
+    """Return whether a data-loop column has a defined numeric schema."""
+    for ending in _UNCERTAINTY_SUFFIXES:
+        if name.endswith(ending) and len(name) > len(ending):
+            return _is_known_loop_column(name[:-len(ending)], schema)
+
+    return (
+        name in schema['loop_read'].values()
+        or any(
+            name.startswith(prefix)
+            for prefix in schema['loop_read_prefixes'].values()
+        )
+    )
+
+
 def _read_loop_rows(block, loop):
     """Return the unquoted loop values as a list of rows."""
     return [[_unquote(value)
@@ -120,12 +135,16 @@ def _read_data_loop(block, loop, prefix, branch, schema):
     data = {column: [] for column in columns}
     for row in rows:
         for column, value in zip(columns, row):
-            data[column].append(
-                value
-                if column in text_columns else
-                (_numeric(value, f'{prefix}{column} value')
-                 if value is not None else None)
-            )
+            if value is None or column in text_columns:
+                parsed_value = value
+            else:
+                try:
+                    parsed_value = _numeric(value, f'{prefix}{column} value')
+                except ParsingError:
+                    if _is_known_loop_column(column, schema):
+                        raise
+                    parsed_value = value
+            data[column].append(parsed_value)
 
     # v1.0 onwards: points are ordered by the index column
     if 'index' in data:
