@@ -33,7 +33,7 @@ aif = ["gemmi"]
 dev = [
     "pytest",
     "pytest-cov",
-    "jsonschema<4.26",
+    "jsonschema<4.27",
     "yapf",
     "isort",
     "pylint",
