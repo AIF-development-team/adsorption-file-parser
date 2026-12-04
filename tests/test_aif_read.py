@@ -18,6 +18,7 @@ AIF_PATH = Path('./tests/data')
 DATA_AIF = tuple(AIF_PATH.glob('**/*.aif'))
 AIF_FIXTURES_PATH = Path('./tests/data/aif')
 DATA_AIF_FIXTURES = tuple(AIF_FIXTURES_PATH.glob('*.aif'))
+METADATA_ONLY_AIF = AIF_FIXTURES_PATH / '11_metadata_only.aif'
 DATA_AIF_LEGACY_FIXTURES = (
     AIF_FIXTURES_PATH / 'legacy_example.aif',
     AIF_FIXTURES_PATH / 'NK_DUT-6_LP_N2_114PKT.aif',
@@ -72,11 +73,14 @@ def test_read_aif_parses_all_repository_fixtures():
     assert len(DATA_AIF) >= 70
     for path in DATA_AIF:
         meta, data = read_aif(str(path))
+        assert meta['filetype'] == 'aif', path
+        if path == METADATA_ONLY_AIF:
+            assert data == {}, path
+            continue
         assert 'pressure' in data, path
         assert 'branch' in data, path
         assert len(data['pressure']) == len(data['branch']), path
         assert set(data['branch']) <= {0, 1}, path
-        assert meta['filetype'] == 'aif', path
 
 
 def test_read_aif_reads_legacy_tag_names():
@@ -332,8 +336,8 @@ def test_read_aif_rejects_invalid_document():
         read_aif('this is not a cif document')
 
 
-def test_read_aif_rejects_missing_data():
-    """A document without data loops raises a parsing error."""
+def test_read_aif_without_isotherm_data():
+    """A document without isotherm loops retains metadata and other loops."""
     document = """
 data_test
 _audit_aif_version 1.0.0
@@ -341,9 +345,15 @@ _adsnt_material_name 'Test material'
 _adsorptive_name 'N2'
 _exptl_method volumetric
 _exptl_temperature 298.0
+loop_
+_analysis_psd_pore_width
+_analysis_psd_volume
+1.0 0.5
 """
-    with pytest.raises(ParsingError, match='no adsorption or desorption'):
-        read_aif(document)
+    meta, data = read_aif(document)
+    assert meta['adsnt_material_name'] == 'Test material'
+    assert meta['analysis_psd'] == [{'pore_width': 1.0, 'volume': 0.5}]
+    assert data == {}
 
 
 def test_read_dispatch_reads_aif_files():
@@ -520,9 +530,12 @@ def test_read_aif_round_trips_unknown_component_fields(tmp_path):
 
 @pytest.mark.parametrize('path', DATA_AIF_FIXTURES)
 def test_read_aif_fixture_parses(path):
-    """Every dedicated AIF fixture parses with aligned core columns."""
+    """Dedicated fixtures parse with aligned columns or empty metadata-only data."""
     meta, data = read_aif(str(path))
     assert meta['filetype'] == 'aif'
+    if path == METADATA_ONLY_AIF:
+        assert data == {}
+        return
     assert 'pressure' in data
     assert 'branch' in data
     assert len(data['pressure']) == len(data['branch'])
@@ -537,6 +550,13 @@ def _comparable(meta, data):
     """Drop the write-time audit stamp so snapshots compare equal."""
     meta = {key: value for key, value in meta.items() if key != 'audit_creation_date'}
     return {'meta': meta, 'data': data}
+
+
+def test_read_aif_metadata_only_matches_parsed_json():
+    """The metadata-only fixture matches its reference before any write."""
+    meta, data = read_aif(str(METADATA_ONLY_AIF))
+    with open(_parsed_json_path(METADATA_ONLY_AIF), encoding='utf8') as file:
+        assert _comparable(meta, data) == json.load(file)
 
 
 @pytest.mark.parametrize('path', DATA_AIF_FIXTURES)

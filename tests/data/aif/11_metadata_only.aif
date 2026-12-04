@@ -1,0 +1,42 @@
+# Metadata-only AIF - contains only metadata without adsorption or desorption loops
+
+data_metadata_only
+
+    _audit_aif_version                "1.0.0"
+
+    _exptl_operator                   "Nina Johansson"
+    _exptl_date                       2025-02-20T09:00:00Z
+    _exptl_temperature                298.15
+    _exptl_method                     "volumetric"
+    _exptl_instrument                 "ASAP-2020-HD"
+    _exptl_isotherm_type              "excess"
+
+    _adsnt_material_name              "UiO-66-NH2"
+    _adsnt_sample_name                "UiO66NH2-full-01"
+    _adsnt_sample_mass                0.0567
+    _adsnt_sample_density             1.67
+    _adsnt_structure_csd_refcode      "RUBTAK"
+    _adsnt_structure_topology         "fcu"
+    _adsnt_composition                "Zr6O4(OH)4(BDC-NH2)6"
+    _adsnt_molar_mass                 1746.23
+    _adsnt_synthesis                  "solvothermal"
+    _adsnt_degas_summary              "Degassed at 120C under vacuum for 16 hours"
+    _adsnt_degas_temperature          120.0
+    _adsnt_degas_time                 16.0
+
+    _adsorptive_name                  "Carbon Dioxide"
+    _adsorptive_info                  "CO2"
+    _adsorptive_cas                   "124-38-9"
+    _adsorptive_inchi                 "InChI=1S/CO2/c2-1-3"
+    _adsorptive_smiles                "O=C=O"
+
+    _citation_doi                     "10.1021/example.doi"
+    _citation_source                  "Journal of the American Chemical Society"
+
+    _units_temperature                "K"
+    _units_pressure                   "Pa"
+    _units_mass                       "g"
+    _units_sorbed_amount              "mmol/g"
+    _units_density                    "g/cm3"
+    _units_time                       "hours"
+    _units_enthalpy                   "kJ/mol"

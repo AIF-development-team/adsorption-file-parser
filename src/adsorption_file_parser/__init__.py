@@ -249,7 +249,7 @@ def write_aif(path, meta, data):
         component uses the existing scalar adsorptive tags; two or more
         components are written as an indexed component loop.
     data : dict
-        all available data
+        all available data; pass an empty dict for a metadata-only AIF
 
     """
     _require_aif_extra()
@@ -273,7 +273,8 @@ def read_aif(path, **options):
     meta: dict
         the metadata
     data: dict
-        all available data, with a `branch` column (0 adsorption, 1 desorption)
+        all available data, with a `branch` column (0 adsorption, 1 desorption),
+        or an empty dict if there are no isotherm loops
 
     """
     _require_aif_extra()
