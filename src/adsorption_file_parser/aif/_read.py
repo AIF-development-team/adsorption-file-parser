@@ -286,7 +286,8 @@ def read_aif(str_or_path, version=None, **options):
     meta : dict
         the metadata
     data : dict
-        all available data, with a `branch` column (0 adsorption, 1 desorption)
+        all available data, with a `branch` column (0 adsorption, 1 desorption),
+        or an empty dict if there are no isotherm loops
 
     Raises
     ------
@@ -380,9 +381,7 @@ def read_aif(str_or_path, version=None, **options):
 
     data = _merge_branches(data_branches)
     if data is None:
-        raise ParsingError(
-            "The AIF file contains no adsorption or desorption data loop."
-        )
+        data = {}
 
     # Relative pressure is recorded in the pressure column with a pressure mode.
     # This section is to address non-compliant AIF files.

@@ -15,6 +15,64 @@ from .conftest import validate_aif_content
 
 
 @pytest.mark.parametrize(
+    'data',
+    [{}, {'pressure': [], 'amount': []}, {'pressure_relative': [], 'loading': []}],
+)
+def test_metadata_only_round_trip_without_measurement_units(tmp_path, data):
+    """Write and read metadata-only files without isotherm unit requirements."""
+    meta = {
+        'material': 'sample-1',
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+    }
+    output_path = tmp_path / 'metadata.aif'
+    make_aif(output_path, meta, data)
+    block = cif.read(str(output_path)).sole_block()
+    assert block.find_value('_units_pressure') is None
+    assert block.find_value('_units_sorbed_amount') is None
+    assert not list(block.find_values('_adsorp_pressure'))
+    assert not list(block.find_values('_desorp_pressure'))
+    result_meta, result_data = read_aif(output_path)
+    assert result_meta['adsnt_material_name'] == 'sample-1'
+    assert result_meta['adsorptive_name'] == 'nitrogen'
+    assert result_meta['exptl_temperature'] == 77.0
+    assert result_data == {}
+
+
+@pytest.mark.parametrize(
+    'data',
+    [
+        {'pressure': [], 'amount': [1.0]},
+        {'pressure': [], 'pressure_relative': [0.1], 'amount': []},
+    ],
+)
+def test_empty_pressure_does_not_discard_misaligned_data(tmp_path, data):
+    """Empty pressure does not silently discard a nonempty measurement column."""
+    with pytest.raises(ParsingError, match='equal lengths'):
+        make_aif(tmp_path / 'invalid.aif', {}, data)
+
+
+@pytest.mark.parametrize(
+    'units, message',
+    [
+        ({'units_sorbed_amount': 'mmol/g'}, 'pressure unit'),
+        ({'units_pressure': 'bar'}, 'sorbed-amount unit'),
+    ],
+)
+def test_measurement_units_still_required_for_points(tmp_path, units, message):
+    """The metadata-only exception does not apply to measured points."""
+    meta = {
+        'adsorptive_name': 'nitrogen',
+        'exptl_temperature': 77.0,
+        'units_temperature': 'K',
+        **units,
+    }
+    with pytest.raises(ParsingError, match=message):
+        make_aif(tmp_path / 'invalid.aif', meta, {'pressure': [1.0], 'amount': [2.0]})
+
+
+@pytest.mark.parametrize(
     'filetype, method',
     [
         ('bel', 'volumetric'),

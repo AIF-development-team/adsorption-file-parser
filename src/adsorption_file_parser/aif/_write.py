@@ -161,8 +161,19 @@ def _is_missing_numeric(value):
 def _split_branches(meta, data):
     """Return prepared metadata and adsorption/desorption column dicts."""
     meta = dict(meta)
-    columns = _extract_columns(meta, data)
+    if isinstance(data, Mapping) and not data:
+        return meta, None
+    prepared_meta = dict(meta)
+    columns = _extract_columns(prepared_meta, data)
     _validate_column_lengths(columns)
+    if columns['point_count'] == 0:
+        relative_pressure = columns['relative_pressure']
+        if relative_pressure is not None and len(relative_pressure) != 0:
+            raise ParsingError(
+                "Pressure and relative-pressure columns must have equal lengths."
+            )
+        return meta, None
+    meta = prepared_meta
     columns = _filter_complete_points(columns)
     _derive_pressures(meta, columns)
     _resolve_pressure_units(meta, columns)
@@ -743,7 +754,7 @@ def _normalize_temperature_time(meta):
         meta[key] = _numeric_value(number, f'_{key}')
 
 
-def _normalize_metadata(meta):
+def _normalize_metadata(meta, has_data):
     """Normalize parser metadata into AIF 1.0.0 data names without writing."""
     meta = dict(meta)
     filetype = meta.pop('filetype', None)
@@ -755,7 +766,7 @@ def _normalize_metadata(meta):
     _normalize_sample_identity(meta)
     _normalize_temperature_time(meta)
     _warn_on_naive_dates(meta)
-    _check_requirements(meta, mixture)
+    _check_requirements(meta, mixture, has_data)
     return meta, mixture
 
 
@@ -900,7 +911,7 @@ def _normalize_sample_identity(meta):
             meta.setdefault('units_mass', mass_with_unit.group(2))
 
 
-def _check_requirements(meta, has_mixture):
+def _check_requirements(meta, has_mixture, has_data):
     """Check dictionary requirements and unit dependencies before serializing."""
     if not has_mixture and not meta.get('adsorptive_name'):
         raise ParsingError("AIF 1.0.0 requires an adsorptive name.")
@@ -917,7 +928,7 @@ def _check_requirements(meta, has_mixture):
         raise ParsingError(
             "An experimental temperature requires a temperature unit."
         )
-    if meta.get('units_sorbed_amount') is None:
+    if has_data and meta.get('units_sorbed_amount') is None:
         raise ParsingError(
             "An isotherm loading requires a sorbed-amount unit."
         )
@@ -1005,8 +1016,8 @@ def _format_aif_text(document, block):
 
 def make_aif(filename, meta, data):
     """Compose an AIF file from parser metadata and isotherm data."""
-    meta, (data_ads, data_des) = _split_branches(meta, data)
-    meta, mixture = _normalize_metadata(meta)
+    meta, branches = _split_branches(meta, data)
+    meta, mixture = _normalize_metadata(meta, branches is not None)
 
     # Initialize the AIF data block, then write metadata and branch loops.
     aif = cif.Document()
@@ -1014,8 +1025,10 @@ def make_aif(filename, meta, data):
     block = aif.sole_block()
     _set_pair(block, '_audit_aif_version', AIF_VERSION)
     _write_scalar_metadata(block, meta, mixture)
-    _write_data_loop(block, 'adsorp', data_ads)
-    _write_data_loop(block, 'desorp', data_des)
+    if branches is not None:
+        data_ads, data_des = branches
+        _write_data_loop(block, 'adsorp', data_ads)
+        _write_data_loop(block, 'desorp', data_des)
 
     outputfilename = os.path.splitext(os.fspath(filename))[0] + '.aif'
     with open(
