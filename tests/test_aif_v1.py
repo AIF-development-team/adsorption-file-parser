@@ -41,6 +41,28 @@ def test_metadata_only_round_trip_without_measurement_units(tmp_path, data):
 
 
 @pytest.mark.parametrize(
+    'data_id, expected_block_name',
+    [(None, 'afp_aif'), ('custom_data_block', 'custom_data_block')],
+)
+def test_make_aif_uses_data_id_as_block_name(tmp_path, data_id, expected_block_name):
+    """Use the requested CIF block name, retaining the default when omitted."""
+    output_path = tmp_path / 'block_name.aif'
+    make_aif(
+        output_path,
+        {
+            'adsorptive_name': 'nitrogen',
+            'exptl_temperature': 77.0,
+            'units_temperature': 'K',
+        },
+        {},
+        data_id=data_id,
+    )
+
+    block = cif.read(str(output_path)).sole_block()
+    assert block.name == expected_block_name
+
+
+@pytest.mark.parametrize(
     'data',
     [
         {'pressure': [], 'amount': [1.0]},
