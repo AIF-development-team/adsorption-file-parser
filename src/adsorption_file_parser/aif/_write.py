@@ -1014,14 +1014,17 @@ def _format_aif_text(document, block):
     return ''.join(output)
 
 
-def make_aif(filename, meta, data):
-    """Compose an AIF file from parser metadata and isotherm data."""
+def make_aif(filename, meta, data, data_id=None):
+    """Compose an AIF file; use data_id as the CIF block name when provided."""
     meta, branches = _split_branches(meta, data)
     meta, mixture = _normalize_metadata(meta, branches is not None)
 
     # Initialize the AIF data block, then write metadata and branch loops.
     aif = cif.Document()
-    aif.add_new_block('afp_aif')
+    if data_id is not None:
+        aif.add_new_block(data_id)
+    else:
+        aif.add_new_block('afp_aif')
     block = aif.sole_block()
     _set_pair(block, '_audit_aif_version', AIF_VERSION)
     _write_scalar_metadata(block, meta, mixture)
